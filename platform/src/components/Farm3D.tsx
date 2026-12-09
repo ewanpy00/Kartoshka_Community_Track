@@ -1,6 +1,12 @@
-import { Html, OrbitControls } from '@react-three/drei'
+import { WalkInput, keyDirection, walkControls } from './grove/walkInput'
+import Walk from './grove/Walk'
+import { DatePalm } from './grove/DatePalm'
+import { Sand, DateBunch, Dunes, Watercourse, MajlisRug, OrchardFloor } from './grove/Landscape'
+import { EffectComposer, Vignette, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
+import { Html, OrbitControls, Environment, Sky, useProgress } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useMemo, useRef, useState } from 'react'
+import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { fmtDate, STATUS, summarySentence, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
@@ -8,11 +14,25 @@ import { latestUpdate, useStore } from '../store'
 import type { Status, VarietyId } from '../data/types'
 import { cls, StatusPill, Txt, Voice } from './ui'
 
+class WalkBoundary extends Component<{ onFailure: (error: Error) => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: Error) {
+    console.error("Farm walk failed to initialize", error)
+    this.props.onFailure(error)
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
 type View = 'entrance' | 'majlis' | 'grove' | 'above'
 const VIEWS: Record<View, { pos: [number, number, number]; target: [number, number, number]; label: string }> = {
-  entrance: { pos: [-2, 11, 22], target: [0, 0.5, -1], label: 'Entrance' },
+  entrance: { pos: [0.6, 1.85, 12.55], target: [-1.8, 3.15, -4], label: 'Entrance' },
   majlis: { pos: [9.5, 3, 15.5], target: [4.5, 0.8, 10.5], label: 'Majlis' },
-  grove: { pos: [-15, 9, 6], target: [0, 2, -3], label: 'Grove' },
+  grove: { pos: [-2.5, 2.1, 4], target: [2.5, 3, -5], label: 'Grove' },
   above: { pos: [0.01, 30, 8], target: [0, 0, -1], label: 'From above' },
 }
 
@@ -24,86 +44,275 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
   const farm = st.farms.find((f) => f.id === farmId)!
   const buyer = st.buyers.find((b) => b.id === buyerId)!
   const [view, setView] = useState<View>('entrance')
+  const [walking, setWalking] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const tour = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(true)
+  const [nativeFull, setNativeFull] = useState(false)
+  const [labels, setLabels] = useState(false)
+  useLayoutEffect(() => {
+    const el = dialog.current!
+    if (el.open) el.close()
+    if (expanded) el.showModal()
+    else el.show()
+    if (!expanded) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [expanded])
+  useEffect(() => {
+    const sync = () => setNativeFull(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+  function resizeTour() {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    setExpanded(!expanded)
+  }
+  const [move] = useState(() => new WalkInput())
+  const [walkError, setWalkError] = useState('')
+  const handleWalkFailure = useCallback((error: Error) => {
+    move.clear()
+    setWalking(false)
+    setWalkReady(false)
+    setWalkError(error.message || 'The physics engine failed to initialize')
+    console.error("Farm walk failed to initialize", error)
+  }, [move])
+  const [walkReady, setWalkReady] = useState(false)
+  const markWalkReady = useCallback(() => setWalkReady(true), [])
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      const target = event.target
+      if (
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select')))
+      )
+        return
+      if (!expanded && !(target instanceof Node && tour.current?.contains(target))) return
+      const direction = keyDirection(event)
+      if (!direction) return
+      event.preventDefault()
+      move.press(event.code || event.key, direction)
+      setWalkError('')
+      setWalking(true)
+    }
+    const up = (event: KeyboardEvent) => move.release(event.code || event.key)
+    const clear = () => move.clear()
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', clear)
+    document.addEventListener('visibilitychange', clear)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', clear)
+      document.removeEventListener('visibilitychange', clear)
+      clear()
+    }
+  }, [expanded, move])
+  const loading = useProgress((s) => s.active)
   const [selected, setSelected] = useState<VarietyId | null>(null)
   const rows = farm.varieties.map((v, i) => ({ v, z: ROW_Z[i], status: st.status[`${farmId}:${v}`]?.status ?? 'off_season' }))
   const upd = selected ? latestUpdate(st, farmId, selected) : undefined
   // Labels go into this div: a stable target, so drei's <Html> never re-creates its roots (which left them empty).
   const overlay = useRef<HTMLDivElement>(null)
   const mine = st.adoptions.find((a) => a.buyerId === buyerId && a.farmId === farmId)
-  const taken = (v: VarietyId) => st.adoptions.filter((a) => a.farmId === farmId && a.variety === v && a.buyerId !== buyerId).map((a) => a.palm)
+  const taken = (v: VarietyId) =>
+    st.adoptions.filter((a) => a.farmId === farmId && a.variety === v && a.buyerId !== buyerId).map((a) => a.palm)
   const adopt = (v: VarietyId) => {
     const free = [0, 1, 2, 3].find((p) => !taken(v).includes(p)) ?? 0
     st.adoptPalm(buyerId, farmId, v, free)
   }
 
   return (
-    <div className="farm3d">
-      <div className="farm3d-canvas" ref={overlay}>
-        <Canvas shadows camera={{ fov: 50, position: VIEWS.above.pos }} dpr={[1, 2]}>
-          <Scene rows={rows} selected={selected} onSelect={setSelected} view={view} lang={buyer.lang} portal={overlay} adopted={mine && { variety: mine.variety, palm: mine.palm, name: buyer.name }} />
-        </Canvas>
-        <div className="farm3d-views">
-          {(Object.keys(VIEWS) as View[]).map((k) => (
-            <button key={k} className={cls(view === k && 'on')} onClick={() => setView(k)}>
-              {VIEWS[k].label}
-            </button>
-          ))}
-        </div>
-        <div className="farm3d-hint">Drag to look around · tap a palm</div>
-        {mine && (
-          <div className="farm3d-adopt">
-            <span className="adopt-tag">
-              🌴 Your palm: {tr(VARIETY[mine.variety], buyer.lang)} #{mine.palm + 1} · gold ring
-            </span>
+    <dialog
+      ref={dialog}
+      aria-label={farm.name + ' farm tour'}
+      className={cls('tour-dialog', expanded && 'expanded')}
+      onCancel={(e) => {
+        e.preventDefault()
+        setExpanded(false)
+      }}
+    >
+      <div ref={tour} className="farm3d">
+        <header className="tour-header">
+          <div>
+            <strong>{farm.name}</strong>
+            <small>{farm.area}</small>
           </div>
-        )}
-      </div>
-      {selected ? (
-        <div className="farm3d-panel">
-          <div className="row between">
-            <strong>
-              <Txt t={VARIETY[selected]} lang={buyer.lang} />
-            </strong>
-            <StatusPill status={st.status[`${farmId}:${selected}`]?.status ?? 'off_season'} lang={buyer.lang} />
-          </div>
-          <p className="muted small">{VARIETY_INFO[selected].taste}</p>
-          {upd?.summary ? (
-            <>
-              <p>
-                <Txt t={summarySentence(upd.summary, buyer.lang)} lang={buyer.lang} />
-              </p>
-              <div className="row gap small muted">
-                <span>From {farm.farmer.split(' ')[0]}’s update, {fmtDate(upd.ts)}</span>
-              </div>
-              {upd.audio && <Voice audio={upd.audio} />}
-            </>
-          ) : (
-            <p className="muted">No harvest update for this variety yet this season.</p>
-          )}
-          <div className="row gap">
-            <button className="btn btn-primary btn-sm" onClick={() => st.openChat(buyerId, farmId)}>
-              Ask {farm.farmer.split(' ')[0]} about it
+          <nav aria-label="Tour display">
+            <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
+              Palm labels
             </button>
-            {mine?.variety === selected ? (
-              <span className="chip chip-adopt">🌴 Your palm #{mine.palm + 1}</span>
-            ) : (
-              <button className="btn btn-ghost btn-sm" onClick={() => adopt(selected)} title="Follow one palm through the season; part of its harvest is reserved for you">
-                🌴 Adopt a palm here
+            {expanded && document.fullscreenEnabled && !nativeFull && (
+              <button
+                aria-label="Enter browser full screen"
+                title="Enter browser full screen"
+                onClick={() => void tour.current?.requestFullscreen().catch(() => {})}
+              >
+                ⛶
               </button>
             )}
+            <button onClick={resizeTour}>{expanded ? 'Back to page' : 'Full screen'}</button>
+          </nav>
+        </header>
+        <div className="farm3d-canvas" ref={overlay}>
+          <Canvas shadows camera={{ fov: 50, position: VIEWS.entrance.pos }} dpr={[1, 1.5]}>
+            <Suspense fallback={null}>
+              <Scene
+                labels={labels}
+                onWalkReady={markWalkReady}
+                onWalkFailure={handleWalkFailure}
+                walking={walking}
+                move={move}
+                rows={rows}
+                selected={selected}
+                onSelect={setSelected}
+                view={view}
+                lang={buyer.lang}
+                portal={overlay}
+                adopted={mine && { variety: mine.variety, palm: mine.palm, name: buyer.name }}
+              />
+            </Suspense>
+          </Canvas>
+          {walkError && (
+            <span className="grove-loading" role="alert">
+              Walk could not start: {walkError}
+            </span>
+          )}
+          {loading && (
+            <span className="grove-loading" role="status">
+              Loading grove…
+            </span>
+          )}
+          <div className="farm3d-views">
+            {(Object.keys(VIEWS) as View[]).map((k) => (
+              <button
+                key={k}
+                className={cls(!walking && view === k && 'on')}
+                onClick={() => {
+                  move.clear()
+                  setWalkReady(false)
+                  setWalking(false)
+                  setWalkError('')
+                  setView(k)
+                }}
+              >
+                {VIEWS[k].label}
+              </button>
+            ))}
+            <button
+              className={cls(walking && 'on')}
+              aria-pressed={walking}
+              onClick={() => {
+                move.clear()
+                setWalkReady(false)
+                setWalkError('')
+                setWalking(!walking)
+              }}
+            >
+              Walk
+            </button>
           </div>
+          <div className="grove-steps" role="group" aria-label="Walking controls">
+            {walkControls.map(({ direction, label, glyph }) => (
+              <button
+                key={direction}
+                aria-label={label}
+                title={label}
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  move.press(String(e.pointerId), direction)
+                  setWalkError('')
+                  setWalking(true)
+                }}
+                onPointerUp={(e) => move.release(String(e.pointerId))}
+                onLostPointerCapture={(e) => move.release(String(e.pointerId))}
+                onPointerCancel={(e) => move.cancel(String(e.pointerId))}
+                onClick={(e) => {
+                  if (e.detail !== 0) return
+                  move.press('activate', direction)
+                  move.release('activate')
+                  setWalkError('')
+                  setWalking(true)
+                }}
+              >
+                {glyph}
+              </button>
+            ))}
+          </div>
+          <div className="farm3d-hint">{walking && !walkReady ? 'Preparing walk…' : '↑ ↓ Walk · ← → Turn · Drag to look around'}</div>
+          {mine && (
+            <div className="farm3d-adopt">
+              <span className="adopt-tag">
+                🌴 Your palm: {tr(VARIETY[mine.variety], buyer.lang)} #{mine.palm + 1} · gold ring
+              </span>
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="farm3d-panel muted">
-          Follow the path from the majlis into the grove. Palms with glowing clusters are ripe — their status comes from the farmer’s latest voice
-          update.
-        </div>
-      )}
-    </div>
+        {selected ? (
+          <div className="farm3d-panel">
+            <button className="tour-dismiss" aria-label="Close palm details" onClick={() => setSelected(null)}>
+              ×
+            </button>
+            <div className="row between">
+              <strong>
+                <Txt t={VARIETY[selected]} lang={buyer.lang} />
+              </strong>
+              <StatusPill status={st.status[`${farmId}:${selected}`]?.status ?? 'off_season'} lang={buyer.lang} />
+            </div>
+            <p className="muted small">{VARIETY_INFO[selected].taste}</p>
+            {upd?.summary ? (
+              <>
+                <p>
+                  <Txt t={summarySentence(upd.summary, buyer.lang)} lang={buyer.lang} />
+                </p>
+                <div className="row gap small muted">
+                  <span>
+                    From {farm.farmer.split(' ')[0]}’s update, {fmtDate(upd.ts)}
+                  </span>
+                </div>
+                {upd.audio && <Voice audio={upd.audio} />}
+              </>
+            ) : (
+              <p className="muted">No harvest update for this variety yet this season.</p>
+            )}
+            <div className="row gap">
+              <button className="btn btn-primary btn-sm" onClick={() => st.openChat(buyerId, farmId)}>
+                Ask {farm.farmer.split(' ')[0]} about it
+              </button>
+              {mine?.variety === selected ? (
+                <span className="chip chip-adopt">🌴 Your palm #{mine.palm + 1}</span>
+              ) : (
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => adopt(selected)}
+                  title="Follow one palm through the season; part of its harvest is reserved for you"
+                >
+                  🌴 Adopt a palm here
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="farm3d-panel muted">Select a palm to see its variety and the farmer’s latest harvest update.</div>
+        )}
+      </div>
+    </dialog>
   )
 }
 
 function Scene({
+  onWalkFailure,
+  onWalkReady,
+  labels,
+  walking,
+  move,
   rows,
   selected,
   onSelect,
@@ -112,6 +321,11 @@ function Scene({
   adopted,
   portal,
 }: {
+  onWalkFailure: (error: Error) => void
+  onWalkReady: () => void
+  labels: boolean
+  walking: boolean
+  move: WalkInput
   rows: { v: VarietyId; z: number; status: Status }[]
   selected: VarietyId | null
   onSelect: (v: VarietyId) => void
@@ -126,55 +340,53 @@ function Scene({
       <fog attach="fog" args={['#f2dfba', 30, 75]} />
       <hemisphereLight args={['#fff4dc', '#b08850', 0.9]} />
       <directionalLight
-        position={[-14, 18, 10]}
-        intensity={1.6}
-        color="#ffe2b0"
+        position={[-21, 12, -26]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.035}
+        intensity={2.6}
+        color="#ffebcf"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-22}
         shadow-camera-right={22}
         shadow-camera-top={22}
         shadow-camera-bottom={-22}
       />
-      <CameraRig view={view} />
-      <OrbitControls makeDefault enablePan={false} maxPolarAngle={Math.PI / 2.1} minDistance={4} maxDistance={45} />
-
-      {/* ground and dunes */}
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color="#e6cd98" />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, -3]} receiveShadow>
-        <planeGeometry args={[24, 26]} />
-        <meshStandardMaterial color="#c9a46d" />
-      </mesh>
-      {[
-        [-30, -30, 14, 4],
-        [25, -35, 18, 5],
-        [-38, 5, 12, 3],
-        [36, 4, 14, 3.5],
-        [0, -48, 26, 6],
-      ].map(([x, z, r, h], i) => (
-        <mesh key={i} position={[x, 0, z]} scale={[r, h, r * 0.7]}>
-          <sphereGeometry args={[1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#e3c387" />
-        </mesh>
-      ))}
-
+      <Environment files="/grove/sunset.hdr" environmentIntensity={0.52} />
+      <Sky sunPosition={[-30, 12, -45]} turbidity={3.2} rayleigh={1.35} />
+      {walking ? (
+        <WalkBoundary onFailure={onWalkFailure}>
+          <Suspense fallback={null}>
+            <Walk
+              onReady={onWalkReady}
+              move={move}
+              trees={rows.flatMap((r, i) =>
+                PALM_X.map((x, j) => [x + Math.sin(i * 3 + j) * 0.4, r.z + Math.cos(i + j * 2) * 0.4] as [number, number]),
+              )}
+            />
+          </Suspense>
+        </WalkBoundary>
+      ) : (
+        <>
+          <CameraRig view={view} />
+          <OrbitControls makeDefault enablePan={false} maxPolarAngle={Math.PI / 2.1} minDistance={3} maxDistance={45} />
+        </>
+      )}
+      <EffectComposer multisampling={2}>
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.3} darkness={0.22} />
+      </EffectComposer>
+      <Sand />
+      <OrchardFloor rows={rows.map((r) => r.z)} />
+      <Dunes />
       {/* path and irrigation channel */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, -1]} receiveShadow>
         <planeGeometry args={[1.8, 30]} />
-        <meshStandardMaterial color="#efdcb4" />
+        <meshStandardMaterial color="#ab9067" transparent opacity={0.17} depthWrite={false} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[1.5, 0.03, -1]}>
-        <planeGeometry args={[0.45, 30]} />
-        <meshStandardMaterial color="#5aa6b8" emissive="#2c6f80" emissiveIntensity={0.25} roughness={0.2} />
-      </mesh>
+      <Watercourse x={1.5} z={-1} width={0.46} length={30} />
       {rows.map((r) => (
-        <mesh key={r.v} rotation-x={-Math.PI / 2} position={[0, 0.03, r.z]}>
-          <planeGeometry args={[20, 0.25]} />
-          <meshStandardMaterial color="#5aa6b8" emissive="#2c6f80" emissiveIntensity={0.2} roughness={0.2} />
-        </mesh>
+        <Watercourse key={r.v} x={0} z={r.z} width={0.23} length={20} cross />
       ))}
 
       <Majlis position={[4.6, 0, 10.8]} />
@@ -205,20 +417,35 @@ function Scene({
             <ringGeometry args={[0.9, 1.15, 40]} />
             <meshStandardMaterial color="#f5b82e" emissive="#f5b82e" emissiveIntensity={0.8} />
           </mesh>,
-          <Html key="adopted-tag" portal={portal as React.RefObject<HTMLElement>} position={[x, 2.4, z]} center distanceFactor={20} zIndexRange={[12, 0]}>
+          <Html
+            key="adopted-tag"
+            portal={portal as React.RefObject<HTMLElement>}
+            position={[x, 2.4, z]}
+            center
+            distanceFactor={20}
+            zIndexRange={[12, 0]}
+          >
             <span className="adopt-tag">🌴 {adopted.name}</span>
           </Html>,
         ]
       })}
 
-      {rows.map((r, i) => (
-        <Html key={r.v} portal={portal as React.RefObject<HTMLElement>} position={[i % 2 ? 3.4 : -2.6, 0.9, r.z]} center distanceFactor={20} zIndexRange={[10, 0]}>
-          <button className={cls('hotspot', `hotspot-${r.status}`, selected === r.v && 'on')} onClick={() => onSelect(r.v)}>
-            <span className="hotspot-dot" />
-            {tr(VARIETY[r.v], lang)} · {tr(STATUS[r.status], lang)}
-          </button>
-        </Html>
-      ))}
+      {labels &&
+        rows.map((r, i) => (
+          <Html
+            key={r.v}
+            portal={portal as React.RefObject<HTMLElement>}
+            position={[i % 2 ? 3.4 : -2.6, 0.9, r.z]}
+            center
+            distanceFactor={11}
+            zIndexRange={[10, 0]}
+          >
+            <button className={cls('hotspot', `hotspot-${r.status}`, selected === r.v && 'on')} onClick={() => onSelect(r.v)}>
+              <span className="hotspot-dot" />
+              {tr(VARIETY[r.v], lang)} · {tr(STATUS[r.status], lang)}
+            </button>
+          </Html>
+        ))}
     </>
   )
 }
@@ -241,7 +468,7 @@ function CameraRig({ view }: { view: View }) {
     camera.position.lerp(pos, k)
     controls.target.lerp(tgt, k)
     controls.update()
-    if (camera.position.distanceTo(pos) < 0.05) animating.current = false
+    if (camera.position.distanceTo(pos) < 0.05 && controls.target.distanceTo(tgt) < 0.05) animating.current = false
   })
   return null
 }
@@ -263,92 +490,25 @@ function Palm({
   seed: number
   onClick: () => void
 }) {
-  const glow = useRef<THREE.MeshStandardMaterial>(null)
-  const ring = useRef<THREE.Mesh>(null)
-  const [hover, setHover] = useState(false)
-  const lean = useMemo(() => [Math.sin(seed) * 0.05, 0, Math.cos(seed * 1.3) * 0.05] as [number, number, number], [seed])
-  const fronds = useMemo(
-    () =>
-      Array.from({ length: 13 }, (_, i) => ({
-        a: (i / 13) * Math.PI * 2 + seed,
-        tilt: i % 2 ? 0.55 + (i % 3) * 0.12 : -0.15 + (i % 4) * 0.1,
-        len: 2 + ((i * 5 + seed) % 4) * 0.18,
-      })),
-    [seed],
-  )
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    if (glow.current) glow.current.emissiveIntensity = status === 'ready' ? 0.55 + Math.sin(t * 3 + seed) * 0.35 : 0
-    if (ring.current) {
-      const s = 1 + (status === 'ready' ? Math.sin(t * 2 + seed) * 0.08 : 0)
-      ring.current.scale.set(s, s, s)
-    }
-  })
-
-  const showClusters = status === 'ready' || status === 'ripening'
   return (
     <group
       position={position}
+      rotation-y={seed * 2.4}
       onClick={(e) => {
         e.stopPropagation()
         onClick()
       }}
-      onPointerOver={(e) => {
-        e.stopPropagation()
-        setHover(true)
-        document.body.style.cursor = 'pointer'
-      }}
-      onPointerOut={() => {
-        setHover(false)
-        document.body.style.cursor = ''
-      }}
     >
-      {(status === 'ready' || selected || hover) && (
-        <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.05, 0]}>
-          <ringGeometry args={[1.2, 1.45, 40]} />
-          <meshBasicMaterial color={selected ? '#164f43' : status === 'ready' ? '#f0a531' : '#ffffff'} transparent opacity={0.85} />
+      <DatePalm phase={seed} scale={[0.92, height / 5, 0.92]} />
+      {(status === 'ready' || status === 'ripening') && (
+        <DateBunch height={height} color={status === 'ready' ? clusterColor : '#9eaa4b'} />
+      )}
+      {selected && (
+        <mesh rotation-x={-Math.PI / 2} position-y={0.045}>
+          <ringGeometry args={[0.78, 0.82, 48]} />
+          <meshBasicMaterial color="#e4be76" />
         </mesh>
       )}
-      <group rotation={lean}>
-        {/* trunk, built from slightly offset segments to look ringed */}
-        {Array.from({ length: Math.round(height / 0.45) }, (_, i) => (
-          <mesh key={i} position={[0, 0.22 + i * 0.45, 0]} castShadow>
-            <cylinderGeometry args={[0.2 - i * 0.004, 0.25 - i * 0.004, 0.47, 9]} />
-            <meshStandardMaterial color={i % 2 ? '#7b5b3a' : '#8a6744'} roughness={1} />
-          </mesh>
-        ))}
-        <group position={[0, height, 0]}>
-          {fronds.map((f, i) => (
-            <group key={i} rotation={[0, f.a, 0]}>
-              <group rotation={[f.tilt, 0, 0]}>
-                <mesh position={[0, 0, f.len / 2]} castShadow>
-                  <boxGeometry args={[0.34, 0.03, f.len]} />
-                  <meshStandardMaterial color={i % 3 ? '#4d7a35' : '#5f8c3e'} roughness={0.9} />
-                </mesh>
-              </group>
-            </group>
-          ))}
-          {showClusters &&
-            [0, 1, 2].map((k) => (
-              <group key={k} rotation={[0, (k / 3) * Math.PI * 2 + seed, 0]}>
-                <mesh position={[0, -0.45, 0.42]} castShadow>
-                  <sphereGeometry args={[0.24, 12, 10]} />
-                  <meshStandardMaterial
-                    ref={k === 0 ? glow : undefined}
-                    color={status === 'ready' ? clusterColor : '#c7b54a'}
-                    emissive={status === 'ready' ? '#ff9a1f' : '#000000'}
-                    emissiveIntensity={0}
-                  />
-                </mesh>
-                <mesh position={[0.12, -0.68, 0.48]}>
-                  <sphereGeometry args={[0.17, 10, 8]} />
-                  <meshStandardMaterial color={status === 'ready' ? clusterColor : '#c7b54a'} />
-                </mesh>
-              </group>
-            ))}
-        </group>
-      </group>
     </group>
   )
 }
@@ -381,10 +541,14 @@ function Majlis({ position }: { position: [number, number, number] }) {
           <meshStandardMaterial color="#6b4b2c" />
         </mesh>
       ))}
-      <mesh position={[0, 2.55, 0]} rotation-y={Math.PI / 4} castShadow>
-        <coneGeometry args={[2.8, 0.9, 4]} />
-        <meshStandardMaterial color="#f3ead8" side={THREE.DoubleSide} />
-      </mesh>
+      <MajlisRug />
+      <WovenCanopy />
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 1.52, 0.69, 0]} castShadow>
+          <boxGeometry args={[0.22, 0.42, 2.38]} />
+          <meshStandardMaterial color="#833d30" roughness={1} />
+        </mesh>
+      ))}
       <mesh position={[0, 0.5, 0.2]}>
         <cylinderGeometry args={[0.45, 0.45, 0.12, 20]} />
         <meshStandardMaterial color="#b8892c" metalness={0.4} roughness={0.4} />
@@ -393,19 +557,71 @@ function Majlis({ position }: { position: [number, number, number] }) {
   )
 }
 
+function WovenCanopy() {
+  const fabric = useMemo(() => {
+    const cloth = new THREE.PlaneGeometry(4.15, 3.35, 40, 30)
+    cloth.rotateX(-Math.PI / 2)
+    const points = cloth.attributes.position
+    const colors: number[] = []
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i),
+        z = points.getZ(i)
+      const hem = Math.min(1, Math.abs(x) / 2.075)
+      points.setY(i, 2.94 - 0.62 * Math.sin((hem * Math.PI) / 2) - 0.16 * Math.cos(z * 1.75) + 0.025 * Math.cos(z * 28))
+      const stripe = (i % 41) % 8
+      const color = new THREE.Color(stripe < 2 ? '#433129' : stripe === 2 ? '#a58262' : '#dfccb0')
+      colors.push(color.r, color.g, color.b)
+    }
+    cloth.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+    cloth.computeVertexNormals()
+    return cloth
+  }, [])
+  return (
+    <mesh geometry={fabric} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors side={THREE.DoubleSide} roughness={1} />
+    </mesh>
+  )
+}
+
 function Gate({ position }: { position: [number, number, number] }) {
+  const arch = useMemo(() => {
+    // Trace the inner opening and the outside of the earthen portal as one silhouette.
+    const outline = new THREE.Shape()
+    outline.moveTo(-1.92, 0)
+    outline.lineTo(-1.4, 0)
+    outline.lineTo(-1.4, 1.92)
+    outline.bezierCurveTo(-1.38, 2.34, -0.56, 2.82, 0, 2.96)
+    outline.bezierCurveTo(0.56, 2.82, 1.38, 2.34, 1.4, 1.92)
+    outline.lineTo(1.4, 0)
+    outline.lineTo(1.92, 0)
+    outline.lineTo(1.84, 3.42)
+    outline.lineTo(-1.84, 3.42)
+    outline.closePath()
+    return new THREE.ExtrudeGeometry(outline, {
+      depth: 0.44,
+      bevelEnabled: true,
+      bevelThickness: 0.055,
+      bevelSize: 0.045,
+      bevelSegments: 3,
+    })
+  }, [])
   return (
     <group position={position}>
-      {[-1.6, 1.6].map((x) => (
-        <mesh key={x} position={[x, 1.3, 0]} castShadow>
-          <boxGeometry args={[0.5, 2.6, 0.5]} />
-          <meshStandardMaterial color="#c79d64" />
-        </mesh>
-      ))}
-      <mesh position={[0, 2.75, 0]} castShadow>
-        <boxGeometry args={[3.9, 0.4, 0.55]} />
-        <meshStandardMaterial color="#b98d55" />
+      <mesh geometry={arch} position-z={-0.22} castShadow receiveShadow>
+        <meshStandardMaterial color="#bd9974" roughness={1} />
       </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side} position-x={side * 3.06}>
+          <mesh position-y={0.56} castShadow receiveShadow>
+            <boxGeometry args={[2.35, 1.12, 0.44]} />
+            <meshStandardMaterial color="#bb9774" roughness={1} />
+          </mesh>
+          <mesh position-y={1.14} castShadow>
+            <boxGeometry args={[2.4, 0.09, 0.5]} />
+            <meshStandardMaterial color="#cbaa83" />
+          </mesh>
+        </group>
+      ))}
     </group>
   )
 }

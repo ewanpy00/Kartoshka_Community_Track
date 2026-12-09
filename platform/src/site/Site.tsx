@@ -12,7 +12,7 @@ import { go, navigate, useRouteSync, useSite } from './router'
 
 const STEPS = [
   'Open nakhlati/#/t/oasis (“I tapped a token”) and tap the token: Anna follows Oasis Farm and lands on its page.',
-  'Farm page → “3D farm”. Tap a palm row: Barhi glows, it’s ripe.',
+  'Farm page → “3D farm”. Select the Barhi row to see its ripeness and harvest update.',
   'In the demo console (right), Salem taps 🎤 on WhatsApp and sends the Khenaizi voice note. Switch to Omar: alert in Egyptian Arabic; Ravi: feed post in Hindi.',
   'As Omar: Messages → “How much per kilo?”. Salem gets it in Emirati Arabic and answers with one button.',
   'Ask as Anna and Omar, then let Salem reply without swiping: the bot asks who the reply is for.',

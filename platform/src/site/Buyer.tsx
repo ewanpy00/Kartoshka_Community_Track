@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { findVariety } from '../data/extract'
 import { dirOf, fmtDate, fmtTime, LANG_NAME, PICKUP, summarySentence, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
 import type { Farm, Lang, VarietyId } from '../data/types'
 import { latestUpdate, useStore, type Store } from '../store'
-import { Farm3D } from '../components/Farm3D'
 import { AdoptCard, PostCard, PostsTab, RipenessJourney } from '../components/FarmPosts'
 import { cls, Icon, StatusPill, Txt } from '../components/ui'
 import { go, navigate } from './router'
 import { StatusPillOrder } from './Messages'
+
+const Farm3D = lazy(() => import('../components/Farm3D').then(({ Farm3D }) => ({ default: Farm3D })))
 
 export const farmById = (st: Store, id: string) => st.farms.find((f) => f.id === id)!
 const useBuyer = (buyerId: string) => useStore((s) => s.buyers.find((b) => b.id === buyerId)!)
@@ -538,7 +539,7 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
 
         {tab === '3d' ? (
           <div className="farm-3d-full">
-            <Farm3D farmId={farmId} buyerId={buyerId} />
+            <Suspense fallback={<p role="status">Loading grove…</p>}><Farm3D farmId={farmId} buyerId={buyerId} /></Suspense>
           </div>
         ) : (
           <div className="layout-side">
