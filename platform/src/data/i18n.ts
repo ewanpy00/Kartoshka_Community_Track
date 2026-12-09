@@ -1,4 +1,4 @@
-import type { Lang, PickupDay, Qty, Stage, Status, Summary, T, Timing, VarietyId } from './types'
+import type { Lang, Qty, Stage, Status, Summary, T, Timing, VarietyId } from './types'
 
 const FALLBACK: Record<Lang, Lang[]> = {
   en: ['en'],
@@ -33,12 +33,12 @@ export const VARIETY: Record<VarietyId, T> = {
   fard: { en: 'Fard', 'ar-AE': 'فرض', 'ar-EG': 'فرض', hi: 'फ़र्द' },
 }
 
-export const VARIETY_INFO: Record<VarietyId, { taste: string; months: number[]; color: string }> = {
-  khenaizi: { taste: 'Dark red, soft, caramel sweetness', months: [6, 7], color: '#9c3b1e' },
-  khalas: { taste: 'Golden, buttery, the Emirates’ favourite', months: [7, 8], color: '#c58b2a' },
-  barhi: { taste: 'Crunchy yellow khalal, melts as rutab', months: [7], color: '#e0b324' },
-  lulu: { taste: 'Small, round, honey-like', months: [7, 8], color: '#8a5a2b' },
-  fard: { taste: 'Dark, firm, keeps well as tamr', months: [8, 9], color: '#4e2c18' },
+export const VARIETY_INFO: Record<VarietyId, { taste: T; months: number[]; color: string }> = {
+  khenaizi: { taste: { en: 'Dark red, soft, caramel sweetness', 'ar-AE': 'أحمر غامق، طري، حلاوة الكراميل' }, months: [6, 7], color: '#9c3b1e' },
+  khalas: { taste: { en: 'Golden and buttery, the Emirates’ favourite', 'ar-AE': 'ذهبي وطري، المفضل في الإمارات' }, months: [7, 8], color: '#c58b2a' },
+  barhi: { taste: { en: 'Crunchy yellow khalal that melts as rutab', 'ar-AE': 'خلال أصفر مقرمش، يذوب لما يرطب' }, months: [7], color: '#e0b324' },
+  lulu: { taste: { en: 'Small, round, honey-like', 'ar-AE': 'صغير ومدوّر، طعمه مثل العسل' }, months: [7, 8], color: '#8a5a2b' },
+  fard: { taste: { en: 'Dark and firm, keeps well as tamr', 'ar-AE': 'غامق وقاسي، يتخزن زين تمر' }, months: [8, 9], color: '#4e2c18' },
 }
 
 export const STAGE: Record<Stage, T> = {
@@ -71,12 +71,6 @@ export const STATUS: Record<Status, T> = {
   off_season: { en: 'Off season', 'ar-AE': 'مب موسمه', 'ar-EG': 'مش موسمه', hi: 'मौसम नहीं' },
 }
 
-export const PICKUP: Record<PickupDay, T> = {
-  thu: { en: 'Thursday', 'ar-AE': 'الخميس', 'ar-EG': 'الخميس', hi: 'गुरुवार' },
-  fri: { en: 'Friday', 'ar-AE': 'الجمعة', 'ar-EG': 'الجمعة', hi: 'शुक्रवार' },
-  sat: { en: 'Saturday', 'ar-AE': 'السبت', 'ar-EG': 'السبت', hi: 'शनिवार' },
-}
-
 const LANGS: Lang[] = ['en', 'ar-AE', 'ar-EG', 'hi']
 /** Build a T by running a per-language function. */
 export const all = (fn: (l: Lang) => string): T => Object.fromEntries(LANGS.map((l) => [l, fn(l)])) as T
@@ -106,8 +100,21 @@ export function summarySentence(s: Summary, lang: Lang): string {
   }[lang]
 }
 
-export function fmtDate(ts: number, lang: Lang = 'en') {
-  return new Intl.DateTimeFormat(lang === 'ar-AE' ? 'ar-AE' : lang, { month: 'short', day: 'numeric' }).format(ts)
+export function fmtDate(ts: number, lang: Lang = 'en', withYear = false) {
+  return new Intl.DateTimeFormat(lang.startsWith('ar') ? 'ar-AE' : lang, {
+    month: 'short',
+    day: 'numeric',
+    ...(withYear ? { year: 'numeric' } : {}),
+  }).format(ts)
+}
+
+/** "Jun–Jul" for a variety's usual season. */
+export function fmtSeason(months: number[], lang: Lang) {
+  const f = new Intl.DateTimeFormat(lang.startsWith('ar') ? 'ar-AE' : lang, { month: 'short' })
+  const name = (m: number) => f.format(new Date(2026, m - 1, 15))
+  const a = name(months[0])
+  const b = name(months[months.length - 1])
+  return a === b ? a : `${a}–${b}`
 }
 export function fmtTime(ts: number) {
   return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(ts)

@@ -2,6 +2,9 @@ export type Lang = 'en' | 'ar-AE' | 'ar-EG' | 'hi'
 /** A text in several languages. Missing languages fall back (see i18n.tr). */
 export type T = Partial<Record<Lang, string>>
 
+/** The two languages the website itself is offered in. */
+export type UiLang = 'en' | 'ar-AE'
+
 export type VarietyId = 'khenaizi' | 'khalas' | 'barhi' | 'lulu' | 'fard'
 export type Stage = 'kimri' | 'khalal' | 'rutab' | 'tamr'
 export type Qty = 'limited' | 'plenty' | 'sold_out' | 'unknown'
@@ -9,6 +12,7 @@ export type Timing = 'now' | 'tomorrow' | 'this_week' | 'next_week' | 'two_weeks
 export type Status = 'ripening' | 'ready' | 'sold_out' | 'off_season'
 export type Intent = 'availability' | 'price' | 'pickup' | 'wholesale' | 'other'
 
+/** What the assistant understood from a farmer's note. */
 export interface Summary {
   variety: VarietyId
   stage?: Stage
@@ -17,214 +21,68 @@ export interface Summary {
   status: Status
 }
 
+/** One chapter of the family's story, oldest first. */
+export interface Chapter {
+  year: string
+  title: T
+  text: T
+  img: string
+  /** CSS object-position, so one photo can show different parts of the farm */
+  focus?: string
+  /** 0 = today (full colour) … 1 = oldest (sepia) */
+  age: number
+}
+
 export interface Farm {
   id: string
-  name: string
-  nameAr: string
-  farmer: string
-  farmerAr: string
-  area: string
+  family: T
+  farmName: T
+  farmer: T
+  /** first name, used in buttons: "Ask Salem" */
+  short: T
+  place: T
   founded: number
-  verified: boolean
-  badges: string[]
+  generations: number
+  palms: number
   varieties: VarietyId[]
-  responseTime: string
-  seasons: number
-  ordersFulfilled: number
+  /** the farmer's own words, shown as a hand-written quote */
+  quote: T
+  cover: string
+  coverFocus?: string
+  chapters: Chapter[]
 }
 
-export interface Audio {
-  src?: string
-  seconds: number
-}
-
-export type PostKind = 'harvest' | 'diary' | 'news' | 'offer' | 'live'
-
-export interface Comment {
-  id: string
-  authorId: string
-  authorName: string
-  lang: Lang
-  ts: number
-  original: string
-  translations: T
-}
-
-/** A post on the farm page. Harvest updates are one kind of post. */
-export interface HarvestUpdate {
+/** A voice or text note from the farmer. Harvest notes carry a summary. */
+export interface Note {
   id: string
   farmId: string
   ts: number
-  kind: PostKind
+  /** what the farmer said, in Emirati Arabic */
   original: string
-  originalLang: Lang
   translations: T
-  audio?: Audio
+  audio?: { src?: string; seconds: number }
   summary?: Summary
-  /** free text not translated yet: the interpreter fills `translations` in */
-  untranslated?: boolean
-  photo?: string
-  pinned?: boolean
-  views?: number
-  /** emoji → buyer ids */
-  reactions?: Record<string, string[]>
-  comments?: Comment[]
-  /** for kind "live": the broadcast transcript */
-  transcript?: string[]
-}
-export type Post = HarvestUpdate
-
-export interface Adoption {
-  buyerId: string
-  farmId: string
-  variety: VarietyId
-  palm: number
-  since: number
-}
-
-export interface LiveSegment {
-  id: string
-  ts: number
-  original: string
-}
-export interface LiveState {
-  active: boolean
-  source?: 'microphone' | 'simulated'
-  startedAt: number
-  interim: string
-  segments: LiveSegment[]
-  reactions: { id: string; emoji: string; buyerId: string }[]
-  viewers: string[]
-}
-
-export interface Buyer {
-  id: string
-  name: string
-  city: string
-  lang: Lang
-  langLabel: string
-  waAlerts: boolean
 }
 
 export interface Follow {
-  buyerId: string
   farmId: string
-  source: 'nfc' | 'search'
-  since: number
-  alerts: VarietyId[]
-}
-
-export interface Conversation {
-  id: string
-  farmId: string
-  buyerId: string
-}
-
-export interface Message {
-  id: string
-  convId: string
-  sender: 'buyer' | 'farmer' | 'assistant' | 'system'
   ts: number
-  original: string
-  originalLang: Lang
-  translations: T
-  audio?: Audio
-  channel: 'app' | 'whatsapp'
-  orderId?: string
-  /** for assistant messages: answered from data, or handed off to the farmer */
-  aiKind?: 'answer' | 'handoff'
-  /** true when no translation exists (free text typed in the demo) */
-  untranslated?: boolean
+  lang: UiLang
+  phone?: string
+  /** came from the festival token (QR / NFC) rather than the website */
+  viaToken: boolean
 }
 
-export interface Order {
+/** A buyer's question, forwarded to the farmer in Arabic. */
+export interface Question {
   id: string
   farmId: string
-  buyerId: string
-  variety: VarietyId
-  kg: number
-  pickup: PickupDay
-  status: 'requested' | 'confirmed' | 'declined' | 'completed'
   ts: number
-  reviewed?: boolean
-}
-export type PickupDay = 'thu' | 'fri' | 'sat'
-
-export interface Review {
-  id: string
-  farmId: string
-  buyerName: string
-  rating: number
-  text: T
-  lang: Lang
-  ts: number
-}
-
-export interface WaButton {
-  id: string
-  label: string
-}
-
-/** One bubble in the farmer's WhatsApp thread with the Nakhlati bot. */
-export interface WaItem {
-  id: string
-  ts: number
-  /** in = bot → farmer, out = farmer → bot */
-  dir: 'in' | 'out'
+  from: string
+  lang: UiLang
   text: string
-  /** small LTR header, e.g. who a forwarded question is from */
-  from?: string
-  hint?: string
-  audio?: Audio
-  buttons?: WaButton[]
-  template?: boolean
-  replyToWa?: string
-  /** forwarded buyer question or order */
-  link?: { convId: string; buyerId: string; intent?: Intent; orderId?: string }
-  answered?: boolean
-  /** a template that hides a question until the farmer opens it */
-  hidden?: Omit<WaItem, 'id' | 'ts'>
-  /** reply waiting for the farmer to pick a recipient */
-  pendingReply?: { text: string; presetId?: string; audio?: Audio; known?: T }
-  /** buyer free text waiting for the interpreter (shown untranslated until then) */
-  pendingTr?: { from: Lang; original: string }
-}
-
-export type LogKind =
-  | 'store'
-  | 'stt'
-  | 'extract'
-  | 'translate'
-  | 'route'
-  | 'whatsapp'
-  | 'template'
-  | 'assistant'
-  | 'alert'
-  | 'order'
-
-export interface LogEntry {
-  id: string
-  ts: number
-  kind: LogKind
-  text: string
-}
-
-export interface Notification {
-  id: string
-  buyerId: string
-  farmId: string
-  ts: number
-  text: T
-  read: boolean
-}
-
-export type BuyerScreen = 'home' | 'feed' | 'explore' | 'farm' | 'chats' | 'orders'
-export type FarmTab = 'overview' | 'posts' | '3d' | 'reviews'
-
-export interface BuyerUi {
-  onboarded: boolean
-  screen: BuyerScreen
-  farmId: string
-  farmTab: FarmTab
-  convId?: string
+  /** what the farmer reads */
+  arabic?: string
+  /** instant answer from the latest notes, if the question was about availability */
+  answer?: string
 }

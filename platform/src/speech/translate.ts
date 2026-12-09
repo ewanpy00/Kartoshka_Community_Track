@@ -9,8 +9,7 @@
  * (phrasebook only) for the rest of the session.
  */
 import { create } from 'zustand'
-import { BUYER_QUESTIONS, BUYER_VOICE_DEMO, COMMENT_VOICE_DEMO, FARMER_PRESETS, STORY_VOICE_DEMO, FARMER_VOICE_DEMO, LIVE_SCRIPT } from '../data/phrases'
-import { MESSAGES, REVIEWS, UPDATES } from '../data/seed'
+import { SAMPLE_VOICE, SEED_NOTES, SUGGESTED_QUESTIONS } from '../data/content'
 import type { Lang, T } from '../data/types'
 
 export type Engine = 'cache' | 'phrasebook' | 'claude' | 'none'
@@ -44,12 +43,9 @@ const book = new Map<string, T>()
 function index(t: T) {
   for (const v of Object.values(t)) if (v) book.set(norm(v), t)
 }
-for (const q of BUYER_QUESTIONS) index(q.t)
-for (const p of FARMER_PRESETS) index(p.t)
-for (const t of [...LIVE_SCRIPT, BUYER_VOICE_DEMO, FARMER_VOICE_DEMO, COMMENT_VOICE_DEMO, STORY_VOICE_DEMO]) index(t)
-for (const u of UPDATES) index(u.translations)
-for (const m of MESSAGES) index(m.translations)
-for (const r of REVIEWS) index(r.text)
+for (const q of SUGGESTED_QUESTIONS) index(q)
+for (const n of SEED_NOTES) index(n.translations)
+index(SAMPLE_VOICE.t)
 
 export function phrasebook(text: string, to: Lang): string | undefined {
   const t = book.get(norm(text))

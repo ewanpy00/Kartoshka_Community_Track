@@ -1,24 +1,21 @@
-# Nakhlati platform prototype — website version
+# Nakhlati website
 
-An interactive, offline prototype of the platform described in [`../PLATFORM.md`](../PLATFORM.md), built as a
-**responsive website** rather than a phone app: wide layouts on a desktop, a bottom tab bar on a phone, and every
-page has its own address, so the NFC token, alerts and WhatsApp messages can link straight to it.
+A small website for one job: **a visitor who met a date farmer at Liwa Festival keeps in touch with that farm
+after the festival.** The palm token at the booth (QR code or NFC tag) opens the farm's page. The visitor
+reads the family's story, follows the farm, and later hears from the farmer when the dates are ripe, in
+their language. The farmer only sends a WhatsApp voice note.
 
-| Address | Page |
-| --- | --- |
-| `#/` | Home: what is ripe right now, the farms, how it works, latest posts |
-| `#/t/oasis` | The page a visitor's phone opens from the farm's NFC token at Liwa Festival |
-| `#/farms` | Search across all farms (“Where can I get Barhi right now?”) |
-| `#/farm/oasis` (`/posts`, `/3d`, `/reviews`) | Farm page: banner, tabs, sidebar with varieties + ripeness alerts, adopt a palm, trust |
-| `#/feed` | Posts from followed farms, with a sidebar of farms, ripe varieties and alerts |
-| `#/messages/<id>` | Two-pane chat with the farmer: text, voice with live translation, order requests |
-| `#/orders` | Orders and reviews |
-| `#/studio` | **Farm Studio**, the farmer's page: composer, Majlis Live, ripeness board, posts |
-| `#/coop` | Co-op dashboard |
+## Pages
 
-The **Demo** button opens a side console with what is not part of the website: the farmer's **WhatsApp**
-(simulated), the **Nakhlati server log**, the walkthrough, `+24 h` and `Reset`. The avatar menu switches the
-demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
+| Address | Who it is for | What is on it |
+| --- | --- | --- |
+| `#/` | Anyone | What Nakhlati is, how it works in three steps, the farms |
+| `#/t/oasis` | A visitor who tapped the token | The farm page, with a "Welcome from the Liwa Festival booth" note |
+| `#/farm/oasis` | Anyone | The farm page: the family, the farmer's latest note, the family story, the 3D grove, what they grow |
+| `#/farmer` | The farmer | His WhatsApp chat with the Nakhlati bot: send a voice note, see what was understood and who it reached |
+
+The farm page has two actions only: **Follow the harvest** and **Ask Salem**. Everything else is there to read.
+The site is in English and Arabic (right-to-left); the globe button switches.
 
 ## Run it
 
@@ -27,70 +24,38 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Live translation by Claude needs Anthropic credentials for the dev server:
-
-```bash
-ant auth login     # or set ANTHROPIC_API_KEY (shell or .env.local)
-```
-
-Without them everything still works. The badge in the top bar says **offline phrasebook**: demo phrases are
-translated and any other free text stays in the original. `npm run build` makes a static build in `dist/`,
-which is always offline. State is kept in `localStorage`; **Reset demo** restores it.
-
-## Speech & translation layer (`src/speech/`, `server/`)
-
-```
-mic ──► speech-to-text (Web Speech API, ar-AE · ar-EG · hi-IN · en-US, interim results)
-          │ interim text ──► debounced live translation of the phrase being spoken
-          └ final phrase ──► streamed translation ──► caption / message / post ──► 🔊 voice-over (browser TTS)
-```
-
-| File | Role |
-| --- | --- |
-| `speech/stt.ts` | Web Speech recognition with dialect locales; `simulateSpeech` replays a phrase word by word when there is no mic |
-| `speech/translate.ts` | cache → phrasebook → Claude (`/api/translate`, streamed); shares concurrent identical requests |
-| `speech/useInterpreter.ts` | the interpreter hook: STT + per-phrase translation as you speak |
-| `speech/useAutoTranslate.ts` | translates stored free text (messages, posts, comments, forwarded questions) when it is first shown, saves the result |
-| `speech/tts.ts` | reads translations aloud in the listener's language |
-| `server/interpreter.ts` | Vite dev middleware: `POST /api/translate` → Claude `claude-opus-5-5`, low effort, streaming, date glossary in the system prompt; server-side fallbacks enabled (`fallbacks: "default"`) |
-
-The API key never reaches the browser. In Chrome, Web Speech sends audio to Google for recognition; a
-production build would put a server STT model behind the same `stt.ts` interface.
-
-## Farm page and special features
-
-- **Posts**: harvest, farm diary, news, offers and live replays, with filters and a pinned post. Photos,
-  voice notes, reactions and comments; each reader reads every comment in their own language.
-- **Ripeness journey** kimri → khalal → rutab → tamr for each variety. Voice updates fill it in and the
-  farmer can tap it on the Studio board.
-- **Majlis Live**: the farmer talks from the grove. Each viewer reads captions translated phrase by phrase
-  into their language and can turn on a voice-over. The replay is saved as a post with the transcript.
-- **Adopt a palm**: a buyer picks one palm and follows it through the season. 5 kg of its harvest is held for them,
-  and it is marked with a gold ring and name tag in the 3D farm.
+Free-text translation uses Claude through the dev server, so it needs Anthropic credentials
+(`ANTHROPIC_API_KEY` in the shell or `.env.local`). Without them the site still works: the demo notes and
+suggested questions are translated from a built-in phrasebook, and other text is shown in the original.
+`npm run build` makes a static build in `dist/` (phrasebook only).
 
 ## What is real and what is simulated
 
 | Part | In the prototype |
 | --- | --- |
-| Farmer's voice note | One real recording (`public/audio/elderly.wav`), others are simulated |
-| Speech-to-text | Real (Web Speech API) when you press **Speak**; **Demo voice** replays a known phrase |
-| Translation | Claude when credentials are set; otherwise the demo phrasebook (`src/data/phrases.ts`) |
-| Extraction of variety · stage · quantity · timing | Rule-based (`src/data/extract.ts`); also works on Arabic typed into the farmer's chat |
-| Buyer Q&A | Intent detection + answers built from the latest harvest summary |
-| WhatsApp | Simulated UI; the server logic models the 24 h window, templates and reply routing |
-| Data | Seed data in `src/data/seed.ts` |
+| Farmer's voice note | One real recording from Al Dhafra (`public/audio/elderly.wav`); the farmer page can also record a new one with the microphone |
+| Speech-to-text | Web Speech API, Emirati Arabic (`ar-AE`), in Chrome, Edge and Safari |
+| Variety, ripeness, quantity, timing | Rule-based extraction (`src/data/extract.ts`) |
+| Translation | Claude via `/api/translate` when credentials are set; otherwise the phrasebook |
+| Answers to "What's ready?" | Built from the farmer's latest notes (`src/data/harvest.ts`); other questions go to the farmer |
+| WhatsApp | The farmer page shows what his WhatsApp chat would look like; no messages are sent |
+| Follows and questions | Saved in this browser (`localStorage`); **Reset demo** in the footer clears them |
+| Farms, families, stories | Sample data in `src/data/content.ts` |
 
 ## Where things live
 
-- `src/store.ts` — all platform logic: one conversation, two channels
-- `src/site/Site.tsx` — website shell: header, navigation, persona menu, demo console
-- `src/site/router.ts` — hash routing kept in step with the buyer's state in the store
-- `src/site/Buyer.tsx` — home, token landing, farms, farm page, feed, orders
-- `src/site/Messages.tsx` — two-pane messages, chat, order dialog
-- `src/site/site.css` — website layout and responsive styles
-- `src/components/FarmPosts.tsx` — posts, comments, ripeness journey, adopt a palm, live viewer
-- `src/components/FarmStudio.tsx` — farmer's Studio: composer, ripeness board, Majlis Live
-- `src/components/Interpreter.tsx` — the record → transcript → translation sheet
-- `src/components/FarmerWhatsApp.tsx` — farmer's WhatsApp
-- `src/components/Farm3D.tsx` — the 3D farm (react-three-fiber)
-- `src/components/ServerPanel.tsx` — server log and co-op dashboard
+- `src/data/content.ts` — the farms, their family stories and the farmers' notes
+- `src/data/harvest.ts` — what is ripe, derived from the notes, and the assistant's answers
+- `src/strings.ts` — every piece of interface text in English and Arabic
+- `src/state.ts` — language, new notes, follows and questions (saved in the browser)
+- `src/pages/` — the three pages
+- `src/components/Grove3D.tsx` — the 3D grove (react-three-fiber), loaded only when opened
+- `src/speech/` — speech-to-text and translation; `server/interpreter.ts` — the translation endpoint
+- `src/styles.css` — all styles
+
+## Adding a real farm
+
+Add one entry to `FARMS` in `src/data/content.ts`: the family name, the farmer, the year they started, the
+number of palms, the varieties, one quote in the farmer's words, a cover photo and two to four chapters of
+their story (year, title, two sentences, a photo). Real family photos go in `public/img/`. The page works
+with as few as two chapters. Older chapters are shown as faded prints; "Today" is in full colour.
