@@ -346,7 +346,7 @@ export const LOG: LogEntry[] = [
 ]
 
 export const UI: Record<string, BuyerUi> = {
-  anna: { onboarded: false, screen: 'farm', farmId: 'oasis', farmTab: 'overview' },
+  anna: { onboarded: false, screen: 'home', farmId: 'oasis', farmTab: 'overview' },
   omar: { onboarded: true, screen: 'feed', farmId: 'oasis', farmTab: 'overview' },
   ravi: { onboarded: true, screen: 'feed', farmId: 'oasis', farmTab: 'overview' },
 }

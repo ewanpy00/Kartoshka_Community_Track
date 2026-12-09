@@ -218,7 +218,7 @@ export interface Notification {
   read: boolean
 }
 
-export type BuyerScreen = 'feed' | 'explore' | 'farm' | 'chats' | 'orders'
+export type BuyerScreen = 'home' | 'feed' | 'explore' | 'farm' | 'chats' | 'orders'
 export type FarmTab = 'overview' | 'posts' | '3d' | 'reviews'
 
 export interface BuyerUi {

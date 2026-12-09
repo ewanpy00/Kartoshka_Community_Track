@@ -1,21 +1,24 @@
-# Nakhlati platform prototype
+# Nakhlati platform prototype — website version
 
-An interactive, offline prototype of the platform described in [`../PLATFORM.md`](../PLATFORM.md).
-One screen shows three things side by side:
+An interactive, offline prototype of the platform described in [`../PLATFORM.md`](../PLATFORM.md), built as a
+**responsive website** rather than a phone app: wide layouts on a desktop, a bottom tab bar on a phone, and every
+page has its own address, so the NFC token, alerts and WhatsApp messages can link straight to it.
 
-- **Buyer app** (switch between Anna · English, Omar · Egyptian Arabic, Ravi · Hindi): NFC token onboarding,
-  feed, explore/search, farm page with **posts**, ripeness journey, season calendar, reviews and a
-  **3D model of the farm**, voice chat with the assistant and the farmer, orders.
-- **Farmer side** (Salem, Emirati Arabic), two views:
-  - **WhatsApp** (simulated): voice-note harvest updates, forwarded buyer questions with quick-reply buttons,
-    swipe-reply routing, order confirmation, live voice notes.
-  - **Farm Studio**: a web page the bot links to. It holds the post composer (voice → translations in every
-    language → publish), the ripeness board, **Majlis Live**, and the farmer's own posts with views,
-    reactions and comments.
-- **Nakhlati server log**: speech-to-text, extraction, translation, routing, the WhatsApp 24-hour window
-  and paid templates.
+| Address | Page |
+| --- | --- |
+| `#/` | Home: what is ripe right now, the farms, how it works, latest posts |
+| `#/t/oasis` | The page a visitor's phone opens from the farm's NFC token at Liwa Festival |
+| `#/farms` | Search across all farms (“Where can I get Barhi right now?”) |
+| `#/farm/oasis` (`/posts`, `/3d`, `/reviews`) | Farm page: banner, tabs, sidebar with varieties + ripeness alerts, adopt a palm, trust |
+| `#/feed` | Posts from followed farms, with a sidebar of farms, ripe varieties and alerts |
+| `#/messages/<id>` | Two-pane chat with the farmer: text, voice with live translation, order requests |
+| `#/orders` | Orders and reviews |
+| `#/studio` | **Farm Studio**, the farmer's page: composer, Majlis Live, ripeness board, posts |
+| `#/coop` | Co-op dashboard |
 
-A **Co-op dashboard** tab shows what is ripe across the farms.
+The **Demo** button opens a side console with what is not part of the website: the farmer's **WhatsApp**
+(simulated), the **Nakhlati server log**, the walkthrough, `+24 h` and `Reset`. The avatar menu switches the
+demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
 
 ## Run it
 
@@ -80,7 +83,11 @@ production build would put a server STT model behind the same `stt.ts` interface
 ## Where things live
 
 - `src/store.ts` — all platform logic: one conversation, two channels
-- `src/components/BuyerApp.tsx` — buyer screens
+- `src/site/Site.tsx` — website shell: header, navigation, persona menu, demo console
+- `src/site/router.ts` — hash routing kept in step with the buyer's state in the store
+- `src/site/Buyer.tsx` — home, token landing, farms, farm page, feed, orders
+- `src/site/Messages.tsx` — two-pane messages, chat, order dialog
+- `src/site/site.css` — website layout and responsive styles
 - `src/components/FarmPosts.tsx` — posts, comments, ripeness journey, adopt a palm, live viewer
 - `src/components/FarmStudio.tsx` — farmer's Studio: composer, ripeness board, Majlis Live
 - `src/components/Interpreter.tsx` — the record → transcript → translation sheet
