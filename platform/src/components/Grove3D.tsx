@@ -15,9 +15,10 @@ import { cls } from '../ui'
 
 const ROW_Z = [6, 1.5, -3, -7.5, -12]
 const PALM_X = [-8.5, -4.8, 4.8, 8.5]
+const MINE_PI = 2
 type Fruit = VarietyState['fruit']
 
-export default function Grove3D({ farm, states, lang }: { farm: Farm; states: VarietyState[]; lang: UiLang }) {
+export default function Grove3D({ farm, states, lang, mine }: { farm: Farm; states: VarietyState[]; lang: UiLang; mine?: VarietyId }) {
   const [selected, setSelected] = useState<VarietyId | null>(null)
   const [spinning, setSpinning] = useState(true)
   const overlay = useRef<HTMLDivElement>(null)
@@ -29,7 +30,7 @@ export default function Grove3D({ farm, states, lang }: { farm: Farm; states: Va
     <div className="grove-3d">
       <div className="grove-stage" ref={overlay}>
         <Canvas shadows camera={{ fov: 45, position: [-5, 9.5, 19] }} dpr={[1, 2]}>
-          <Scene rows={rows} selected={selected} onSelect={setSelected} lang={lang} portal={overlay} spinning={spinning} onTouch={() => setSpinning(false)} />
+          <Scene rows={rows} selected={selected} onSelect={setSelected} lang={lang} portal={overlay} spinning={spinning} onTouch={() => setSpinning(false)} mine={mine} />
         </Canvas>
         <div className="grove-hint">{say(lang, 'groveHint')}</div>
       </div>
@@ -66,6 +67,7 @@ function Scene({
   portal,
   spinning,
   onTouch,
+  mine,
 }: {
   rows: (VarietyState & { z: number })[]
   selected: VarietyId | null
@@ -74,7 +76,12 @@ function Scene({
   portal: React.RefObject<HTMLDivElement | null>
   spinning: boolean
   onTouch: () => void
+  /** the visitor's adopted palm stands in this row (second from the path, on the right) */
+  mine?: VarietyId
 }) {
+  const at = (ri: number, pi: number) => [PALM_X[pi] + Math.sin(ri * 3 + pi) * 0.4, 0, rows[ri].z + Math.cos(ri + pi * 2) * 0.4] as [number, number, number]
+  const heightOf = (ri: number, pi: number) => 4.2 + ((ri * 7 + pi * 3) % 5) * 0.35
+  const mineRow = rows.findIndex((r) => r.variety === mine)
   return (
     <>
       <color attach="background" args={['#f3e2c0']} />
@@ -143,11 +150,12 @@ function Scene({
       <Gate position={[0, 0, 13.6]} />
 
       {rows.map((r, ri) =>
-        PALM_X.map((x, pi) => (
+        PALM_X.map((_, pi) => (
           <Palm
             key={`${r.variety}-${pi}`}
-            position={[x + Math.sin(ri * 3 + pi) * 0.4, 0, r.z + Math.cos(ri + pi * 2) * 0.4]}
-            height={4.2 + ((ri * 7 + pi * 3) % 5) * 0.35}
+            position={at(ri, pi)}
+            height={heightOf(ri, pi)}
+            mine={ri === mineRow && pi === MINE_PI}
             fruit={r.fruit}
             clusterColor={VARIETY_INFO[r.variety].color}
             selected={selected === r.variety}
@@ -158,6 +166,18 @@ function Scene({
             }}
           />
         )),
+      )}
+
+      {mineRow >= 0 && (
+        <Html
+          portal={portal as React.RefObject<HTMLElement>}
+          position={[at(mineRow, MINE_PI)[0], heightOf(mineRow, MINE_PI) + 2.4, at(mineRow, MINE_PI)[2]]}
+          center
+          distanceFactor={20}
+          zIndexRange={[12, 0]}
+        >
+          <span className="mine-tag">🌴 {say(lang, 'groveMine')}</span>
+        </Html>
       )}
 
       {rows.map((r, i) => (
@@ -187,6 +207,7 @@ function Palm({
   selected,
   seed,
   onClick,
+  mine,
 }: {
   position: [number, number, number]
   height: number
@@ -195,6 +216,7 @@ function Palm({
   selected: boolean
   seed: number
   onClick: () => void
+  mine?: boolean
 }) {
   const glow = useRef<THREE.MeshStandardMaterial>(null)
   const ring = useRef<THREE.Mesh>(null)
@@ -217,7 +239,7 @@ function Palm({
     if (crown.current) crown.current.rotation.z = Math.sin(t * 0.9 + seed) * 0.025
     if (glow.current) glow.current.emissiveIntensity = fruit === 'ripe' ? 0.55 + Math.sin(t * 3 + seed) * 0.35 : 0
     if (ring.current) {
-      const s = 1 + (fruit === 'ripe' ? Math.sin(t * 2 + seed) * 0.08 : 0)
+      const s = 1 + (fruit === 'ripe' || mine ? Math.sin(t * 2 + seed) * 0.08 : 0)
       ring.current.scale.set(s, s, s)
     }
   })
@@ -239,10 +261,10 @@ function Palm({
         document.body.style.cursor = ''
       }}
     >
-      {(fruit === 'ripe' || selected || hover) && (
+      {(fruit === 'ripe' || selected || hover || mine) && (
         <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.05, 0]}>
           <ringGeometry args={[1.2, 1.45, 40]} />
-          <meshBasicMaterial color={selected ? '#164f43' : fruit === 'ripe' ? '#f0a531' : '#ffffff'} transparent opacity={0.85} />
+          <meshBasicMaterial color={mine ? '#d4a017' : selected ? '#164f43' : fruit === 'ripe' ? '#f0a531' : '#ffffff'} transparent opacity={0.85} />
         </mesh>
       )}
       <group rotation={lean}>

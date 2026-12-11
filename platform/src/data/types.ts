@@ -73,6 +73,34 @@ export interface Follow {
   viaToken: boolean
 }
 
+export type PickupMethod = 'farm' | 'festival' | 'delivery'
+export type City = 'abudhabi' | 'alain' | 'dubai' | 'sharjah' | 'other'
+
+/** How the adopter will get the palm's share once the harvest is ready. */
+export interface Pickup {
+  method: PickupMethod
+  /** for delivery */
+  city?: City
+  ts: number
+}
+
+/**
+ * "Adopt a palm": a buyer asks for one palm of a variety; the farmer approves it
+ * on WhatsApp and gives it a number. The palm then follows the farmer's notes.
+ */
+export interface Adoption {
+  id: string
+  farmId: string
+  variety: VarietyId
+  ts: number
+  lang: UiLang
+  status: 'pending' | 'approved' | 'declined'
+  decidedTs?: number
+  /** the palm the farmer gave, 1…farm.palms */
+  palm?: number
+  pickup?: Pickup
+}
+
 /** A buyer's question, forwarded to the farmer in Arabic. */
 export interface Question {
   id: string

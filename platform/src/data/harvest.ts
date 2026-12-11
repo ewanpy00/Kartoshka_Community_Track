@@ -30,6 +30,26 @@ export function varietyStates(farm: Farm, notes: Note[], now = Date.now()): Vari
   })
 }
 
+/** What an adopted palm looks like, from the farmer's latest note about its variety. */
+export type PalmPhase = 'resting' | 'kimri' | 'khalal' | 'rutab' | 'tamr' | 'harvested'
+
+export function palmPhase(s: VarietyState): PalmPhase {
+  const sum = s.fresh ? s.note?.summary : undefined
+  if (!sum) return 'resting'
+  if (sum.status === 'sold_out') return 'harvested'
+  if (sum.stage) return sum.stage
+  return sum.status === 'ready' ? 'rutab' : 'khalal'
+}
+
+/** Fresh rutab or stored tamr: the adopter's share can be collected. */
+export const harvestReady = (p: PalmPhase) => p === 'rutab' || p === 'tamr'
+
+/** The farmer's words in the reader's language, or a sentence built from what was understood. */
+export function noteText(n: Note, lang: UiLang) {
+  if (lang !== 'en') return n.original
+  return n.translations.en ?? (n.summary ? summarySentence(n.summary, lang) : n.original)
+}
+
 /** The variety whose fresh season comes next, counted from this month. */
 export function nextSeason(farm: Farm, now = Date.now()): { variety: VarietyId; month: number } {
   const m = new Date(now).getMonth() + 1

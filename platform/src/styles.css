@@ -1699,3 +1699,943 @@ p {
     transform: none !important;
   }
 }
+
+/* ---------- adopt a palm ---------- */
+.adopt-card {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -45px rgba(60, 35, 10, 0.5);
+  scroll-margin-top: 90px;
+}
+.adopt-art {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: 320px;
+  background: linear-gradient(to bottom, #f9e3b8, #f6ecd6 70%);
+  transition: background 1.2s var(--ease);
+}
+.phase-rutab .adopt-art {
+  background: linear-gradient(to bottom, #fbcf86, #f8e6c4 70%);
+}
+.phase-kimri .adopt-art,
+.phase-pending .adopt-art {
+  background: linear-gradient(to bottom, #dcebd5, #f3eedd 70%);
+}
+.phase-resting .adopt-art,
+.phase-harvested .adopt-art {
+  background: linear-gradient(to bottom, #e6e2d6, #f2ece0 70%);
+}
+.adopt-body {
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.adopt-body .section-title {
+  margin-bottom: 0;
+}
+.adopt-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.adopt-pick-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.adopt-varieties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adopt-variety {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.adopt-variety small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.adopt-variety:hover {
+  border-color: var(--ink-3);
+}
+.adopt-variety.on {
+  border-color: var(--grove);
+  background: var(--grove-soft);
+  box-shadow: 0 0 0 3px rgba(22, 79, 67, 0.12);
+}
+.adopt-send {
+  margin-top: 4px;
+}
+.adopt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+.pending-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--grove);
+}
+.pending-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse-gold 1.4s infinite;
+}
+@keyframes pulse-gold {
+  0% {
+    box-shadow: 0 0 0 0 rgba(197, 139, 42, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(197, 139, 42, 0);
+  }
+}
+.palm-tag {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(35, 27, 19, 0.72);
+  color: var(--sand);
+  font-family: var(--serif);
+  font-size: 15px;
+  direction: ltr;
+}
+.palm-phase {
+  animation: rise 0.6s var(--ease);
+}
+.palm-latest {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.4;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--gold);
+}
+[dir='rtl'] .palm-latest {
+  font-family: var(--arabic);
+}
+.palm-latest .small {
+  font-family: var(--sans);
+}
+.palm-kept {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: #8a5408;
+  font-size: 14px;
+  font-weight: 600;
+}
+.palm-diary {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.palm-diary h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+[dir='rtl'] .palm-diary h3 {
+  letter-spacing: 0;
+}
+.palm-diary ul {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.palm-diary li {
+  display: flex;
+  gap: 14px;
+  animation: rise 0.5s var(--ease);
+}
+.palm-giveback {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* the season track: kimri → khalal → rutab → tamr */
+.stage-track {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stage-track li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.stage-track li::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  transition: background 0.6s;
+}
+.stage-track li:first-child::before {
+  display: none;
+}
+.stage-track li.done::before,
+.stage-track li.now::before {
+  background: var(--gold);
+}
+.stage-dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--card);
+  transition: background 0.6s, border-color 0.6s;
+}
+.stage-track li.done .stage-dot,
+.stage-track li.now .stage-dot {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.stage-track li.now .stage-dot {
+  animation: pulse-gold 1.6s infinite;
+}
+.stage-track li.now {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stage-name {
+  text-transform: capitalize;
+}
+.stage-track small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+/* the palm drawing */
+.palm-art {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  overflow: visible;
+}
+.palm-sun {
+  fill: #fff3cf;
+  opacity: 0.9;
+}
+.palm-rutab .palm-sun {
+  fill: #ffe39a;
+}
+.palm-resting .palm-sun,
+.palm-harvested .palm-sun {
+  fill: #fbf6ea;
+}
+.palm-dune-far {
+  fill: #ead2a0;
+}
+.palm-dune {
+  fill: #dcbc82;
+}
+.palm-shadow {
+  fill: rgba(70, 45, 15, 0.16);
+}
+.palm-trunk {
+  fill: #8a6744;
+}
+.palm-bark {
+  fill: none;
+  stroke: #6b4b2c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.frond-leaves {
+  fill: none;
+  stroke: #5d8a3c;
+  stroke-width: 14;
+  stroke-dasharray: 2.4 2.1;
+}
+.frond-leaves.alt {
+  stroke: #6e9c47;
+}
+.frond-leaves.back {
+  stroke: #46712f;
+}
+.frond-rib {
+  fill: none;
+  stroke: #3b5f27;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.palm-heart {
+  fill: #6b4b2c;
+}
+.cluster-stalk {
+  fill: none;
+  stroke: #c08f3c;
+  stroke-width: 1.8;
+}
+.date {
+  stroke: rgba(40, 20, 5, 0.22);
+  stroke-width: 0.6;
+  transition: fill 1s;
+}
+.date-dry {
+  fill: #5a3216;
+  stroke: rgba(0, 0, 0, 0.2);
+  stroke-width: 0.6;
+}
+.basket {
+  fill: #c49a5e;
+}
+.basket-weave {
+  fill: none;
+  stroke: #8a6438;
+  stroke-width: 1.4;
+}
+.palm-resting .palm-sway,
+.palm-harvested .palm-sway {
+  filter: saturate(0.75);
+}
+.palm-spark {
+  fill: #fff6d0;
+  animation: twinkle 2.8s ease-in-out infinite both;
+}
+
+/* motion: the palm grows in when approved, sways, its fronds flutter, bunches swing */
+.palm-grow.on {
+  transform-origin: 126px 254px;
+  animation: palm-grow 1.6s var(--ease) both;
+}
+.palm-sway {
+  transform-origin: 126px 254px;
+  animation: palm-sway 7s ease-in-out infinite;
+}
+.palm-crown {
+  animation: crown-sway 5s ease-in-out infinite;
+}
+.palm-frond {
+  animation: frond-flutter 3.4s ease-in-out infinite;
+}
+.palm-cluster {
+  animation: cluster-swing 4s ease-in-out infinite;
+}
+.palm-fruit {
+  animation: fruit-in 1s var(--ease) both;
+}
+.palm-glow {
+  animation: glow 2.6s ease-in-out infinite;
+}
+.palm-basket {
+  animation: rise 0.8s var(--ease) both;
+}
+.palm-sapling {
+  transform-origin: 0 0;
+  animation: sapling 2.8s ease-in-out infinite;
+}
+@keyframes palm-grow {
+  from {
+    transform: scale(0.2, 0.05);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes palm-sway {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+@keyframes crown-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes frond-flutter {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes cluster-swing {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes fruit-in {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sapling {
+  0%,
+  100% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* the adopted palm in the 3D grove */
+.mine-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* farmer page: palm requests in WhatsApp */
+.wa-request {
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+}
+.wa-buttons {
+  align-self: flex-start;
+  width: min(86%, 300px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: -4px;
+  animation: rise 0.3s var(--ease);
+}
+.wa-buttons button {
+  padding: 9px 6px;
+  border-radius: 3px 3px 10px 10px;
+  background: #fff;
+  color: #027eb5;
+  font-family: var(--arabic);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.12);
+  transition: background 0.15s;
+}
+.wa-buttons button:hover {
+  background: #f5f6f6;
+}
+.try-notes .suggestion {
+  text-transform: capitalize;
+}
+.try-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stat-hot {
+  border-color: var(--gold) !important;
+  background: var(--amber-soft) !important;
+  color: #8a5408;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .adopt-card {
+    grid-template-columns: 1fr;
+  }
+  .adopt-art {
+    min-height: 0;
+    height: 280px;
+  }
+  .palm-art {
+    max-width: 260px;
+  }
+}
+@media (max-width: 640px) {
+  .adopt-body {
+    padding: 24px 20px;
+  }
+  .adopt-send {
+    width: 100%;
+  }
+}
+
+/* ---------- the palm in 3D ---------- */
+/* No sky and no frame: the canvas is transparent and the palm stands on the page itself. */
+.palm3d {
+  position: absolute;
+  inset: 0;
+}
+.palm3d canvas {
+  touch-action: pan-y;
+}
+.palm3d-fallback {
+  display: grid;
+  place-items: end center;
+}
+.palm3d-fallback .palm-art {
+  max-width: 360px;
+}
+.my-palm .adopt-art,
+.phase-pending .adopt-art {
+  min-height: 380px;
+}
+.my-palm .palm-tag {
+  z-index: 1;
+}
+
+/* ---------- the palm's own page ---------- */
+.palm-page {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 0 56px;
+}
+/* a soft light behind the palm that warms with the season */
+.palm-glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 120px;
+  height: 760px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 34% 46% at 50% 56%, rgba(214, 196, 160, 0.38), transparent 70%);
+  transition: background 1.6s var(--ease);
+}
+.palm-page.phase-kimri .palm-glow {
+  background: radial-gradient(ellipse 34% 46% at 50% 56%, rgba(170, 205, 140, 0.4), transparent 70%);
+}
+.palm-page.phase-khalal .palm-glow {
+  background: radial-gradient(ellipse 34% 46% at 50% 56%, rgba(246, 205, 120, 0.42), transparent 70%);
+}
+.palm-page.is-ready .palm-glow {
+  background: radial-gradient(ellipse 30% 42% at 50% 62%, rgba(255, 196, 92, 0.55), transparent 70%);
+}
+
+.palm-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.palm-head .palm-back {
+  align-self: flex-start;
+}
+.palm-head .display-sm {
+  max-width: 720px;
+}
+.is-ready .palm-head .display-sm {
+  color: var(--date);
+}
+.palm-head-sub {
+  max-width: 560px;
+  color: var(--ink-2);
+  font-size: 17px;
+  animation: rise 0.6s var(--ease);
+}
+.palm-back {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.palm-back:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+.preview-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--sand);
+  font-size: 13px;
+  font-weight: 600;
+  animation: rise 0.4s var(--ease);
+}
+
+/* the palm in the middle, the HUD on both sides */
+.palm-hud {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.35fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.palm-center {
+  position: relative;
+  height: min(64vh, 600px);
+  min-height: 440px;
+}
+.palm-hint {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hud {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: rise 0.7s var(--ease);
+}
+.hud-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+[dir='rtl'] .hud-label {
+  letter-spacing: 0;
+}
+/* the season track runs down the side here */
+.hud .stage-track {
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 0;
+}
+.hud .stage-track li {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  text-align: start;
+}
+.hud .stage-track li::before {
+  top: auto;
+  bottom: calc(100% - 4px);
+  inset-inline-start: 7px;
+  inset-inline-end: auto;
+  width: 2px;
+  height: 22px;
+}
+.hud .stage-dot {
+  flex: none;
+  margin: 0;
+  align-self: center;
+}
+.hud-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.hud-facts dt {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.hud-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.hud-facts a {
+  color: var(--grove-2);
+}
+.hud-play {
+  align-self: flex-start;
+}
+.hud-note .note-head {
+  margin-bottom: 10px;
+}
+.hud-note .note-text {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+.hud-note .note-text.ar {
+  font-family: var(--arabic);
+}
+.hud-end .palm-diary ul {
+  max-height: 220px;
+  overflow: auto;
+}
+
+/* the harvest is ready: how to collect it */
+.harvest-pick {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin-top: 36px;
+  animation: rise 0.8s var(--ease) both;
+  animation-delay: 1.4s;
+}
+.harvest-pick-title {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  text-align: center;
+}
+.pick-options {
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.pick-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px 18px 20px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease);
+}
+.pick-option:hover {
+  border-color: var(--ink-3);
+  transform: translateY(-2px);
+}
+.pick-option.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(197, 139, 42, 0.18), 0 18px 34px -24px rgba(122, 62, 29, 0.7);
+}
+.pick-option strong {
+  font-size: 16px;
+}
+.pick-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: var(--date);
+  margin-bottom: 4px;
+}
+.pick-option.on .pick-icon {
+  background: var(--gold);
+  color: #fff;
+}
+.pick-cities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  animation: rise 0.4s var(--ease);
+}
+.chip-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.chip-btn:hover {
+  border-color: var(--ink-3);
+}
+.chip-btn.on {
+  border-color: var(--grove-2);
+  background: var(--grove-soft);
+  color: var(--grove);
+  font-weight: 600;
+}
+.pick-confirm {
+  min-width: 200px;
+  justify-content: center;
+}
+.pick-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pick-done {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 640px;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  background: var(--grove-soft);
+  border: 1px solid rgba(31, 106, 90, 0.25);
+  animation: rise 0.5s var(--ease);
+}
+.pick-done > div {
+  flex: 1;
+}
+.pick-done p {
+  margin: 2px 0 0;
+}
+.pick-done-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--grove-2);
+  color: #fff;
+}
+
+.palm-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 44px;
+}
+
+.palm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.palm-empty .adopt-card {
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 1000px) {
+  .palm-hud {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .palm-center {
+    grid-column: 1 / -1;
+    order: -2;
+  }
+  /* on narrow screens the pickup choice comes right under the box */
+  .harvest-pick {
+    order: -1;
+    margin: 8px 0 12px;
+  }
+}
+@media (max-width: 680px) {
+  .palm-page {
+    padding-top: 16px;
+  }
+  .palm-head-sub {
+    font-size: 15px;
+  }
+  .palm-hud {
+    grid-template-columns: 1fr;
+  }
+  .palm-center {
+    height: 58vh;
+    min-height: 380px;
+  }
+  .pick-options {
+    grid-template-columns: 1fr;
+  }
+  .pick-option {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .pick-option .small {
+    flex-basis: 100%;
+  }
+  .pick-confirm {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .harvest-pick {
+    animation: none;
+  }
+}

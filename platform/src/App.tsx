@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { FarmPage } from './pages/FarmPage'
 import { FarmerPage } from './pages/FarmerPage'
 import { HomePage } from './pages/HomePage'
+import { PalmPage } from './pages/PalmPage'
 import { href, useRoute } from './router'
 import { useApp } from './state'
 import { useT } from './strings'
@@ -20,7 +21,8 @@ export default function App() {
     document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'
   }, [lang])
 
-  const farm = route.page === 'farm' ? farmById(route.id) : undefined
+  const farm = route.page === 'farm' || route.page === 'palm' ? farmById(route.id) : undefined
+  const farmerFarm = route.page === 'farmer' ? (farmById(route.id) ?? farmById('oasis')!) : undefined
 
   return (
     <>
@@ -49,7 +51,8 @@ export default function App() {
       <main>
         {route.page === 'home' && <HomePage scrollToFarms={!!route.farms} />}
         {route.page === 'farm' && (farm ? <FarmPage key={farm.id} farm={farm} viaToken={route.token} /> : <HomePage scrollToFarms />)}
-        {route.page === 'farmer' && <FarmerPage />}
+        {farmerFarm && <FarmerPage key={farmerFarm.id} farm={farmerFarm} />}
+        {route.page === 'palm' && (farm ? <PalmPage key={farm.id} farm={farm} /> : <HomePage scrollToFarms />)}
       </main>
 
       <footer className="footer">

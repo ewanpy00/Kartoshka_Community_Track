@@ -2,9 +2,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SUGGESTED_QUESTIONS } from '../data/content'
 import { assistantAnswer, monthName, nextSeason, varietyStates, type VarietyState } from '../data/harvest'
 import { fmtDate, fmtSeason, QTY, STAGE, STATUS, TIMING, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
-import type { Chapter, Farm, Note, UiLang } from '../data/types'
+import type { Chapter, Farm, Note, UiLang, VarietyId } from '../data/types'
 import { translate } from '../speech/translate'
-import { useApp, useFollowers, useNotes } from '../state'
+import { useAdoption, useApp, useFollowers, useNotes } from '../state'
+import { AdoptInvite, MyPalm } from '../components/AdoptPalm'
 import { useT } from '../strings'
 import { cls, Icon, Reveal, Sheet, useReveal, VoiceNote } from '../ui'
 
@@ -21,6 +22,7 @@ export function FarmPage({ farm, viaToken }: { farm: Farm; viaToken: boolean }) 
   const heroVisible = useVisible(heroRef)
   const name = tr(farm.short, lang)
   const followers = useFollowers(farm.id)
+  const adoption = useAdoption(farm.id)
 
   const followBtn = following ? (
     <button className="btn btn-done" onClick={() => setSheet('follow')}>
@@ -72,9 +74,21 @@ export function FarmPage({ farm, viaToken }: { farm: Farm; viaToken: boolean }) 
         <Fact value={farm.varieties.length} label={t('varieties')} />
       </div>
 
+      {adoption && (
+        <section className="wrap section section-tight">
+          <MyPalm farm={farm} adoption={adoption} states={states} />
+        </section>
+      )}
+
       <section className="wrap section section-tight">
         <LatestNotes farm={farm} notes={notes} />
       </section>
+
+      {!adoption && (
+        <section className="wrap section section-tight">
+          <AdoptInvite farm={farm} viaToken={viaToken} />
+        </section>
+      )}
 
       <section className="section story">
         <div className="wrap">
@@ -95,7 +109,7 @@ export function FarmPage({ farm, viaToken }: { farm: Farm; viaToken: boolean }) 
       </section>
 
       <section className="wrap section">
-        <GroveSection farm={farm} states={states} lang={lang} />
+        <GroveSection farm={farm} states={states} lang={lang} mine={adoption?.status === 'approved' ? adoption.variety : undefined} />
       </section>
 
       <section className="wrap section section-tight">
@@ -253,7 +267,7 @@ function ChapterView({ chapter, lang }: { chapter: Chapter; lang: UiLang }) {
   )
 }
 
-function GroveSection({ farm, states, lang }: { farm: Farm; states: VarietyState[]; lang: UiLang }) {
+function GroveSection({ farm, states, lang, mine }: { farm: Farm; states: VarietyState[]; lang: UiLang; mine?: VarietyId }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const name = tr(farm.short, lang)
@@ -265,7 +279,7 @@ function GroveSection({ farm, states, lang }: { farm: Farm; states: VarietyState
       </div>
       {open ? (
         <Suspense fallback={<div className="grove-stage grove-loading">{t('groveLoading')}</div>}>
-          <Grove3D farm={farm} states={states} lang={lang} />
+          <Grove3D farm={farm} states={states} lang={lang} mine={mine} />
         </Suspense>
       ) : (
         <button className="grove-stage grove-poster" onClick={() => setOpen(true)}>
