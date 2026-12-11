@@ -1,2 +1,5 @@
 .env
 .DS_Store
+platform/.env.local
+platform/.env.*.local
+platform/.harvest-data/
