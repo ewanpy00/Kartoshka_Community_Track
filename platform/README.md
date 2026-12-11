@@ -20,6 +20,10 @@ The **Demo** button opens a side console with what is not part of the website: t
 (simulated), the **Nakhlati server log**, the walkthrough, `+24 h` and `Reset`. The avatar menu switches the
 demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
 
+## WhatsApp voice-note ingestion
+
+Run `make ngrok` from the repository root to start the dedicated incoming-audio webhook and get its public callback URL. See the [WhatsApp setup guide](server/whatsapp/README.md) for Meta credentials, sender mapping, stored files and verification.
+
 ## Run it
 
 ```bash

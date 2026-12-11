@@ -1,5 +1,29 @@
+# Local credentials
 .env
-.DS_Store
-platform/.env.local
-platform/.env.*.local
+.env.*
+!.env.example
+
+# Dependencies, builds and compiler caches
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Private recordings, harvest records and development tools
 platform/.harvest-data/
+platform/.whatsapp-data/
+/.tools/
+
+# Generated documents and test outputs
+/output/
+/tmp/
+/egyptian.wav
+/egyptian.txt
+/sudanese.wav
+/sudanese.txt
+/translated-speech.wav
+/translated-speech.txt
+
+# Local logs and OS metadata
+*.log
+.DS_Store

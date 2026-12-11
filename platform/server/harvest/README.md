@@ -7,7 +7,7 @@ All new model calls use OpenRouter. The UI can be connected later through the de
 
 Copy `platform/.env.example` to `platform/.env.local`. Set `OPENROUTER_API_KEY`, `OPENROUTER_TRANSCRIPTION_MODEL` and `OPENROUTER_HARVEST_MODEL` to models available in your account. The transcription model must support `/audio/transcriptions`. The harvest model must support strict JSON-schema responses. Model selection is explicit so quality and cost can be evaluated with real farmer recordings.
 
-The configured text model is `openai/gpt-5.4`, used for extraction and buyer translations. It supports strict JSON-schema output on OpenRouter. Selection was informed by the Structured Output Benchmark text results (99.9% JSON pass rate and 82.5% field-value accuracy among the evaluated models), plus a local Arabic harvest smoke check. Those results do not establish a universal winner or Emirati-domain accuracy. The planned speech-generation model is `google/gemini-3.8-flash-tts` when the TTS stage is added.
+The configured text model is `openai/gpt-5.4`, used for extraction and buyer translations. It supports strict JSON-schema output on OpenRouter. Selection was informed by the Structured Output Benchmark text results (99.9% JSON pass rate and 82.5% field-value accuracy among the evaluated models), plus a local Arabic harvest smoke check. Those results do not establish a universal winner or Emirati-domain accuracy. Generic translation and optional speech generation are available separately through [the language workflows](../language/README.md), using `google/gemini-3.8-flash-tts` for generated audio.
 
 Start the existing development server with `npm run dev` from `platform/`. Credentials are read on the server. Restart after changing configuration.
 
