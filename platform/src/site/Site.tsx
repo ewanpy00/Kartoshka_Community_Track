@@ -10,9 +10,12 @@ import { FarmPage, FarmsPage, FeedPage, HomePage, NotificationsMenu, OrdersPage,
 import { MessagesPage } from './Messages'
 import { PalmPage } from './PalmPage'
 import { Film } from '../film/Film'
-import { go, navigate, useRouteSync, useSite } from './router'
+import { DemoGate } from './DemoGate'
+import { go, navigate, parse, useRouteSync, useSite } from './router'
 
 const STEPS = [
+  'Header → Demo film: two minutes of one year, the farmer’s WhatsApp and the buyer’s phone side by side.',
+  'In the demo console (right), Salem taps 🎤 → Voice commands: post an offer, go live, pin a post or “tell Anna …”. The assistant turns the Arabic into a post, a broadcast or a reply to one buyer.',
   'Open nakhlati/#/t/oasis (“I tapped a token”) and tap the token: Anna follows Oasis Farm and lands on its page.',
   'Farm page → Adopt a palm: pick Barhi and ask Salem. In this console Salem taps ✅ on WhatsApp and the palm gets its number.',
   'Open your palm: Barhi is rutab, so a box with your 5 kg stands at its foot. Choose pickup at the farm, the festival booth or delivery; Salem is told on WhatsApp.',
@@ -42,6 +45,8 @@ export function Site() {
   const buyer = st.buyers.find((b) => b.id === buyerId)!
   const ui = st.ui[buyerId]
   const [menu, setMenu] = useState<'none' | 'bell' | 'me'>('none')
+  // every visit and every reload starts with the offer to play the demo film
+  const [gate, setGate] = useState(() => parse(window.location.hash.replace(/^#/, '') || '/').section !== 'film')
   const unread = st.notifications.filter((n) => n.buyerId === buyerId && !n.read).length
   const isBuyer = site.section === 'buyer'
   const active = (screen: string) => isBuyer && ui.screen === screen
@@ -50,6 +55,7 @@ export function Site() {
 
   return (
     <div className={cls('site', site.consoleOpen && 'console-open')}>
+      {gate && <DemoGate onClose={() => setGate(false)} />}
       <header className="site-header">
         <div className="site-header-inner">
           <button className="site-logo" onClick={() => go({ screen: 'home' })}>

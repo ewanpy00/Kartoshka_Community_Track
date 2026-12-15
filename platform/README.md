@@ -24,16 +24,42 @@ demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
 
 ## The demo film (`#/film`)
 
-A 70-second film for the presentation, opened from **Demo film** in the header. Salem's WhatsApp is on the
-left, Anna's phone on the right, and between them what Nakhlati does with each message. It follows the brief's
-year in Al Dhafra: the token at Liwa Festival in December, a palm adopted between visits, the July voice note
-that the assistant reads and translates, Anna's question answered from that note, and the harvest sent to Dubai.
+Every visit and every reload of the site starts with a full-screen offer to **Play the demo**; one click opens
+the film, the other goes to the site. The film is also under **Demo film** in the header.
+
+It runs about two minutes. Salem's WhatsApp is on the left, Anna's phone on the right, and between them what
+Nakhlati does with each message. It follows the brief's year in Al Dhafra and shows every part of the platform:
+
+| Chapter | Scenes |
+| --- | --- |
+| December · Liwa Festival | the token opens the farm page and follows the farm |
+| Between visits | voice command → offer post for every follower · voice command → Majlis Live with translated captions · adopt a palm, approved with one tap |
+| July · Harvest | the voice note read by the assistant (variety, stage, quantity, timing) · the update in three languages, the palm turns ripe · the assistant answers “what’s ready” · pickup or delivery · a question only Salem can answer, answered with “tell Anna …” |
+| All year | an order confirmed with one tap and a verified review · the co-op overview · the list of voice commands |
 
 It is drawn live from a clock, not recorded: **Space** play/pause, **← →** scenes, **R** restart, **F** full
 screen, **Esc** back to the site. The controls hide while it plays. The 1600 × 900 stage scales to any screen,
 so a screen recording of it in full screen gives a video file. The words and timings are in
-`src/film/script.ts`; the farm, the voice note and its extraction come from the platform's own seed data and
-extractor.
+`src/film/script.ts`; the farm, the voice notes, the commands and their extraction come from the platform's
+own seed data, phrasebook and extractor.
+
+## Voice commands on WhatsApp
+
+Everything Salem can do on the farm page can be said in a voice note. The assistant reads the Emirati Arabic,
+decides what it is and who needs it (`detectCommand` in `src/data/extract.ts`, handled in `farmerSend`):
+
+| Said | Done |
+| --- | --- |
+| «البرحي رطب هالأسبوع وايد» | harvest update: status, palms and alerts change, every follower is told in their language |
+| «نزّل عرض: الخلاص بعشرين درهم للكيلو لين الخميس» | offer post on the farm page, followers notified |
+| «قول للمتابعين: …» | news post, followers notified |
+| «افتح بث من المزرعة» | Majlis Live: the bot sends a start button, captions are translated per viewer |
+| «ثبّت آخر منشور» | the latest post is pinned |
+| «قول لآنا: …» / «رد على عمر: …» | the rest goes only to that buyer, translated |
+| anything else | a reply to the open question, or the farm diary |
+
+In the demo console, 🎤 → **Voice commands** sends each of them. In the full product an LLM classifies the
+intent; the rules cover the short forms used in the demo.
 
 ## WhatsApp voice-note ingestion
 
@@ -124,6 +150,7 @@ Tokens are at the top of `src/index.css`; `src/site/theme.css` holds the type an
 - `src/components/AdoptPalm.tsx` — adopt a palm: invitation, the buyer's palm card, the animated palm drawing
 - `src/site/PalmPage.tsx` — the palm's own page and the harvest pickup choice
 - `src/film/` — the demo film: `script.ts` (scenes, captions, timings), `Film.tsx`, `film.css`
+- `src/site/DemoGate.tsx` — the full-screen “Play the demo” offer on every visit
 - `src/data/palm.ts` — a palm's stage, read from the farmer's updates and the ripeness board
 - `src/components/FarmStudio.tsx` — farmer's Studio: composer, ripeness board, Majlis Live
 - `src/components/Interpreter.tsx` — the record → transcript → translation sheet

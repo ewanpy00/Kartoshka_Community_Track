@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtDate, fmtTime } from '../data/i18n'
-import { FARMER_PRESETS, FARMER_VOICE_DEMO } from '../data/phrases'
+import { COMMAND_PRESETS, FARMER_PRESETS, FARMER_VOICE_DEMO } from '../data/phrases'
 import type { T, WaItem } from '../data/types'
 import { useAutoTranslate } from '../speech/useAutoTranslate'
 import { InterpreterSheet } from './Interpreter'
@@ -98,12 +98,12 @@ export function FarmerWhatsApp() {
               <span className="small muted">Real speech recognition (Emirati Arabic) · or a demo voice</span>
             </button>
             <p className="small muted">
-              Or pick a recorded demo note. {target ? 'It will be sent as a reply to the selected question.' : 'Harvest updates go to all followers; replies are routed to a buyer.'}
+              Or pick a recorded demo note. {target ? 'It will be sent as a reply to the selected question.' : 'Harvest updates go to all followers; replies are routed to a buyer; commands run the farm page.'}
             </p>
-            {(target ? (['reply', 'update'] as const) : (['update', 'reply'] as const)).map((kind) => (
+            {(target ? (['reply', 'update', 'command'] as const) : (['command', 'update', 'reply'] as const)).map((kind) => (
                 <div key={kind}>
-                  <div className="sheet-group">{kind === 'update' ? 'Harvest updates' : 'Replies'}</div>
-                  {FARMER_PRESETS.filter((p) => p.kind === kind).map((p) => (
+                  <div className="sheet-group">{kind === 'update' ? 'Harvest updates' : kind === 'reply' ? 'Replies' : 'Voice commands · the farm page by voice'}</div>
+                  {[...FARMER_PRESETS, ...COMMAND_PRESETS].filter((p) => p.kind === kind).map((p) => (
                     <button key={p.id} className="preset" onClick={() => send({ presetId: p.id })}>
                       <span className="ar" dir="rtl">
                         {p.t['ar-AE']}
@@ -115,7 +115,7 @@ export function FarmerWhatsApp() {
                   ))}
                 </div>
               ))}
-            <p className="small muted">Or type in Arabic, e.g. «الفرض بعده خلال، بعد أسبوعين» — the extractor reads typed text too.</p>
+            <p className="small muted">Or type in Arabic, e.g. «الفرض بعده خلال، بعد أسبوعين» or «نزّل عرض: …» — the assistant reads typed text too.</p>
           </div>
         </div>
       )}

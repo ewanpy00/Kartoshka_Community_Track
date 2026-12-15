@@ -60,3 +60,40 @@ export function detectIntent(text: string): Intent {
   if (findVariety(text)) return 'availability'
   return 'other'
 }
+
+/**
+ * A spoken command from the farmer on WhatsApp: everything the farm page can do,
+ * said in a few words of Emirati Arabic. The full product asks the LLM for this
+ * intent; these rules cover the short forms used in the demo.
+ */
+export type FarmerCommand =
+  | { action: 'offer' | 'news'; body: string }
+  | { action: 'live' }
+  | { action: 'pin' }
+  | { action: 'reply'; buyerId: string; body: string }
+
+/** How buyer names sound when the farmer says them in Arabic. */
+const NAME_AR: Record<string, string> = { anna: 'آنا|انّا|أنا', omar: 'عمر', ravi: 'رافي|راڤي|رابي' }
+
+export function detectCommand(text: string, buyers: { id: string; name: string }[] = []): FarmerCommand | undefined {
+  const t = text.trim().replace(/[.!؟?]+$/, '')
+  const rest = (re: RegExp) => t.replace(re, '').replace(/^[\s:،,؛-]+/, '').trim()
+
+  if (/(افتح|ابدا|ابدأ|بفتح|ببدا|بسوي|سو)\s*(لي\s*)?(بث|لايف|live)/i.test(t)) return { action: 'live' }
+  if (/^(ثبّ?ت|ثبت)\s/.test(t)) return { action: 'pin' }
+
+  const offer = /^(نزّ?ل|حط|سوّ?|اكتب|انشر)\s*(لي\s*)?(عرض|خصم)/
+  if (offer.test(t)) return { action: 'offer', body: rest(offer) }
+
+  const news = /^(قول|قل|بلّ?غ|خبّ?ر|انشر)\s*(لل|ل)?(متابعين|الناس|الكل|الجميع|خبر)/
+  if (news.test(t)) return { action: 'news', body: rest(news) }
+
+  // "tell Anna …" / "reply to Omar …": route the rest to that buyer
+  const m = t.match(/^(قول|قل|رد|ردّ|بلّ?غ)\s*(على|عل)?\s*(لـ\s*|ل\s*)?([^\s:،,]+)/)
+  if (m) {
+    const said = m[4].replace(/^لـ?/, '')
+    const b = buyers.find((x) => x.name.toLowerCase() === said.toLowerCase() || new RegExp(`^(${NAME_AR[x.id] ?? '$^'})$`).test(said))
+    if (b) return { action: 'reply', buyerId: b.id, body: t.slice(m[0].length).replace(/^[\s:،,؛-]+/, '').trim() }
+  }
+  return undefined
+}

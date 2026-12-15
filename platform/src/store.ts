@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { detectIntent, extractSummary, findVariety } from './data/extract'
+import { detectCommand, detectIntent, extractSummary, findVariety, type FarmerCommand } from './data/extract'
 import { all, fmtDate, LANG_NAME, PICKUP, QTY, STAGE, summarySentence, TIMING, tr, VARIETY } from './data/i18n'
-import { BUYER_QUESTIONS, presetById, REPLY_BUTTONS } from './data/phrases'
+import { BUYER_QUESTIONS, LIVE_SCRIPT, presetById, REPLY_BUTTONS } from './data/phrases'
+import { simulateSpeech, type SpeechSession } from './speech/stt'
 import * as seed from './data/seed'
 import type {
   Audio,
@@ -415,6 +416,82 @@ export const useStore = create<Store>()(
         if (viaStudio) log('store', 'Published from Farm Studio.')
       }
 
+      /** A news, offer or diary post on Salem's farm page; offers and news notify the followers. */
+      const addPost = (
+        s: Data,
+        log: (k: LogKind, t: string) => void,
+        { kind, body, known, audio, photo }: { kind: HarvestUpdate['kind']; body: string; known?: T; audio?: Audio; photo?: string },
+      ) => {
+        s.updates.push({
+          id: uid('h'),
+          farmId: FARMER_FARM,
+          ts: s.now,
+          kind,
+          original: body,
+          originalLang: 'ar-AE',
+          translations: known ?? { 'ar-AE': body },
+          untranslated: !complete(known),
+          audio,
+          photo,
+        })
+        if (!complete(known)) log('translate', 'Post text queued for the interpreter → English, Egyptian Arabic, Hindi.')
+        const followers = s.follows.filter((f) => f.farmId === FARMER_FARM)
+        if (kind === 'offer' || kind === 'news')
+          for (const f of followers)
+            s.notifications.unshift({
+              id: uid('n'),
+              buyerId: f.buyerId,
+              farmId: FARMER_FARM,
+              ts: s.now,
+              read: false,
+              text: all((l) => ({ en: kind === 'offer' ? '🏷 New offer from Oasis Farm' : '📣 News from Oasis Farm', 'ar-AE': kind === 'offer' ? '🏷 عرض جديد من مزرعة الواحة' : '📣 خبر من مزرعة الواحة', 'ar-EG': kind === 'offer' ? '🏷 عرض جديد من مزرعة الواحة' : '📣 خبر من مزرعة الواحة', hi: kind === 'offer' ? '🏷 ओएसिस फ़ार्म का नया ऑफ़र' : '📣 ओएसिस फ़ार्म की ख़बर' })[l]),
+            })
+        return followers.length
+      }
+
+      /** A voice command from WhatsApp: the farm page, run by a few spoken words. */
+      const runCommand = (
+        s: Data,
+        log: (k: LogKind, t: string) => void,
+        cmd: FarmerCommand,
+        p: { known?: T; audio?: Audio },
+      ) => {
+        const bot = (text: string, hint: string, buttons?: WaItem['buttons']) => s.wa.push({ id: uid('w'), ts: s.now, dir: 'in', text, hint, buttons })
+        if (cmd.action === 'offer' || cmd.action === 'news') {
+          if (!cmd.body) {
+            bot(cmd.action === 'offer' ? 'شو العرض؟ قوله في رسالة وحدة 👍' : 'شو الخبر؟ قوله في رسالة وحدة 👍', cmd.action === 'offer' ? 'What is the offer? Say it in one message.' : 'What is the news? Say it in one message.')
+            return
+          }
+          log('extract', `Voice command → ${cmd.action === 'offer' ? 'new offer' : 'news'} post: «${cmd.body}»`)
+          const n = addPost(s, log, { kind: cmd.action, body: cmd.body, known: p.known, audio: p.audio })
+          log('store', `Farm page: ${cmd.action} post published from WhatsApp; ${n} followers notified in their language.`)
+          if (cmd.action === 'offer') bot(`🏷 نزّلت العرض على صفحة المزرعة، ووصل لـ ${n} متابعين.`, `Offer posted on your farm page; ${n} followers told.`)
+          else bot(`📣 نشرت الخبر على صفحة المزرعة، ووصل لـ ${n} متابعين.`, `News posted on your farm page; ${n} followers told.`)
+          return
+        }
+        if (cmd.action === 'pin') {
+          const last = [...s.updates].filter((u) => u.farmId === FARMER_FARM).sort((a, b) => b.ts - a.ts)[0]
+          if (last) for (const u of s.updates) if (u.farmId === FARMER_FARM) u.pinned = u === last
+          log('store', 'Voice command → latest post pinned to the top of the farm page.')
+          bot('📌 ثبّت آخر منشور فوق صفحة المزرعة.', 'Your latest post is pinned to the top of the farm page.')
+          return
+        }
+        if (cmd.action === 'live') {
+          log('extract', 'Voice command → Majlis Live. The bot sends a start button.')
+          bot('🔴 جاهز للبث المباشر. اضغط وتكلم، والمتابعين يقرون كلامك مترجم.', 'Ready to go live. Tap and talk; followers read your words translated.', [{ id: 'live:start', label: '🔴 ابدأ البث' }])
+          return
+        }
+        if (cmd.action !== 'reply') return
+        const buyer = s.buyers.find((b) => b.id === cmd.buyerId)!
+        if (!cmd.body) {
+          bot(`شو تبا تقول لـ ${buyer.name}؟`, `What would you like to tell ${buyer.name}?`)
+          return
+        }
+        const open = [...s.wa].reverse().find((w) => w.link && !w.answered && w.link.buyerId === buyer.id && !w.link.orderId)
+        const conv = open ? s.conversations.find((c) => c.id === open.link!.convId)! : ensureConv(s, buyer.id, FARMER_FARM)
+        deliverReply(s, log, conv.id, { text: cmd.body, audio: p.audio, known: p.known }, `Voice command names ${buyer.name}`)
+      }
+
       return {
         ...initial(),
 
@@ -622,6 +699,17 @@ export const useStore = create<Store>()(
               text: { [buyer.lang]: text || '—' },
             })
             log('store', `Review ${rating}★ from ${buyer.name} added to ${farmName(s, o.farmId)} (verified purchase).`)
+            // Salem hears about it on WhatsApp, in Arabic once the interpreter has translated it.
+            if (o.farmId === FARMER_FARM)
+              s.wa.push({
+                id: uid('w'),
+                ts: s.now,
+                dir: 'in',
+                from: `⭐ ${buyer.name} · ${'★'.repeat(rating)}`,
+                text: text || `تقييم جديد لمزرعتك: ${rating} من ٥.`,
+                hint: `${buyer.name} left a ${rating}★ review on your farm page (verified purchase).`,
+                pendingTr: text && buyer.lang !== 'ar-AE' ? { from: buyer.lang, original: text } : undefined,
+              })
           }),
 
         farmerSend: ({ text, presetId, replyToWa, voiceSeconds, translations }) =>
@@ -645,15 +733,22 @@ export const useStore = create<Store>()(
               }
             }
 
+            // 2. a voice command: post an offer or news, go live, pin, tell a buyer
+            const cmd = preset?.kind === 'reply' ? undefined : detectCommand(body, s.buyers)
+            if (cmd) {
+              runCommand(s, log, cmd, { known: preset?.body, audio })
+              return
+            }
+
             const summary = preset?.kind === 'reply' ? undefined : extractSummary(body)
 
-            // 2. harvest update
+            // 3. harvest update
             if (summary) {
               publishHarvest(s, log, { body, known, audio, summary })
               return
             }
 
-            // 3. a reply without reply_to → route if unambiguous, else ask
+            // 4. a reply without reply_to → route if unambiguous, else ask
             const pending = [
               ...new Map(
                 s.wa.filter((w) => w.link && !w.answered && !w.link.orderId).map((w) => [w.link!.convId, w]),
@@ -686,7 +781,7 @@ export const useStore = create<Store>()(
               return
             }
 
-            // 4. nothing to reply to → farm diary
+            // 5. nothing to reply to → farm diary
             const u: HarvestUpdate = {
               id: uid('h'),
               farmId: FARMER_FARM,
@@ -709,6 +804,26 @@ export const useStore = create<Store>()(
           if (!item) return
           if (presetById(buttonId)) {
             get().farmerSend({ presetId: buttonId, replyToWa: waId })
+            return
+          }
+          if (buttonId === 'live:start') {
+            mutate((s) => {
+              const it = s.wa.find((w) => w.id === waId)!
+              it.buttons = undefined
+              it.answered = true
+              s.waLastInbound = s.now
+            }, 0)
+            if (get().live.active) return
+            // On WhatsApp Salem talks into the call; in the demo his words come from the live script.
+            waLive = simulateSpeech(LIVE_SCRIPT.map((l) => l['ar-AE']!), {
+              onInterim: (t) => get().liveInterim(t),
+              onFinal: (t) => get().liveSegment(t),
+              onEnd: () => {
+                waLive = null
+                get().endLive()
+              },
+            }, 2)
+            get().startLive('simulated')
             return
           }
           mutate((s, log) => {
@@ -879,30 +994,8 @@ export const useStore = create<Store>()(
               publishHarvest(s, log, { body, known, audio, summary, photo, viaStudio: true })
               return
             }
-            s.updates.push({
-              id: uid('h'),
-              farmId: FARMER_FARM,
-              ts: s.now,
-              kind: kind === 'harvest' ? 'diary' : kind,
-              original: body,
-              originalLang: 'ar-AE',
-              translations: known ?? { 'ar-AE': body },
-              untranslated: !complete(known),
-              audio,
-              photo,
-            })
+            addPost(s, log, { kind: kind === 'harvest' ? 'diary' : kind, body, known, audio, photo })
             log('store', `Farm Studio: new ${kind === 'harvest' ? 'diary (no variety found)' : kind} post published.`)
-            if (!known) log('translate', 'Post text queued for the interpreter → English, Egyptian Arabic, Hindi.')
-            for (const f of s.follows.filter((f) => f.farmId === FARMER_FARM))
-              if (kind === 'offer' || kind === 'news')
-                s.notifications.unshift({
-                  id: uid('n'),
-                  buyerId: f.buyerId,
-                  farmId: FARMER_FARM,
-                  ts: s.now,
-                  read: false,
-                  text: all((l) => ({ en: kind === 'offer' ? '🏷 New offer from Oasis Farm' : '📣 News from Oasis Farm', 'ar-AE': kind === 'offer' ? '🏷 عرض جديد من مزرعة الواحة' : '📣 خبر من مزرعة الواحة', 'ar-EG': kind === 'offer' ? '🏷 عرض جديد من مزرعة الواحة' : '📣 خبر من مزرعة الواحة', hi: kind === 'offer' ? '🏷 ओएसिस फ़ार्म का नया ऑफ़र' : '📣 ओएसिस फ़ार्म की ख़बर' })[l]),
-                })
           }),
 
         pinPost: (postId) =>
@@ -1023,6 +1116,8 @@ export const useStore = create<Store>()(
 
         endLive: () =>
           mutate((s, log) => {
+            waLive?.stop()
+            waLive = null
             if (!s.live.active) return
             const lines = s.live.segments.map((x) => x.original)
             if (lines.length)
@@ -1065,6 +1160,9 @@ export const useStore = create<Store>()(
     },
   ),
 )
+
+/** A Majlis Live started from WhatsApp; it ends when the script does or when Salem ends it. */
+let waLive: SpeechSession | null = null
 
 function stripActions(s: Store | Data): Data {
   const out: Record<string, unknown> = {}
