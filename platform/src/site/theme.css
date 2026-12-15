@@ -219,15 +219,19 @@
   line-height: 1.35;
 }
 .demo-gate-skip {
-  margin-top: 6px;
-  padding: 8px 14px;
+  margin-top: 10px;
+  padding: 13px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 15px;
-  transition: color 0.2s, background 0.2s;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 17px;
+  font-weight: 600;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
 }
-.demo-gate-skip:hover {
+.demo-gate-skip:hover,
+.demo-gate-skip:focus-visible {
   color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
   background: rgba(255, 255, 255, 0.1);
 }
 .demo-gate-sadu {
