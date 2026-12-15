@@ -1,7 +1,7 @@
 /**
  * The film's sound. Effects are synthesised with Web Audio (no files to license or
  * load); Salem's voice is the recorded Emirati narration of the same seeded updates
- * the site plays. Everything follows the film's clock: an effect fires when the clock
+ * the site plays, and the narrator's lines are ElevenLabs recordings of the captions. Everything follows the film's clock: an effect fires when the clock
  * passes its moment while playing, and a voice clip plays from wherever the clock is.
  */
 import audio from '../data/update-audio.json'
@@ -17,7 +17,7 @@ export function unlockSound() {
   if (!ctx) {
     ctx = new AudioContext()
     master = ctx.createGain()
-    master.gain.value = muted ? 0 : 0.55
+    master.gain.value = muted ? 0 : 0.4
     master.connect(ctx.destination)
   }
   if (ctx.state === 'suspended') void ctx.resume()
@@ -25,7 +25,7 @@ export function unlockSound() {
 
 export function setMuted(m: boolean) {
   muted = m
-  if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.55, ctx.currentTime, 0.02)
+  if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.4, ctx.currentTime, 0.02)
   for (const v of voices.values()) v.muted = m
 }
 

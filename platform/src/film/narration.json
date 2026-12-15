@@ -1,0 +1,87 @@
+{
+  "intro": {
+    "src": "/audio/narration/intro.mp3",
+    "ms": 8809,
+    "text": "This is Nakhlati. On the left, Salem, a date farmer in Liwa. On the right, Anna, who met his farm at the festival."
+  },
+  "promise": {
+    "src": "/audio/narration/promise.mp3",
+    "ms": 6240,
+    "text": "It's not another marketplace. It's a simple way to stay close to the family who grows your dates."
+  },
+  "token1": {
+    "src": "/audio/narration/token1.mp3",
+    "ms": 3540,
+    "text": "At Liwa Festival, Anna scans the farm's token."
+  },
+  "token2": {
+    "src": "/audio/narration/token2.mp3",
+    "ms": 3880,
+    "text": "The family's page opens. One tap, and she follows them."
+  },
+  "news1": {
+    "src": "/audio/narration/news1.mp3",
+    "ms": 3750,
+    "text": "Salem never opens a website. He just sends a voice note."
+  },
+  "news2": {
+    "src": "/audio/narration/news2.mp3",
+    "ms": 4110,
+    "text": "The assistant posts it for every follower, in their own language."
+  },
+  "adopt1": {
+    "src": "/audio/narration/adopt1.mp3",
+    "ms": 3840,
+    "text": "Anna wants to be closer, so she adopts a palm on the farm."
+  },
+  "adopt2": {
+    "src": "/audio/narration/adopt2.mp3",
+    "ms": 3540,
+    "text": "Her request reaches Salem on WhatsApp, in Arabic."
+  },
+  "approve": {
+    "src": "/audio/narration/approve.mp3",
+    "ms": 3750,
+    "text": "One tap from Salem, and palm number forty-six is hers."
+  },
+  "voice1": {
+    "src": "/audio/narration/voice1.mp3",
+    "ms": 2770,
+    "text": "July. Another voice note from Salem."
+  },
+  "voice2": {
+    "src": "/audio/narration/voice2.mp3",
+    "ms": 3670,
+    "text": "The assistant hears which dates, how ripe, and when."
+  },
+  "broadcast1": {
+    "src": "/audio/narration/broadcast1.mp3",
+    "ms": 2960,
+    "text": "Every follower reads it in their own language."
+  },
+  "broadcast2": {
+    "src": "/audio/narration/broadcast2.mp3",
+    "ms": 4360,
+    "text": "On Anna's phone, her palm is ripe, and her dates are set aside."
+  },
+  "pickup1": {
+    "src": "/audio/narration/pickup1.mp3",
+    "ms": 2390,
+    "text": "Anna chooses how to get her dates."
+  },
+  "pickup2": {
+    "src": "/audio/narration/pickup2.mp3",
+    "ms": 3160,
+    "text": "Salem sees it on WhatsApp. Nothing else to check."
+  },
+  "commands": {
+    "src": "/audio/narration/commands.mp3",
+    "ms": 4900,
+    "text": "That's the whole farm page. Salem speaks, and the assistant does the rest."
+  },
+  "outro": {
+    "src": "/audio/narration/outro.mp3",
+    "ms": 4232,
+    "text": "Nakhlati. The farm you met at the festival, all year round."
+  }
+}

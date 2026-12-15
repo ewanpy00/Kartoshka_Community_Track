@@ -18,8 +18,11 @@ export interface Scene {
   id: SceneId
   ms: number
   chapter: number
-  /** What the narrator line says, and from when (ms into the scene). One short line at a time. */
-  captions?: [number, string][]
+  /**
+   * What the narrator says, and from when (ms into the scene): one short line at a time,
+   * shown as the caption and spoken by the narrator (`narration.json`, keyed by the third item).
+   */
+  captions?: [number, string, string][]
 }
 
 export const CHAPTERS = [
@@ -31,28 +34,29 @@ export const CHAPTERS = [
 ]
 
 /**
- * One idea per moment, slow enough to read: each caption stays on screen for at
- * least four seconds, and the screens show only what that caption talks about.
+ * One idea per moment, slow enough to follow: each line is spoken and shown, and the
+ * screens show only what that line talks about. The narrator never talks over Salem:
+ * she introduces a voice note, then he speaks.
  */
 export const SCENES: Scene[] = [
-  { id: 'intro', ms: 6000, chapter: 0 },
-  { id: 'promise', ms: 7000, chapter: 0 },
+  { id: 'intro', ms: 10000, chapter: 0 },
+  { id: 'promise', ms: 7500, chapter: 0 },
   {
     id: 'token',
     ms: 10000,
     chapter: 1,
     captions: [
-      [0, 'At Liwa Festival, Anna scans the farm’s token.'],
-      [3200, 'The family’s page opens. One tap, and she follows them.'],
+      [0, 'At Liwa Festival, Anna scans the farm’s token.', 'token1'],
+      [4300, 'The family’s page opens. One tap, and she follows them.', 'token2'],
     ],
   },
   {
     id: 'news',
-    ms: 13000,
+    ms: 16500,
     chapter: 2,
     captions: [
-      [0, 'Salem never opens a website. He just sends a voice note.'],
-      [6600, 'The assistant posts it for every follower, in their language.'],
+      [0, 'Salem never opens a website. He just sends a voice note.', 'news1'],
+      [9800, 'The assistant posts it for every follower, in their own language.', 'news2'],
     ],
   },
   {
@@ -60,23 +64,23 @@ export const SCENES: Scene[] = [
     ms: 11000,
     chapter: 2,
     captions: [
-      [0, 'Anna wants to be closer. She adopts a palm on the farm.'],
-      [6000, 'Her request reaches Salem on WhatsApp, in Arabic.'],
+      [0, 'Anna wants to be closer, so she adopts a palm on the farm.', 'adopt1'],
+      [6000, 'Her request reaches Salem on WhatsApp, in Arabic.', 'adopt2'],
     ],
   },
   {
     id: 'approve',
     ms: 9000,
     chapter: 2,
-    captions: [[0, 'One tap from Salem. Palm #46 is hers.']],
+    captions: [[0, 'One tap from Salem, and palm #46 is hers.', 'approve']],
   },
   {
     id: 'voice',
-    ms: 12000,
+    ms: 13500,
     chapter: 3,
     captions: [
-      [0, 'July. Another voice note from Salem.'],
-      [5600, 'The assistant hears which dates, how ripe, and when.'],
+      [0, 'July. Another voice note from Salem.', 'voice1'],
+      [7800, 'The assistant hears which dates, how ripe, and when.', 'voice2'],
     ],
   },
   {
@@ -84,8 +88,8 @@ export const SCENES: Scene[] = [
     ms: 11000,
     chapter: 3,
     captions: [
-      [0, 'Every follower reads it in their own language.'],
-      [3800, 'On Anna’s phone, palm #46 is ripe. Her dates are set aside.'],
+      [0, 'Every follower reads it in their own language.', 'broadcast1'],
+      [3800, 'On Anna’s phone, her palm is ripe, and her dates are set aside.', 'broadcast2'],
     ],
   },
   {
@@ -93,17 +97,24 @@ export const SCENES: Scene[] = [
     ms: 10000,
     chapter: 3,
     captions: [
-      [0, 'Anna chooses how to get her dates.'],
-      [4200, 'Salem sees it on WhatsApp. Nothing else to check.'],
+      [0, 'Anna chooses how to get her dates.', 'pickup1'],
+      [4200, 'Salem sees it on WhatsApp. Nothing else to check.', 'pickup2'],
     ],
   },
   {
     id: 'commands',
     ms: 11000,
     chapter: 4,
-    captions: [[0, 'That’s the whole farm page: a few words, and the assistant does the rest.']],
+    captions: [[0, 'That’s the whole farm page. Salem speaks, and the assistant does the rest.', 'commands']],
   },
   { id: 'outro', ms: 9000, chapter: 4 },
+]
+
+/** Narrator lines over the full-screen cards, which have no caption: [scene, ms into it, line]. */
+export const CARD_LINES: [SceneId, number, string][] = [
+  ['intro', 400, 'intro'],
+  ['promise', 300, 'promise'],
+  ['outro', 300, 'outro'],
 ]
 
 /** Where each scene starts on the film's clock. */

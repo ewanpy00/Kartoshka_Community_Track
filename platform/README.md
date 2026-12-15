@@ -28,7 +28,7 @@ The **Demo** button or footer link opens the closed-by-default side console with
 Every visit and every reload of the site starts with a full-screen offer to **Play the demo**; one click opens
 the film, the other goes to the site. The film is also under **Demo film** in the header.
 
-It runs just under two minutes, one idea at a time, with a short caption for each. Salem's WhatsApp is on the
+It runs about two minutes, one idea at a time, with a short caption for each. Salem's WhatsApp is on the
 left, Anna's phone on the right, and between them what Nakhlati does with each message:
 
 | Chapter | Scenes |
@@ -38,9 +38,12 @@ left, Anna's phone on the right, and between them what Nakhlati does with each m
 | July · Harvest | Salem's harvest voice note, and what the assistant hears in it · the update in three languages, the palm turns ripe · pickup or delivery |
 | By voice | what Salem can say and what each does on the farm page |
 
-It has sound: Salem's two voice notes are his recorded Emirati narrations of the same seeded updates the site
-plays (`h4`, `h6`), heard while he holds the mic; taps, messages and notifications have short effects
-synthesised in the browser (`src/film/sound.ts`). **M** mutes.
+It has sound. A narrator (an ElevenLabs voice, Nora) speaks every caption and introduces the film, the
+"not another marketplace" card and the ending; the recordings are in `public/audio/narration`, listed with
+their text and length in `src/film/narration.json`. Salem's two voice notes are his recorded Emirati narrations
+of the same seeded updates the site plays (`h4`, `h6`), heard while he holds the mic; the narrator never talks
+over him. Taps, messages and notifications have short effects synthesised in the browser
+(`src/film/sound.ts`). **M** mutes. If a caption changes, its narration has to be generated again.
 
 The 3D grove is part of the site (“See in the farm”, “Explore the illustrated farm”) but not of the film.
 

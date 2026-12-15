@@ -14,7 +14,8 @@ import { FARM_IMAGES } from '../data/farm-images'
 import { tr, VARIETY, VARIETY_INFO } from '../data/i18n'
 import type { Stage } from '../data/types'
 import { navigate } from '../site/router'
-import { at, CHAPTERS, COMING, FARM, FOLLOWERS, NEWS, NOTE, PALM_NO, SCENES, sceneAt, START, TOTAL, type Scene, type SceneId } from './script'
+import { at, CARD_LINES, CHAPTERS, COMING, FARM, FOLLOWERS, NEWS, NOTE, PALM_NO, SCENES, sceneAt, START, TOTAL, type Scene, type SceneId } from './script'
+import narration from './narration.json'
 import { play as sfx, preloadVoice, setMuted, syncVoices, unlockSound, voiceClip, type Sfx } from './sound'
 
 const W = 1600
@@ -27,12 +28,19 @@ const PHOTO = FARM_IMAGES[FARM.id] ?? '/img/date-farm.jpg'
 const NEWS_CLIP = voiceClip(NEWS.id)
 const NOTE_CLIP = voiceClip(NOTE.id)
 /** Salem holds the mic for as long as his recording lasts; the clip plays meanwhile. */
-const NEWS_REC: [number, number] = [at('news', 1000), at('news', 1000) + (NEWS_CLIP?.ms ?? 5000)]
-const NOTE_REC: [number, number] = [at('voice', 1000), at('voice', 1000) + (NOTE_CLIP?.ms ?? 4000)]
+const NEWS_REC: [number, number] = [at('news', 4200), at('news', 4200) + (NEWS_CLIP?.ms ?? 5000)]
+const NOTE_REC: [number, number] = [at('voice', 3200), at('voice', 3200) + (NOTE_CLIP?.ms ?? 4000)]
 const RECORDING = [NEWS_REC, NOTE_REC]
+/** The narrator: every caption is also spoken, and the full-screen cards have a line of their own. */
+const LINES = narration as Record<string, { src: string; ms: number }>
+const NARRATION = [
+  ...SCENES.flatMap((s) => (s.captions ?? []).map(([ms, , key]) => ({ key, at: START[s.id] + ms }))),
+  ...CARD_LINES.map(([id, ms, key]) => ({ key, at: START[id] + ms })),
+].flatMap(({ key, at: from }) => (LINES[key] ? [{ src: LINES[key].src, at: from, ms: LINES[key].ms }] : []))
 const VOICES = [
   ...(NEWS_CLIP ? [{ src: NEWS_CLIP.src, at: NEWS_REC[0], ms: NEWS_CLIP.ms }] : []),
   ...(NOTE_CLIP ? [{ src: NOTE_CLIP.src, at: NOTE_REC[0], ms: NOTE_CLIP.ms }] : []),
+  ...NARRATION,
 ]
 const secs = (ms: number) => `0:${String(Math.round(ms / 1000)).padStart(2, '0')}`
 
@@ -57,9 +65,9 @@ const SOUNDS: [number, Sfx][] = [
   [NEWS_REC[0], 'rec'],
   [NEWS_REC[1] + 100, 'send'],
   [NEWS_REC[1] + 300, 'whoosh'],
-  [at('news', 9000), 'whoosh'],
-  [at('news', 9800), 'chime'],
-  [at('news', 10400), 'pop'],
+  [at('news', 12200), 'whoosh'],
+  [at('news', 13000), 'chime'],
+  [at('news', 13600), 'pop'],
   [at('adopt', 6100), 'whoosh'],
   [at('adopt', 7200), 'pop'],
   [at('approve', 1900), 'whoosh'],
@@ -68,9 +76,9 @@ const SOUNDS: [number, Sfx][] = [
   [NOTE_REC[0], 'rec'],
   [NOTE_REC[1] + 100, 'send'],
   [NOTE_REC[1] + 300, 'whoosh'],
-  [at('voice', 6200), 'tick'],
-  [at('voice', 6900), 'tick'],
-  [at('voice', 7600), 'tick'],
+  [at('voice', 8400), 'tick'],
+  [at('voice', 9100), 'tick'],
+  [at('voice', 9800), 'tick'],
   [at('broadcast', 2000), 'whoosh'],
   [at('broadcast', 2800), 'chime'],
   [at('broadcast', 5000), 'pop'],
@@ -235,7 +243,7 @@ const FOCUS: [number, Focus][] = [
   [at('token'), 'buyer'],
   [at('token', 6200), 'both'],
   [at('news'), 'farmer'],
-  [at('news', 9400), 'buyer'],
+  [at('news', 12600), 'buyer'],
   [at('adopt'), 'buyer'],
   [at('adopt', 6600), 'farmer'],
   [at('approve', 2600), 'buyer'],
@@ -346,7 +354,7 @@ const WA: Wa[] = [
   // a voice note for the followers
   { at: at('news', 500), kind: 'day', text: 'Mar 10' },
   { at: NEWS_REC[1] + 100, kind: 'voice', ar: NEWS.ar, en: NEWS.en, ms: NEWS_REC[1] - NEWS_REC[0], time: '08:20' },
-  { at: at('news', 10400), kind: 'in', ar: `📣 نشرت كلامك لـ ${FOLLOWERS} متابع.`, en: `Posted for your ${FOLLOWERS} followers.` },
+  { at: at('news', 13600), kind: 'in', ar: `📣 نشرت كلامك لـ ${FOLLOWERS} متابع.`, en: `Posted for your ${FOLLOWERS} followers.` },
   // the palm
   { at: at('adopt', 7000), kind: 'day', text: 'May 2' },
   {
@@ -470,7 +478,7 @@ type Screen = 'token' | 'family' | 'feed' | 'adopt' | 'pending' | 'palm' | 'ripe
 const SCREENS: [number, Screen][] = [
   [0, 'token'],
   [at('token', 3200), 'family'],
-  [at('news', 10200), 'feed'],
+  [at('news', 13400), 'feed'],
   [at('adopt'), 'family'],
   [TAP.adoptBtn + 600, 'adopt'],
   [TAP.ask + 600, 'pending'],
@@ -485,7 +493,7 @@ function screenAt(t: number): Screen {
 }
 
 const NOTICES: { from: number; to: number; text: string; icon: string }[] = [
-  { from: at('news', 9800), to: at('news', 12600), text: 'A new note from Salem, Oasis Farm', icon: 'bell' },
+  { from: at('news', 13000), to: at('news', 15800), text: 'A new note from Salem, Oasis Farm', icon: 'bell' },
   { from: at('approve', 2700), to: at('approve', 5400), text: `Salem gave you palm #${PALM_NO} (Barhi).`, icon: 'palm' },
   { from: at('broadcast', 2800), to: at('broadcast', 5800), text: `Palm #${PALM_NO} is ripe. Your dates are ready.`, icon: 'palm' },
 ]
@@ -735,7 +743,7 @@ type Flight = { from: number; path: [number, number]; label: string; icon: strin
 const FLIGHTS: Flight[] = [
   { from: at('token', 6000), path: [1, 0], label: 'New follower', icon: 'bell' },
   { from: NEWS_REC[1] + 300, path: [0, 0.5], label: 'Voice note', icon: 'mic' },
-  { from: at('news', 9000), path: [0.5, 1], label: 'New post', icon: 'feed' },
+  { from: at('news', 12200), path: [0.5, 1], label: 'New post', icon: 'feed' },
   { from: at('adopt', 6100), path: [1, 0], label: 'Palm request', icon: 'palm' },
   { from: at('approve', 1900), path: [0, 1], label: `Palm #${PALM_NO}`, icon: 'check' },
   { from: NOTE_REC[1] + 300, path: [0, 0.5], label: 'Voice note', icon: 'mic' },
@@ -814,7 +822,7 @@ function midCard(scene: Scene, ms: number): ReactNode {
         ms > NEWS_HEARD && (
           <MidCard label="The assistant heard" tone="voice" key="news">
             <Heard ar={NEWS.ar} en={NEWS.en} />
-            {ms > 8600 && (
+            {ms > 11800 && (
               <p className="f-mid-done f-in">
                 <Icon name="check" size={15} /> Posted for {FOLLOWERS} followers, in their languages
               </p>
@@ -854,9 +862,9 @@ function midCard(scene: Scene, ms: number): ReactNode {
             <div className="f-fields">
               {(
                 [
-                  [6200, 'Dates', 'Barhi'],
-                  [6900, 'Ripeness', 'Ripe'],
-                  [7600, 'When', 'This week'],
+                  [8400, 'Dates', 'Barhi'],
+                  [9100, 'Ripeness', 'Ripe'],
+                  [9800, 'When', 'This week'],
                 ] as const
               ).map(
                 ([from, k, v]) =>
@@ -940,7 +948,7 @@ function Commands({ ms }: { ms: number }) {
 
 function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?: () => void }) {
   return (
-    <div className={cls('f-intro', !cover && t > 5300 && 'out')}>
+    <div className={cls('f-intro', !cover && t > 9300 && 'out')}>
       <img src="/img/liwa-festival.jpg" alt="" />
       <div className="f-intro-inner">
         <span className="f-intro-logo">
@@ -978,7 +986,7 @@ function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?:
 /** Not another marketplace: a way to stay close to the people who grow your dates. */
 function NotAMarketplace({ t }: { t: number }) {
   return (
-    <div className={cls('f-promise', t > 6400 && 'out')}>
+    <div className={cls('f-promise', t > 6900 && 'out')}>
       <span className="f-promise-eyebrow">What Nakhlati is</span>
       <h2>Not another marketplace.</h2>
       <p>A simple way to stay close to the family who grows your dates — long after the festival.</p>
