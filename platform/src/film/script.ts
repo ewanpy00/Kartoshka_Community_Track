@@ -12,7 +12,7 @@ import { extractSummary } from '../data/extract'
 import { COMMAND_PRESETS, FARMER_PRESETS } from '../data/phrases'
 import { FARMS, UPDATES } from '../data/seed'
 
-export type SceneId = 'intro' | 'token' | 'news' | 'adopt' | 'approve' | 'voice' | 'broadcast' | 'pickup' | 'commands' | 'outro'
+export type SceneId = 'intro' | 'promise' | 'token' | 'news' | 'adopt' | 'approve' | 'voice' | 'broadcast' | 'pickup' | 'commands' | 'outro'
 
 export interface Scene {
   id: SceneId
@@ -31,6 +31,8 @@ export const CHAPTERS = [
 
 export const SCENES: Scene[] = [
   { id: 'intro', ms: 6500, chapter: 0 },
+  // what the product is, and what it is not, before the story starts
+  { id: 'promise', ms: 6000, chapter: 0 },
   {
     id: 'token',
     ms: 8000,

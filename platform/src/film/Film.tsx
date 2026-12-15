@@ -137,6 +137,7 @@ export function Film() {
         <Caption scene={scene} />
         {scene.id === 'intro' && started && <Intro t={t - START.intro} />}
         {!started && <Intro cover onPlay={play} />}
+        {scene.id === 'promise' && <NotAMarketplace t={t - START.promise} />}
         {scene.id === 'outro' && <Outro t={t - START.outro} />}
         {started && <Controls t={t} playing={playing} onToggle={toggle} onSeek={setT} onRestart={restart} onFull={fullscreen} />}
       </div>
@@ -171,6 +172,7 @@ function focusAt(t: number): Focus {
 
 const CLOCK: Record<SceneId, string> = {
   intro: '19:20',
+  promise: '19:20',
   token: '19:20',
   news: '06:40',
   adopt: '10:05',
@@ -984,7 +986,6 @@ function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?:
           Nakhlati <em>نخلتي</em>
         </h1>
         <p>The farm you meet at Liwa Festival, all year round.</p>
-        <p className="f-intro-sub">The farmer runs everything with voice notes on WhatsApp. The buyer reads it all in their own language.</p>
         <div className="f-intro-sides">
           <span>
             <b>Left</b> Salem, the farmer · WhatsApp, Emirati Arabic
@@ -999,6 +1000,29 @@ function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?:
             <span>Play the demo · {fmt(TOTAL)}</span>
           </button>
         )}
+      </div>
+      <div className="f-sadu" />
+    </div>
+  )
+}
+
+/** Not another marketplace: a way to stay close to the people who grow your dates. */
+function NotAMarketplace({ t }: { t: number }) {
+  return (
+    <div className={cls('f-promise', t > 5400 && 'out')}>
+      <span className="f-promise-eyebrow">What Nakhlati is</span>
+      <h2>Not another marketplace.</h2>
+      <p>A simple way to stay close to the family who grows your dates — long after the festival.</p>
+      <div className="f-promise-roles">
+        <span>
+          <Icon name="mic" size={18} /> The farmer only speaks
+        </span>
+        <span>
+          <Icon name="feed" size={18} /> The buyer only reads
+        </span>
+        <span>
+          <Icon name="palm" size={18} /> Nakhlati does the rest
+        </span>
       </div>
       <div className="f-sadu" />
     </div>
