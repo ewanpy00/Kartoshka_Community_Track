@@ -209,7 +209,7 @@ function TopBar({ scene }: { scene: Scene }) {
 function SideLabel({ side, focus }: { side: 'farmer' | 'buyer'; focus: Focus }) {
   const farmer = side === 'farmer'
   return (
-    <div className={cls('f-label', `f-label-${side}`, focus !== 'both' && focus !== side && 'dim')}>
+    <div className={cls('f-label', `f-label-${side}`, focus !== 'both' && focus !== side && 'dim', focus === 'none' && 'far')}>
       <span className={cls('f-avatar', farmer && 'farmer')}>{farmer ? 'S' : 'A'}</span>
       <div>
         <strong>{farmer ? 'Salem · the farmer' : 'Anna · the buyer'}</strong>
@@ -439,9 +439,9 @@ function screenAt(t: number): Screen {
 }
 
 const NOTICES: { from: number; to: number; text: string; icon: string }[] = [
-  { from: at('news', 6000), to: at('news', 8600), text: '📣 A new note from Salem at Oasis Farm', icon: 'bell' },
+  { from: at('news', 6000), to: at('news', 8600), text: 'A new note from Salem, Oasis Farm', icon: 'bell' },
   { from: at('approve', 2700), to: at('approve', 5000), text: `Salem gave you palm #${PALM_NO} (Barhi).`, icon: 'palm' },
-  { from: at('broadcast', 2500), to: at('broadcast', 5200), text: `Your palm #${PALM_NO} is rutab. Your dates are ready.`, icon: 'palm' },
+  { from: at('broadcast', 2500), to: at('broadcast', 5200), text: `Palm #${PALM_NO} is ripe. Your dates are ready.`, icon: 'palm' },
 ]
 
 function BuyerScreen({ t }: { t: number }) {
@@ -579,7 +579,7 @@ function AdoptScreen({ t }: { t: number }) {
       <FarmHeader compact />
       <div className="f-card">
         <div className="f-art">
-          <PalmArt phase="rutab" color={picked ? BARHI : VARIETY_INFO.khenaizi.color} />
+          <PalmArt fill phase="rutab" color={picked ? BARHI : VARIETY_INFO.khenaizi.color} />
         </div>
         <div className="f-pad">
           <span className="f-eyebrow red">Adopt a palm</span>
@@ -610,7 +610,7 @@ function PendingScreen() {
       <FarmHeader compact />
       <div className="f-card">
         <div className="f-art pending">
-          <PalmArt phase="sapling" color={BARHI} />
+          <PalmArt fill phase="sapling" color={BARHI} />
         </div>
         <div className="f-pad">
           <span className="f-eyebrow red">Your palm · Barhi</span>

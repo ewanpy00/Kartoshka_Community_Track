@@ -49,7 +49,7 @@ export function AdoptInvite({ farm, buyerId }: { farm: Farm; buyerId: string }) 
   return (
     <section className="adopt-card phase-rutab">
       <div className="adopt-art">
-        <PalmArt phase="rutab" color={VARIETY_INFO[variety].color} />
+        <PalmArt fill phase="rutab" color={VARIETY_INFO[variety].color} />
       </div>
       <div className="adopt-body">
         <p className="eyebrow">Adopt a palm</p>
@@ -87,7 +87,7 @@ export function MyPalm({ farm, adoption, buyerId }: { farm: Farm; adoption: Adop
     return (
       <section className="adopt-card phase-pending" id={MY_PALM_ID}>
         <div className="adopt-art">
-          <PalmArt phase="sapling" color={color} />
+          <PalmArt fill phase="sapling" color={color} />
         </div>
         <div className="adopt-body">
           <p className="eyebrow">Your palm</p>
@@ -117,7 +117,7 @@ export function MyPalm({ farm, adoption, buyerId }: { farm: Farm; adoption: Adop
     return (
       <section className="adopt-card phase-resting" id={MY_PALM_ID}>
         <div className="adopt-art">
-          <PalmArt phase="sapling" color={color} />
+          <PalmArt fill phase="sapling" color={color} />
         </div>
         <div className="adopt-body">
           <p className="eyebrow">Your palm</p>
@@ -141,7 +141,7 @@ export function MyPalm({ farm, adoption, buyerId }: { farm: Farm; adoption: Adop
   return (
     <section className={cls('adopt-card', 'my-palm', `phase-${phase}`)} id={MY_PALM_ID}>
       <div className="adopt-art">
-        <PalmArt phase={phase} color={color} box={ready ? adoption.palm : undefined} />
+        <PalmArt fill phase={phase} color={color} box={ready ? adoption.palm : undefined} />
         <span className="palm-tag">#{adoption.palm}</span>
       </div>
       <div className="adopt-body">
@@ -330,7 +330,11 @@ const FRUIT: Partial<Record<PalmPhase, string>> = { kimri: '#7fa43e', khalal: '#
  * over the basket is empty. "sapling" is a young offshoot, for a request.
  * With `box`, the buyer's share stands at the foot of the palm, labelled with its number.
  */
-export function PalmArt({ phase, color, grow, box }: { phase: PalmPhase | 'sapling'; color: string; grow?: boolean; box?: number }) {
+/**
+ * The drawn palm. With `fill` it fills its frame instead of keeping its own width: the palm stays
+ * at the bottom centre and the dunes run to both edges, so a wide card has no bare corners.
+ */
+export function PalmArt({ phase, color, grow, box, fill }: { phase: PalmPhase | 'sapling'; color: string; grow?: boolean; box?: number; fill?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const fruit = phase === 'rutab' ? color : phase === 'sapling' ? undefined : FRUIT[phase]
 
@@ -344,7 +348,7 @@ export function PalmArt({ phase, color, grow, box }: { phase: PalmPhase | 'sapli
   )
 
   return (
-    <svg className={cls('palm-art', `palm-${phase}`)} viewBox="0 0 240 280" aria-hidden>
+    <svg className={cls('palm-art', `palm-${phase}`, fill && 'palm-fill')} viewBox="0 0 240 280" preserveAspectRatio="xMidYMax meet" aria-hidden>
       <defs>
         <radialGradient id={`${id}-glow`}>
           <stop offset="0%" stopColor="#ffd36b" stopOpacity="0.9" />
@@ -353,8 +357,8 @@ export function PalmArt({ phase, color, grow, box }: { phase: PalmPhase | 'sapli
       </defs>
 
       <circle className="palm-sun" cx="190" cy="56" r="20" />
-      <path className="palm-dune-far" d="M0 238 Q 70 216 140 234 T 240 228 V280 H0 Z" />
-      <path className="palm-dune" d="M0 256 Q 80 240 160 254 T 240 250 V280 H0 Z" />
+      <path className="palm-dune-far" d={fill ? 'M-480 232 Q -300 214 -140 230 T 0 238 Q 70 216 140 234 T 240 228 Q 400 214 560 232 T 720 230 V280 H-480 Z' : 'M0 238 Q 70 216 140 234 T 240 228 V280 H0 Z'} />
+      <path className="palm-dune" d={fill ? 'M-480 252 Q -320 238 -160 250 T 0 256 Q 80 240 160 254 T 240 250 Q 400 238 560 252 T 720 250 V280 H-480 Z' : 'M0 256 Q 80 240 160 254 T 240 250 V280 H0 Z'} />
       <ellipse cx="126" cy="254" rx={phase === 'sapling' ? 26 : 48} ry="6" className="palm-shadow" />
 
       {phase === 'sapling' ? (
@@ -421,14 +425,11 @@ export function PalmArt({ phase, color, grow, box }: { phase: PalmPhase | 'sapli
       )}
 
       {phase === 'rutab' &&
+        // the twinkle animates transform, so each spark sits in its own positioned group
         SPARKS.map(([x, y, d], i) => (
-          <path
-            key={i}
-            className="palm-spark"
-            style={{ animationDelay: `${d}s` }}
-            transform={`translate(${x} ${y})`}
-            d="M0 -6 L1.3 -1.3 6 0 1.3 1.3 0 6 -1.3 1.3 -6 0 -1.3 -1.3 Z"
-          />
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <path className="palm-spark" style={{ animationDelay: `${d}s` }} d="M0 -6 L1.3 -1.3 6 0 1.3 1.3 0 6 -1.3 1.3 -6 0 -1.3 -1.3 Z" />
+          </g>
         ))}
     </svg>
   )
