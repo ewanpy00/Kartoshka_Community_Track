@@ -1,6 +1,8 @@
-# Nakhlati platform prototype — website version
+# Nakhlati: the website
 
-An interactive, offline prototype of the platform described in [`../PLATFORM.md`](../PLATFORM.md), built as a
+Live: https://web-production-f5ce6963.up.railway.app · the project overview is in [`../README.md`](../README.md).
+
+An interactive, offline-capable version of the platform first sketched in [`../PLATFORM.md`](../PLATFORM.md), kept deliberately simpler, as a
 **responsive website** rather than a phone app: wide layouts on a desktop, a bottom tab bar on a phone, and every
 page has its own address, so the NFC token, alerts and WhatsApp messages can link straight to it.
 
@@ -8,7 +10,7 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 | --- | --- |
 | `#/` | **Farms I follow**: latest updates from followed families, farm filters, and suggestions below the feed |
 | `#/farms` | **Explore**: search by family, farm, location or date variety; filter available harvests or followed farms |
-| `#/farm/oasis` | A continuous family page: introduction, follow, latest update, available/upcoming harvests, optional illustrated grove, story and earlier updates |
+| `#/farm/oasis` | The family page. Its banner with the farm's name carries **Follow**, **Adopt a palm** and **Walk the farm in 3D**; below it come adopt a palm, the latest update, the family's harvest, the grove invitation, the story and earlier updates |
 | `#/t/oasis` | Direct QR/NFC landing on the family page; following is an explicit choice |
 | `#/palm/oasis` | **Your palm**: the palm the farmer gave you, its stage from the farm's own updates, and how to collect its dates |
 | `#/film` | **The demo film**: one year of one farm and one buyer, both sides at once, played like a video |
@@ -17,7 +19,7 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 
 The buyer navigation has two destinations: **Farms I follow** and **Explore**. A shared harvest card opens the same detail view from every buyer page. “See in the farm” opens the illustrated 3D grove with that variety selected; the selected palm uses the same card. Back to page or Escape closes the tour. The 3D bundle loads only on demand, and failure leaves the update interface accessible. The scene illustrates a grove and does not claim to map actual farm trees.
 
-Legacy feed, message and order links return to Farms I follow. Existing farm subsection URLs open the continuous farm page; `/3d` scrolls to its illustrated-grove section. Orders, reviews and live broadcasts are not part of the main buyer journey. **Adopt a palm** sits on the family page beside the grove section. The buyer picks a variety and asks the farmer; the request reaches the farmer's WhatsApp in Arabic with two buttons. Once it is a yes, the palm gets its number (#46 on a farm of 240 palms), follows the variety's stage from the farmer's own updates, and shows a box of the buyer's 5 kg when the dates are ripe. The buyer then picks pickup at the farm, at the festival booth or delivery, and the farmer is told on WhatsApp. In the 3D grove the palm wears a gold ring. Farms I follow keeps a shortcut to it.
+Legacy feed, message and order links return to Farms I follow. Existing farm subsection URLs open the continuous farm page; `/3d` scrolls to its illustrated-grove section. Orders, reviews and live broadcasts are not part of the main buyer journey. **Adopt a palm** is the first section of the family page, and its button sits on the banner: it opens the buyer's palm once approved, otherwise scrolls to the section. The buyer picks a variety and asks the farmer; the request reaches the farmer's WhatsApp in Arabic with two buttons. Once it is a yes, the palm gets its number (#46 on a farm of 240 palms), follows the variety's stage from the farmer's own updates, and shows a box of the buyer's 5 kg when the dates are ripe. The buyer then picks pickup at the farm, at the festival booth or delivery, and the farmer is told on WhatsApp. In the 3D grove the palm wears a gold ring. Farms I follow keeps a shortcut to it.
 
 The **Demo** button or footer link opens the closed-by-default side console with the simulated farmer’s WhatsApp, server log, walkthrough, `+24 h` and `Reset`. The profile menu switches demo readers: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi). Following choices persist locally for each demo reader.
 
@@ -43,7 +45,7 @@ It has sound. A narrator (an ElevenLabs voice, Nora) speaks every caption and in
 their text and length in `src/film/narration.json`. Salem's two voice notes are his recorded Emirati narrations
 of the same seeded updates the site plays (`h4`, `h6`), heard while he holds the mic; the narrator never talks
 over him. Taps, messages and notifications have short effects synthesised in the browser
-(`src/film/sound.ts`). **M** mutes. If a caption changes, its narration has to be generated again.
+(`src/film/sound.ts`). All of it, voices included, plays through one Web Audio context unlocked by the Play click, because browsers such as Brave and Safari block `<audio>` started later by the film's clock. **M** mutes. If a caption changes, its narration has to be generated again.
 
 The 3D grove is part of the site (“See in the farm”, “Explore the illustrated farm”) but not of the film.
 
@@ -92,6 +94,16 @@ ant auth login     # or set ANTHROPIC_API_KEY (shell or .env.local)
 Without them everything still works. The badge in the top bar says **offline phrasebook**: demo phrases are
 translated and any other free text stays in the original. `npm run build` makes a static build in `dist/`,
 which is always offline. State is kept in `localStorage`; **Reset demo** restores it.
+
+## Deploy
+
+The live demo is the static build on Railway (project `nakhlati`, service `web`). From `platform/`, with the Railway CLI logged in:
+
+```bash
+railway up -s web --ci
+```
+
+Railway builds with `npm run build` and serves `dist/`. The deployed site is the offline build: no Claude translation and no WhatsApp webhook, which need a server with credentials.
 
 ## Speech & translation layer (`src/speech/`, `server/`)
 
@@ -160,7 +172,8 @@ Tokens are at the top of `src/index.css`; `src/site/theme.css` holds the type an
 - `src/components/FarmPosts.tsx` — posts, comments, ripeness journey, live viewer
 - `src/components/AdoptPalm.tsx` — adopt a palm: invitation, the buyer's palm card, the animated palm drawing
 - `src/site/PalmPage.tsx` — the palm's own page and the harvest pickup choice
-- `src/film/` — the demo film: `script.ts` (scenes, captions, timings), `Film.tsx`, `film.css`
+- `src/film/` — the demo film: `script.ts` (scenes, captions, timings), `Film.tsx`, `film.css`, `sound.ts` (effects and voices), `narration.json` (the narrator's lines)
+- `src/components/Farm3D.tsx`, `src/components/grove/` — the illustrated 3D grove, loaded on demand
 - `src/site/DemoGate.tsx` — the full-screen “Play the demo” offer on every visit
 - `src/data/palm.ts` — a palm's stage, read from the farmer's updates and the ripeness board
 - `src/components/FarmStudio.tsx` — farmer's Studio: composer, ripeness board, Majlis Live

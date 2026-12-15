@@ -1,109 +1,116 @@
-# Nakhlati
+# Nakhlati · نخلتي
 
-At Liwa Festival in December, a visitor taps a token and steps into a virtual date grove. Months later, when the dates ripen, that visitor has a reason to come back and a question for the same farm. “What’s ready this week?”
+**The farm you meet at Liwa Festival, all year round.**
 
-![Minimal illustration of a Liwa date stall, a harvest basket and a palm-marked card in Nakhlati’s green and sand palette.](assets/liwa-festival.jpg)
+At Liwa Festival in December, a visitor meets a date-farming family at their booth. After the festival they usually lose touch, and in July, when the dates ripen, nobody tells them. Nakhlati keeps the two connected. The farmer keeps using only WhatsApp voice notes, and the buyer reads every update in their own language.
 
-## One-line idea
+**Live demo:** https://web-production-f5ce6963.up.railway.app. It opens with a two-minute film with sound, or you can go straight to the site.
 
-Nakhlati gives festival visitors a farm to return to through VR and lets farmers tell buyers what’s ready in their own words.
+![Minimal illustration of a Liwa date stall, a harvest basket and a palm-marked card.](assets/liwa-festival.jpg)
 
-## The visitor journey
+## Not another marketplace
 
-The project follows one farm in Al Dhafra through the year. The festival introduces the place. The farmer gives visitors a reason to remember it.
+Nakhlati has no catalogue, cart or checkout. It is a simple tool for staying close to the family who grows your dates:
 
-```mermaid
-flowchart LR
-    dec["December<br/>Tap the farm token"] --> grove["Explore the grove<br/>in VR"]
-    grove --> spring["January–June<br/>Follow the farm"]
-    spring --> july["July<br/>Hear what is ripe"]
-    july --> oct["October<br/>Return as a buyer"]
-    class dec,grove,spring grove
-    class july,oct harvest
-    classDef grove fill:#164f43,color:#fff,stroke:#164f43
-    classDef harvest fill:#f6dfab,color:#352510,stroke:#916526
-```
+- **For the farmer**, nothing changes. Salem, an older farmer in Liwa who speaks Emirati Arabic, never opens a website. He sends a voice note on WhatsApp, and the assistant does the rest.
+- **For the buyer**, it is one page per family. Anna follows the farm and hears when the dates are ripe. She can adopt a palm and collect its dates.
 
-| Season | Today | With Nakhlati |
-| --- | --- | --- |
-| December · Liwa Festival | A visitor meets a grower at the booth. | A tap of the farm’s token opens its virtual grove. |
-| January–June · Between visits | After the festival, the visitor hears little from the farm. | Updates let the visitor follow the farm from home. |
-| July · Harvest | The grower knows which palms are ready. The visitor may miss the season. | The grower can share which dates are ripe and how much is available. |
-| October · Buying season | A buyer looking for dates or honey may have lost touch with the grower. | The buyer can return to a familiar farm and ask what’s available to order. |
-
-## The two features
-
-The virtual grove answers “Where do these dates come from?” The farm assistant answers “What can I get this week?” Both refer to the same grower and harvest.
-
-### 1. VR farm experience
-
-![Minimal illustration of a quiet date grove, a sandy path and distant dunes in Nakhlati’s green and cream palette.](assets/date-farm.jpg)
-
-The majlis gives visitors a landmark as they follow a path into the palm grove. Selecting a palm opens a hotspot about its harvest. That small encounter gives the variety a place in the visitor’s memory before it appears in a farmer’s update.
-
-The demo centers on one reusable farm model, with an NFC token as the point of entry, simple movement or viewpoint changes, and clickable hotspots. Ambient sound, gentle animation, and additional views are optional details.
-
-### 2. AI farm assistant
-
-A farmer can record a short voice note in local Arabic or type the same update. The assistant picks out the harvest, quantity, and timing. When a buyer asks what’s available, the answer comes from the latest farm summary.
+## How it works
 
 ```mermaid
 flowchart LR
-    note["Farmer’s Arabic<br/>voice note or text"] --> summary["Harvest summary<br/>Khenaizi · limited · this week"]
-    summary --> reply["Answer in<br/>Arabic or English"]
-    buyer["Buyer asks<br/>Which dates are ready?"] --> reply
-    class note,buyer grove
-    class summary,reply harvest
-    classDef grove fill:#164f43,color:#fff,stroke:#164f43
-    classDef harvest fill:#f6dfab,color:#352510,stroke:#916526
+    token["December · Liwa Festival<br/>scan the farm's token"] --> follow["Follow the family"]
+    follow --> news["Between visits<br/>Salem's voice notes,<br/>in Anna's language"]
+    news --> adopt["Adopt a palm<br/>Salem approves on WhatsApp"]
+    adopt --> ripe["July · Harvest<br/>the palm is ripe,<br/>5 kg set aside"]
+    ripe --> pickup["Pickup at the farm,<br/>at the festival or delivery"]
+    class token,follow,news grove
+    class adopt,ripe,pickup harvest
+    classDef grove fill:#1f2a44,color:#fff,stroke:#1f2a44
+    classDef harvest fill:#f3c969,color:#2a1d0c,stroke:#a8741a
 ```
 
-| Who uses it | What they give | What they get |
+| Moment | The farmer | The buyer |
 | --- | --- | --- |
-| Farmer | A voice note or text in their own dialect | A short harvest summary with the variety, quantity, and timing |
-| Buyer | A question in Arabic or English | A brief text answer grounded in the farmer’s update |
+| At the festival | Puts the farm's token on the booth | Scans it. The family's page opens, and one tap follows the family |
+| Between visits | Sends a voice note in Emirati Arabic | Reads it as a post in English, Arabic or Hindi, and can play Salem's voice |
+| Adopt a palm | Gets the request on WhatsApp in Arabic and approves it with ✅ | Gets palm #46 on a farm of 240 palms, which follows the farm's own updates |
+| Harvest | Says which dates are ripe, how many and when | The palm turns ripe, and a box of 5 kg is set aside |
+| Pickup | Is told on WhatsApp which option was chosen. Nothing else to check | Chooses pickup at the farm, at the festival booth or delivery |
 
-**Farmer’s voice note**
+### The farmer runs the page by voice
 
-[Listen to the Arabic voice note (WAV, 19 seconds)](assets/elderly.wav)
+The assistant listens to the Emirati Arabic and works out what each message is:
 
-Example harvest update:
+| Salem says | What happens |
+| --- | --- |
+| «البرحي رطب هالأسبوع وايد» | Harvest update: Barhi is available, palms and alerts change, and every follower is told in their own language |
+| «الخلاص بدا يرطب، بعد أسبوعين بيكون وايد» | “Coming up” appears on the family page |
+| «البرحي خلص هالموسم» | Sold out |
+| «قول للمتابعين: …» | A note from the family in every follower's feed |
+| ✅ on a palm request | The buyer gets their palm |
 
-> عندي رطب خنيزي هالأسبوع، والكمية محدودة.
+[Listen to a farmer's Arabic voice note (WAV, 19 seconds)](assets/elderly.wav)
 
-| Harvest | Quantity | Timing |
-| --- | --- | --- |
-| Khenaizi dates | Limited | This week |
+### Walk the farm in 3D
 
-**Buyer asks** “Which dates are ready?”  
-**Assistant replies** “The farm has Khenaizi dates this week, in limited quantities.”
+![Minimal illustration of a quiet date grove, a sandy path and distant dunes.](assets/date-farm.jpg)
 
-The word *limited* carries through from the grower’s note. A buyer gets the detail that matters without the farmer having to estimate an exact weight. Voice replies, product suggestions, and memory of a previous update are possible extensions.
+The 3D grove is an optional feature. It is an illustrated grove you can walk through in the browser, with the majlis, the path and the palms. Selecting a palm shows its harvest, and an adopted palm wears a gold ring. It opens from the **Walk the farm in 3D** button on the family page and loads only when asked for, so the rest of the site never waits for it. It illustrates a grove and does not map a real farm's trees.
 
-## Final demo flow
+## The demo film
 
-1. **At the booth.** A visitor taps or scans the farm token.
-2. **In the grove.** The visitor follows the path and opens a palm’s harvest story.
-3. **At harvest.** The farmer records the Khenaizi update. The assistant extracts the variety, quantity, and timing.
-4. **Back with the buyer.** The visitor asks what’s ready this week and gets an answer drawn from that update.
+The site opens with a two-minute film of one year on one farm. Salem's WhatsApp is on the left, Anna's phone on the right, and in the middle is what Nakhlati does with each message:
 
-## Five-day development roadmap
+- **Narrator:** an ElevenLabs voice reads each caption.
+- **Salem's voice notes:** recorded Emirati Arabic narrations.
+- **Effects:** taps and notifications have short sound effects.
 
-The hackathon scope allows five hours per day. Each milestone pairs something the visitor can explore with something the farmer or buyer can say.
+The film is drawn live from a clock, not recorded. **Space** plays and pauses, **← →** move between scenes, **M** mutes and **F** goes full screen. It is also at `#/film` and under **Demo film** in the header.
 
-| Day | VR milestone | Assistant milestone |
-| --- | --- | --- |
-| 1 | A Blender layout establishes the grove, path, and visitor entry point. | Two or three sample updates establish the fields for harvest, quantity, and timing. |
-| 2 | The first navigable scene includes palms, hotspots, and an entry sequence for the token. | A farmer update becomes a harvest summary, with a buyer question ready to try. |
-| 3 | Visitors can follow the path and read the harvest panels. | Availability questions receive short answers based on the demo data. |
-| 4 | The token and grove form one continuous visitor journey. | The assistant’s answers match the farm and harvest shown in VR. |
-| 5 | The rehearsal follows the visitor from token to harvest story. | The same rehearsal carries the farmer’s note through to the buyer’s answer. |
+## Run it
 
-## Tools and scope
+Requires Node 24 or newer.
 
-| Feature | Tools in the project design | Hackathon scope | Beyond the demo |
-| --- | --- | --- | --- |
-| VR farm | Blender for modeling, WebXR, Three.js or a simple web viewer for exploration, and an NFC token for entry | One reusable farm, a navigable path, and harvest hotspots | More farms, richer scenes, or a digital twin based on a real farm scan |
-| AI assistant | Lightweight speech recognition for voice notes and a cost-efficient language model for extraction and Q&A | Farmer input, structured harvest details, and buyer answers in Arabic or English text | Spoken replies, advanced memory, broader evaluation, and workflow automation |
+```bash
+cd platform
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # static build in platform/dist
+```
 
-The brief names Gemini 3.8 Flash TTS as an option for spoken replies. The central exchange fits in a few words of text from one farm about one harvest.
+The site works offline with no keys. Translation falls back to a built-in phrasebook, and the farmer's WhatsApp is simulated in the **Demo** console. Optional server parts need credentials in `platform/.env.local` (see `platform/.env.example`):
+
+- live translation by Claude;
+- the real WhatsApp voice-note webhook (`make ngrok` from the repository root);
+- the OpenRouter harvest engine.
+
+The live demo is the static build, served by Railway (`railway up` from `platform/`).
+
+## What is real and what is simulated
+
+| Part | In this version |
+| --- | --- |
+| Buyer site, adopt a palm, 3D grove, demo film | Working, with seed data for three Liwa families (`platform/src/data/seed.ts`) |
+| Reading the farmer's Arabic: commands, variety, stage, quantity, timing | Rule-based in the browser (`src/data/extract.ts`). An LLM would classify intent in production |
+| Translation | Claude in the dev server when credentials are set; otherwise the phrasebook |
+| Farmer's WhatsApp on the site | Simulated. A separate real webhook receives voice notes, transcribes and extracts them, and holds them for review (`platform/server/whatsapp`) |
+| Salem's voice | AI narration of the seeded updates in Emirati Arabic, labelled as such, not recordings of a real farmer |
+| State | Kept in the browser's `localStorage`. **Reset demo** restores it |
+
+## Repository
+
+| Path | What it is |
+| --- | --- |
+| [`platform/`](platform/README.md) | The website: React 19, TypeScript, Vite, zustand, react-three-fiber. Its README explains each page, the film, the voice commands and the design |
+| `platform/src/film/` | The demo film: scenes and captions in `script.ts`, sound in `sound.ts` |
+| [`platform/server/whatsapp/`](platform/server/whatsapp/README.md) | Inbound WhatsApp voice notes: webhook, storage, clarification replies |
+| [`platform/server/harvest/`](platform/server/harvest/README.md) | Harvest engine: transcription, extraction, review, approval, translation |
+| [`platform/server/language/`](platform/server/language/README.md) | Generic translation and speech workflows |
+| [`platform/config/`](platform/config/README.md) | Al Dhafra terminology: sourced names of products and date varieties |
+| [`PLATFORM.md`](PLATFORM.md) | The original platform concept. The site is a deliberately simpler version of it |
+| `assets/` | Illustrations and the sample voice note |
+
+## Design
+
+The look comes from Al Sadu, the Emirati Bedouin weaving. Actions are madder red and text is near-black. Ripe dates are saffron and information is indigo, all on an undyed-wool background. The one ornament is the Sadu sawtooth band. Headings use Fraunces, the interface uses Inter, and Arabic uses Noto Naskh.
