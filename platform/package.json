@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "model:palm": "node scripts/make-palm.mjs"
+    "model:palm": "node scripts/make-palm.mjs",
+    "audio:updates": "node scripts/generate-update-audio.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

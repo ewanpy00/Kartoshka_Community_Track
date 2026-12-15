@@ -6,19 +6,20 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 
 | Address | Page |
 | --- | --- |
-| `#/` | Home: what is ripe right now, the farms, how it works, latest posts |
-| `#/t/oasis` | The page a visitor's phone opens from the farm's NFC token at Liwa Festival |
-| `#/farms` | Search across all farms (“Where can I get Barhi right now?”) |
-| `#/farm/oasis` (`/posts`, `/3d`, `/reviews`) | Farm page: banner, tabs, sidebar with varieties + ripeness alerts, adopt a palm, trust |
-| `#/feed` | Posts from followed farms, with a sidebar of farms, ripe varieties and alerts |
-| `#/messages/<id>` | Two-pane chat with the farmer: text, voice with live translation, order requests |
-| `#/orders` | Orders and reviews |
-| `#/studio` | **Farm Studio**, the farmer's page: composer, Majlis Live, ripeness board, posts |
-| `#/coop` | Co-op dashboard |
+| `#/` | **Farms I follow**: latest updates from followed families, farm filters, and suggestions below the feed |
+| `#/farms` | **Explore**: search by family, farm, location or date variety; filter available harvests or followed farms |
+| `#/farm/oasis` | A continuous family page: introduction, follow, latest update, available/upcoming harvests, optional illustrated grove, story and earlier updates |
+| `#/t/oasis` | Direct QR/NFC landing on the family page; following is an explicit choice |
+| `#/studio` | Farmer demo tools |
+| `#/coop` | Co-op demo tools |
 
-The **Demo** button opens a side console with what is not part of the website: the farmer's **WhatsApp**
-(simulated), the **Nakhlati server log**, the walkthrough, `+24 h` and `Reset`. The avatar menu switches the
-demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
+The buyer navigation has two destinations: **Farms I follow** and **Explore**. A shared harvest card opens the same detail view from every buyer page. “See in the farm” opens the illustrated 3D grove with that variety selected; the selected palm uses the same card. Back to page or Escape closes the tour. The 3D bundle loads only on demand, and failure leaves the update interface accessible. The scene illustrates a grove and does not claim to map actual farm trees.
+
+Legacy feed, message and order links return to Farms I follow. Existing farm subsection URLs open the continuous farm page; `/3d` scrolls to its illustrated-grove section. Orders, reviews and live broadcasts are not part of the main buyer journey. **Your Palm Story / حكاية نخلتك** restores the palm-selection feature from `prototype/website` beside the grove section. Choose a variety and one of four illustrated palms; the choice follows the family, persists for the demo reader, and highlights the palm with a gold ring in 3D. Farms I follow includes a return shortcut. Occupied palms cannot be selected by another reader in the same local demo store. The feature follows variety-level updates and does not create a confirmed harvest reservation.
+
+The **Demo** button or footer link opens the closed-by-default side console with the simulated farmer’s WhatsApp, server log, walkthrough, `+24 h` and `Reset`. The profile menu switches demo readers: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi). Following choices persist locally for each demo reader.
+
+**Data boundary:** buyer cards currently use the browser prototype store and illustrative families. The separate real WhatsApp backend saves audio, extraction and review revisions on disk. Those private records are not automatically published into this frontend. A future buyer API must project approved records only, map real farm identities, and supply translated product/variety labels and updates. Do not expose inbox records or original Base64 audio through a public listing endpoint.
 
 ## WhatsApp voice-note ingestion
 
@@ -98,3 +99,21 @@ production build would put a server STT model behind the same `stt.ts` interface
 - `src/components/FarmerWhatsApp.tsx` — farmer's WhatsApp
 - `src/components/Farm3D.tsx` — the 3D farm (react-three-fiber)
 - `src/components/ServerPanel.tsx` — server log and co-op dashboard
+
+## Generated update audio
+
+Six selected sample updates have one narration each in local Emirati Arabic: the festival welcome, pollination, Khenaizi ripening, Barhi availability, Khalas ripening and Saturday visiting hours. `config/update-audio.json` controls which updates have audio; the other updates remain text-only. The voice profile uses `Algenib`, a male gravelly voice, directed as a warm elderly Emirati man from Al Dhafra speaking naturally and slowly. Only the exact original Emirati text is read. Translated text remains available for readers, but the audio stays Emirati Arabic in every language view.
+
+Clips are generated through the configured OpenRouter speech model, compressed to MP3 under `public/audio/updates/`, and indexed in `src/data/update-audio.json`. The same player is used on feed cards, family pages, harvest details and the 3D harvest panel. These are labelled AI narration, not recordings of the real farmer. The previous multilingual recordings were removed.
+
+The player supports play/pause, seeking, actual elapsed time and a playback error state. Starting another recording pauses the previous one. Edited original text never reuses a stale clip. Updates without a selected recording remain text-only. Private WhatsApp recordings are not part of this public demo collection.
+
+To generate missing or changed clips using `.env.local`, with Node 24, `ffmpeg` and `ffprobe` installed:
+
+```sh
+npm run audio:updates
+# Regenerate every clip even when its text/settings match:
+npm run audio:updates -- --force
+```
+
+`OPENROUTER_UPDATE_TTS_VOICE=Algenib` configures this update-specific voice separately from the generic language workflow. This makes paid OpenRouter calls. Generation resumes from completed files and saves the manifest after each clip. Model, voice, dialect, accent and age/delivery direction are included in the cache signature. Unused generated MP3 files are removed after a successful batch. The API key stays server-side. Generated files are included in the static production build.

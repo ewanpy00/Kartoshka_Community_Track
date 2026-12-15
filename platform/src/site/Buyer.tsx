@@ -1,309 +1,586 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
-import { findVariety } from '../data/extract'
-import { dirOf, fmtDate, fmtTime, LANG_NAME, PICKUP, summarySentence, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
-import type { Farm, Lang, VarietyId } from '../data/types'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { FARM_IMAGES } from '../data/farm-images'
+import { dirOf, fmtDate, LANG_NAME, tr, VARIETY } from '../data/i18n'
+import type { Farm, HarvestUpdate, VarietyId } from '../data/types'
 import { latestUpdate, useStore, type Store } from '../store'
-import { AdoptCard, PostCard, PostsTab, RipenessJourney } from '../components/FarmPosts'
-import { cls, Icon, StatusPill, Txt } from '../components/ui'
-import { go, navigate } from './router'
-import { StatusPillOrder } from './Messages'
+import { cls, Icon } from '../components/ui'
+import { PalmStory } from './PalmStory'
+import { HarvestCard, HarvestDialog } from './HarvestCard'
+import { go, useSite } from './router'
 
-const Farm3D = lazy(() => import('../components/Farm3D').then(({ Farm3D }) => ({ default: Farm3D })))
+const Farm3D = lazy(() => import('../components/Farm3D').then((module) => ({ default: module.Farm3D })))
+export const farmById = (store: Store, id: string) => store.farms.find((farm) => farm.id === id)!
+const useBuyer = (id: string) => useStore((store) => store.buyers.find((buyer) => buyer.id === id)!)
+const toFarm = (farmId: string) => go({ screen: 'farm', farmId, farmTab: 'overview' })
 
-export const farmById = (st: Store, id: string) => st.farms.find((f) => f.id === id)!
-const useBuyer = (buyerId: string) => useStore((s) => s.buyers.find((b) => b.id === buyerId)!)
-const toFarm = (farmId: string, farmTab: 'overview' | 'posts' | '3d' | 'reviews' = 'overview') => go({ screen: 'farm', farmId, farmTab })
-
-/** Cover photo per farm: one stock photo, tinted and shifted so farms look different. */
 export function FarmCover({ farm, className }: { farm: Farm; className?: string }) {
-  const st = useStore()
-  const i = st.farms.findIndex((f) => f.id === farm.id)
-  return (
-    <img
-      src="/img/date-farm.jpg"
-      alt=""
-      className={className}
-      style={{ filter: `hue-rotate(${i * 14}deg) saturate(${1 - i * 0.12})`, objectPosition: `${30 + i * 25}% 50%` }}
-    />
-  )
+  return <img src={FARM_IMAGES[farm.id] ?? '/img/date-farm.jpg'} alt="" className={className} style={{ objectPosition: 'center 55%' }} />
+}
+class TourBoundary extends Component<{ children: ReactNode; onClose: () => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? (
+      <div className="tour-fallback" role="alert">
+        <p>The illustrated farm couldn’t load. You can still read every harvest update.</p>
+        <button className="btn btn-primary" onClick={this.props.onClose}>
+          Back to updates
+        </button>
+      </div>
+    ) : (
+      this.props.children
+    )
+  }
 }
 
-// ---------------- home ----------------
+/** All entry points open the same update and the same optional tour. */
+function useHarvestActions(buyerId: string) {
+  const store = useStore()
+  const buyer = useBuyer(buyerId)
+  const [detail, setDetail] = useState<HarvestUpdate | null>(null)
+  const [tour, setTour] = useState<{
+    farmId: string
+    variety?: VarietyId
+  } | null>(null)
+  useEffect(() => {
+    const close = () => {
+      setDetail(null)
+      setTour(null)
+    }
+    window.addEventListener('hashchange', close)
+    return () => window.removeEventListener('hashchange', close)
+  }, [])
+  const explore = (farmId: string, variety?: VarietyId) => {
+    setDetail(null)
+    setTour({ farmId, variety })
+  }
+  const historical = (update: HarvestUpdate) =>
+    !!update.summary && latestUpdate(store, update.farmId, update.summary.variety)?.id !== update.id
+  const card = (update: HarvestUpdate, expanded = false) => (
+    <HarvestCard
+      key={update.id}
+      update={update}
+      farm={farmById(store, update.farmId)}
+      lang={buyer.lang}
+      expanded={expanded}
+      historical={historical(update)}
+      onOpen={() => {
+        setTour(null)
+        setDetail(update)
+      }}
+      onFarm={() => {
+        setTour(null)
+        setDetail(null)
+        toFarm(update.farmId)
+      }}
+      onExplore={update.summary && !historical(update) ? () => explore(update.farmId, update.summary!.variety) : undefined}
+    />
+  )
+  return {
+    card,
+    open: (update: HarvestUpdate) => {
+      setTour(null)
+      setDetail(update)
+    },
+    explore,
+    overlays: (
+      <>
+        {detail && (
+          <HarvestDialog
+            update={detail}
+            farm={farmById(store, detail.farmId)}
+            lang={buyer.lang}
+            historical={historical(detail)}
+            onClose={() => setDetail(null)}
+            onFarm={() => {
+              setDetail(null)
+              toFarm(detail.farmId)
+            }}
+            onExplore={detail.summary && !historical(detail) ? () => explore(detail.farmId, detail.summary!.variety) : undefined}
+          />
+        )}
+        {tour && (
+          <TourBoundary key={tour.farmId} onClose={() => setTour(null)}>
+            <Suspense
+              fallback={
+                <div className="tour-fallback" role="status">
+                  <p>Opening the grove…</p>
+                  <button className="btn btn-ghost" onClick={() => setTour(null)}>
+                    Cancel
+                  </button>
+                </div>
+              }
+            >
+              <Farm3D
+                farmId={tour.farmId}
+                buyerId={buyerId}
+                initialVariety={tour.variety}
+                onClose={() => setTour(null)}
+                renderUpdate={(update) => card(update, true)}
+              />
+            </Suspense>
+          </TourBoundary>
+        )}
+      </>
+    ),
+  }
+}
 
 export function HomePage({ buyerId }: { buyerId: string }) {
-  const st = useStore()
+  const store = useStore()
   const buyer = useBuyer(buyerId)
-  const ready = st.farms.flatMap((farm) => farm.varieties.filter((v) => st.status[`${farm.id}:${v}`]?.status === 'ready').map((v) => ({ farm, v })))
-  const ripening = st.farms.flatMap((farm) => farm.varieties.filter((v) => st.status[`${farm.id}:${v}`]?.status === 'ripening').map((v) => ({ farm, v })))
-  const latest = [...st.updates].sort((a, b) => b.ts - a.ts).slice(0, 4)
-  const follows = st.follows.filter((f) => f.buyerId === buyerId)
-
+  const [selected, setSelected] = useState('all')
+  const actions = useHarvestActions(buyerId)
+  const farms = store.farms.filter((farm) => store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farm.id))
+  const selectedFarm = farms.some((farm) => farm.id === selected) ? selected : 'all'
+  const updates = store.updates
+    .filter((update) => farms.some((farm) => farm.id === update.farmId) && (selectedFarm === 'all' || update.farmId === selectedFarm))
+    .sort((a, b) => b.ts - a.ts)
+  const myPalms = store.adoptions.filter((item) => item.buyerId === buyerId)
+  const suggestions = store.farms.filter((farm) => !farms.some((followed) => followed.id === farm.id))
   return (
-    <div className="home">
-      <section className="hero">
-        <img src="/img/date-farm.jpg" alt="" className="hero-bg" />
-        <div className="container hero-inner">
-          <div className="eyebrow">Al Dhafra · Liwa oasis</div>
-          <h1>Dates from Liwa, straight from the farmer.</h1>
-          <p>
-            Follow the farms you met at Liwa Festival through the whole season. Farmers talk in Emirati Arabic. You read, listen, ask and order in{' '}
-            {LANG_NAME[buyer.lang]}.
-          </p>
-          <div className="row gap wrap">
-            <button className="btn btn-primary btn-lg" onClick={() => go({ screen: 'explore' })}>
-              Explore farms
-            </button>
-            <button className="btn btn-glass btn-lg" onClick={() => navigate('/t/oasis')}>
-              I tapped a token at the festival
-            </button>
-          </div>
-          <div className="hero-stats">
-            <span>
-              <strong>{st.farms.length}</strong> verified farms
-            </span>
-            <span>
-              <strong>{ready.length}</strong> varieties ripe now
-            </span>
-            <span>
-              <strong>4</strong> languages & dialects
-            </span>
-          </div>
+    <div className="journey-page">
+      <section className="journey-intro container">
+        <div>
+          <span className="eyebrow">Stay close, wherever you are</span>
+          <h1>
+            Farms you follow.
+            <br />
+            <em>Their stories. Your season.</em>
+          </h1>
+          <p>Fresh news from the families you’ve met, in {LANG_NAME[buyer.lang]}. A connection that lasts beyond the festival.</p>
+        </div>
+        <div className="intro-palm" aria-hidden="true">
+          <Icon name="palm" size={116} />
+          <span>
+            From Al Dhafra,
+            <br />
+            with care.
+          </span>
         </div>
       </section>
-
-      <div className="container stack-lg">
-        {st.live.active && (
-          <button className="live-banner" onClick={() => toFarm('oasis', 'posts')}>
-            <span className="rec-dot" /> Salem is live from Oasis Farm — watch with captions in {buyer.langLabel}
-          </button>
-        )}
-
-        {follows.length > 0 && (
-          <section className="welcome card">
-            <div className="row between wrap gap">
-              <div>
-                <strong>Welcome back, {buyer.name}.</strong>
-                <div className="small muted">
-                  You follow {follows.map((f) => farmById(st, f.farmId).name).join(', ')}.
-                </div>
+      <div className="container journey-layout">
+        <section className="journey-feed" aria-label="Updates from followed farms">
+          {myPalms.length > 0 && (
+            <section className="my-palm-stories" aria-label="Your palm stories">
+              <span className="eyebrow">Your Palm Story</span>
+              {myPalms.map((palm) => (
+                <button key={palm.farmId} className="my-palm-shortcut" onClick={() => actions.explore(palm.farmId, palm.variety)}>
+                  <span className="family-avatar">
+                    <Icon name="palm" size={23} />
+                  </span>
+                  <span>
+                    <strong>
+                      {tr(VARIETY[palm.variety], buyer.lang)} · Palm {String(palm.palm + 1).padStart(2, '0')}
+                    </strong>
+                    <small>{farmById(store, palm.farmId).name} · Visit your palm</small>
+                  </span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </section>
+          )}
+          {farms.length > 0 ? (
+            <>
+              <div className="farm-filter" role="group" aria-label="Filter your farms">
+                <button
+                  className={cls('farm-filter-chip', selectedFarm === 'all' && 'on')}
+                  aria-pressed={selectedFarm === 'all'}
+                  onClick={() => setSelected('all')}
+                >
+                  All followed farms
+                </button>
+                {farms.map((farm) => (
+                  <button
+                    key={farm.id}
+                    className={cls('farm-filter-chip', selectedFarm === farm.id && 'on')}
+                    aria-pressed={selectedFarm === farm.id}
+                    onClick={() => setSelected(farm.id)}
+                  >
+                    {farm.name}
+                  </button>
+                ))}
               </div>
-              <button className="btn btn-ghost btn-sm" onClick={() => go({ screen: 'feed' })}>
-                Open your feed →
+              <div className="section-head">
+                <h2>Updates from followed farms</h2>
+                <span className="small muted">Latest first</span>
+              </div>
+              {selectedFarm !== 'all' && (
+                <button className="link" onClick={() => toFarm(selectedFarm)}>
+                  Meet the family at {farmById(store, selectedFarm).name} →
+                </button>
+              )}
+              <div className="harvest-stream">{updates.map((update) => actions.card(update))}</div>
+              {updates.length === 0 && (
+                <div className="journey-empty">
+                  <Icon name="palm" size={32} />
+                  <h3>A little patience. Good things grow.</h3>
+                  <p>You’re following this family. Their next published update will appear here.</p>
+                  <button className="link" onClick={() => toFarm(selectedFarm)}>
+                    Visit the farm →
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="journey-empty">
+              <Icon name="palm" size={40} />
+              <h2>Every connection starts with a family.</h2>
+              <p>
+                Follow a farm to keep its harvests and stories here. If you scanned a stall’s QR code, you’ll land straight on that family’s
+                page.
+              </p>
+              <button className="btn btn-primary" onClick={() => go({ screen: 'explore' })}>
+                Find your first farm →
               </button>
             </div>
-          </section>
-        )}
-
-        <section>
+          )}
+        </section>
+        <aside className="journey-aside">
+          <div className="aside-note">
+            <span className="eyebrow">A place, a family, a story</span>
+            <h2>More than a harvest.</h2>
+            <p>Meet the people who grow it. Follow their season. Step into an illustrated grove when you want to feel a little closer.</p>
+          </div>
+          {farms.length > 0 && (
+            <section>
+              <h3>Families you follow</h3>
+              {farms.map((farm) => (
+                <button className="family-link" key={farm.id} onClick={() => toFarm(farm.id)}>
+                  <span className="family-avatar">
+                    <Icon name="palm" size={22} />
+                  </span>
+                  <span>
+                    <strong>{farm.name}</strong>
+                    <small>{farm.farmer}</small>
+                  </span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </section>
+          )}
+        </aside>
+      </div>
+      {suggestions.length > 0 && (
+        <section className="container discover-section">
           <div className="section-head">
-            <h2>Ripe right now</h2>
+            <div>
+              <span className="eyebrow">There’s more to Al Dhafra</span>
+              <h2>Meet another family</h2>
+            </div>
             <button className="link" onClick={() => go({ screen: 'explore' })}>
-              Search all farms →
+              Explore all →
             </button>
           </div>
-          <div className="ripe-grid">
-            {[...ready, ...ripening].map(({ farm, v }) => {
-              const u = latestUpdate(st, farm.id, v)
-              const s = st.status[`${farm.id}:${v}`]?.status ?? 'off_season'
-              return (
-                <button key={farm.id + v} className="ripe-card" onClick={() => toFarm(farm.id)}>
-                  <span className="ripe-swatch" style={{ background: VARIETY_INFO[v].color }} />
-                  <span className="grow">
-                    <span className="row between">
-                      <strong>
-                        <Txt t={VARIETY[v]} lang={buyer.lang} />
-                      </strong>
-                      <StatusPill status={s} lang={buyer.lang} />
-                    </span>
-                    <span className="small muted">{farm.name}</span>
-                    {u?.summary && (
-                      <span className="small">
-                        <Txt t={summarySentence(u.summary, buyer.lang)} lang={buyer.lang} />
-                      </span>
-                    )}
-                  </span>
-                </button>
-              )
-            })}
-            {ready.length + ripening.length === 0 && <p className="muted">Nothing is ripening right now. Follow a farm to hear first.</p>}
-          </div>
-        </section>
-
-        <section>
-          <div className="section-head">
-            <h2>Farms in Al Dhafra</h2>
-          </div>
-          <div className="grid-3">
-            {st.farms.map((farm) => (
+          <div className="family-grid">
+            {suggestions.slice(0, 3).map((farm) => (
               <FarmCard key={farm.id} farm={farm} buyerId={buyerId} />
             ))}
           </div>
         </section>
-
-        <section className="how">
-          <h2>How it works</h2>
-          <div className="grid-3">
-            <div className="how-step">
-              <span className="how-n">1</span>
-              <strong>Tap the token at Liwa Festival</strong>
-              <p className="small muted">The palm token at each booth opens the farm’s page and follows it. Nothing to install.</p>
-            </div>
-            <div className="how-step">
-              <span className="how-n">2</span>
-              <strong>The farmer sends a voice note</strong>
-              <p className="small muted">
-                On WhatsApp, in Emirati Arabic. Nakhlati transcribes it, picks out variety · stage · quantity · timing and translates it.
-              </p>
-            </div>
-            <div className="how-step">
-              <span className="how-n">3</span>
-              <strong>Read, ask and order in your language</strong>
-              <p className="small muted">You get an alert when your variety is ripe, chat by text or voice, and pick up at the farm.</p>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <div className="section-head">
-            <h2>Latest from the farms</h2>
-            <button className="link" onClick={() => go({ screen: 'feed' })}>
-              Your feed →
-            </button>
-          </div>
-          <div className="grid-2 posts-grid">
-            {latest.map((u) => (
-              <PostCard key={u.id} u={u} lang={buyer.lang} buyerId={buyerId} farm={farmById(st, u.farmId)} onFarm={() => toFarm(u.farmId, 'posts')} />
-            ))}
-          </div>
-        </section>
-      </div>
+      )}
+      {actions.overlays}
     </div>
   )
 }
 
 export function FarmCard({ farm, buyerId }: { farm: Farm; buyerId: string }) {
-  const st = useStore()
-  const buyer = useBuyer(buyerId)
-  const following = st.follows.some((f) => f.buyerId === buyerId && f.farmId === farm.id)
-  const ready = farm.varieties.filter((v) => st.status[`${farm.id}:${v}`]?.status === 'ready')
-  const reviews = st.reviews.filter((r) => r.farmId === farm.id)
-  const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0
+  const store = useStore()
+  const following = store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farm.id)
+  const count = farm.varieties.filter((variety) => store.status[`${farm.id}:${variety}`]?.status === 'ready').length
   return (
-    <article className="card farm-card">
-      <button className="farm-card-cover" onClick={() => toFarm(farm.id)} aria-label={`Open ${farm.name}`}>
+    <article className="family-card">
+      <button className="family-cover" onClick={() => toFarm(farm.id)} aria-label={`Meet the family at ${farm.name}`}>
         <FarmCover farm={farm} />
-        {st.live.active && farm.id === 'oasis' && (
-          <span className="cover-live">
-            <span className="rec-dot" /> Live
-          </span>
-        )}
+        <span>{farm.area}</span>
       </button>
-      <div className="row between">
-        <button className="farm-card-title" onClick={() => toFarm(farm.id)}>
-          <strong>{farm.name}</strong> {farm.verified && <span className="verified" title="Verified farm">✓</span>}
-          <div className="small muted">
-            {farm.farmer} · {farm.area}
-            {avg ? ` · ${avg.toFixed(1)}★` : ''}
-          </div>
+      <div className="family-card-body">
+        <small className="eyebrow">{farm.farmer}</small>
+        <button className="family-name" onClick={() => toFarm(farm.id)}>
+          <h3>
+            {farm.name} <span aria-hidden="true">↗</span>
+          </h3>
         </button>
-        <button className={cls('btn btn-sm', following ? 'btn-ghost' : 'btn-primary')} onClick={() => st.toggleFollow(buyerId, farm.id)}>
-          {following ? 'Following' : 'Follow'}
+        <p>{count ? `${count} date ${count === 1 ? 'variety' : 'varieties'} reported ready` : 'Follow the next chapter of their season'}</p>
+        <button
+          className={cls('btn', following ? 'btn-ghost' : 'btn-primary')}
+          aria-pressed={following}
+          onClick={() => store.toggleFollow(buyerId, farm.id)}
+        >
+          {following ? '✓ Following' : 'Follow farm'}
         </button>
-      </div>
-      <div className="row gap wrap">
-        {ready.length ? (
-          ready.map((v) => (
-            <span key={v} className="chip chip-ready">
-              <Txt t={VARIETY[v]} lang={buyer.lang} /> ready
-            </span>
-          ))
-        ) : (
-          <span className="small muted">Nothing ripe right now</span>
-        )}
       </div>
     </article>
   )
 }
 
-// ---------------- NFC token landing ----------------
-
-export function TokenPage({ farmId }: { farmId: string }) {
-  const st = useStore()
-  const farm = st.farms.find((f) => f.id === farmId) ?? st.farms[0]
-  const [step, setStep] = useState<'idle' | 'reading' | 'done'>('idle')
-  const tap = () => {
-    setStep('reading')
-    setTimeout(() => setStep('done'), 1100)
-    setTimeout(() => st.tapToken(st.activeBuyerId, farm.id), 2600)
-  }
+export function FarmsPage({ buyerId }: { buyerId: string }) {
+  const store = useStore()
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<'all' | 'ready' | 'following'>('all')
+  const buyer = useBuyer(buyerId)
+  const search = query.trim().toLocaleLowerCase()
+  const farms = store.farms.filter((farm) => {
+    const match = [
+      farm.name,
+      farm.nameAr,
+      farm.farmer,
+      farm.farmerAr,
+      farm.area,
+      ...farm.varieties.flatMap((variety) => Object.values(VARIETY[variety])),
+    ]
+      .join(' ')
+      .toLocaleLowerCase()
+      .includes(search)
+    return (
+      match &&
+      (filter !== 'ready' || farm.varieties.some((variety) => store.status[`${farm.id}:${variety}`]?.status === 'ready')) &&
+      (filter !== 'following' || store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farm.id))
+    )
+  })
   return (
-    <div className="token-page">
-      <img src="/img/liwa-festival.jpg" alt="" className="token-bg" />
-      <div className="token-content">
-        <div className="eyebrow">Liwa Festival · December 2025 · nakhlati.ae/t/{farm.id}</div>
-        <h2>{farm.name} booth</h2>
-        <p>
-          This is the page a visitor’s phone opens from the palm token. Tap it to step into the farm and follow its harvest — no app, just this website.
-        </p>
-        <button className={cls('token', step !== 'idle' && 'reading')} onClick={tap} disabled={step !== 'idle'} aria-label="Tap the farm token">
-          <svg viewBox="0 0 64 64" width="64" height="64">
-            <path
-              d="M32 56c0-12 .8-20 0-28M32 28c-5-7-13-8-19-5 6 .7 12 2 19 5zM32 28c5-7 13-8 19-5-6 .7-12 2-19 5zM32 28c-2.5-7-1.2-13 3.5-15.5-1.2 4.8-2 9.5-3.5 15.5zM32 28c-7-1-14 2.5-16.5 9.5 4.8-3.5 10.5-6.6 16.5-9.5zM32 28c7-1 14 2.5 16.5 9.5-4.8-3.5-10.5-6.6-16.5-9.5z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
-          {step !== 'idle' && <span className="token-wave" />}
-        </button>
-        <div className="token-status">
-          {step === 'idle' && 'Tap the token (simulated NFC)'}
-          {step === 'reading' && 'Reading token…'}
-          {step === 'done' && (
-            <span>
-              ✓ Following {farm.name}
-              <br />
-              <span className="muted-light">Months later… July 2026</span>
-            </span>
-          )}
-        </div>
+    <div className="container journey-page explore-page">
+      <header className="explore-intro">
+        <span className="eyebrow">Rooted in Al Dhafra</span>
+        <h1>
+          Find a farm.
+          <br />
+          <em>Meet the family.</em>
+        </h1>
+        <p>Start with a familiar name, a favourite variety, or somewhere new.</p>
+      </header>
+      <label className="journey-search">
+        <Icon name="search" />
+        <span className="sr-only">Search farms, families or date varieties</span>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search a farm, family or variety…"
+          dir="auto"
+        />
+        {query && (
+          <button aria-label="Clear search" onClick={() => setQuery('')}>
+            ×
+          </button>
+        )}
+      </label>
+      <div className="farm-filter" role="group" aria-label="Explore filters">
+        {(['all', 'ready', 'following'] as const).map((value) => (
+          <button
+            key={value}
+            className={cls('farm-filter-chip', filter === value && 'on')}
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+          >
+            {
+              {
+                all: 'All farms',
+                ready: 'Harvests ready',
+                following: 'Following',
+              }[value]
+            }
+          </button>
+        ))}
       </div>
+      <div className="section-head">
+        <h2>{search ? 'Your matches' : 'Families of the oasis'}</h2>
+        <span className="small muted" role="status">
+          {farms.length} {farms.length === 1 ? 'farm' : 'farms'}
+        </span>
+      </div>
+      <div className="family-grid">
+        {farms.map((farm) => (
+          <FarmCard key={farm.id} farm={farm} buyerId={buyerId} />
+        ))}
+      </div>
+      {!farms.length && (
+        <div className="journey-empty">
+          <h3>No farms match yet.</h3>
+          <p>Try another name or variety, or clear your filters.</p>
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              setQuery('')
+              setFilter('all')
+            }}
+          >
+            Show all farms
+          </button>
+        </div>
+      )}
+      <p className="small muted">Read family updates in {LANG_NAME[buyer.lang]}. Choose your language from the profile menu.</p>
     </div>
   )
 }
 
-// ---------------- notifications (header dropdown) ----------------
-
-export function NotificationsMenu({ buyerId, onClose }: { buyerId: string; onClose: () => void }) {
-  const st = useStore()
+export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string }) {
+  const store = useStore()
+  const farm = store.farms.find((item) => item.id === farmId)
   const buyer = useBuyer(buyerId)
-  const list = st.notifications.filter((n) => n.buyerId === buyerId)
+  const actions = useHarvestActions(buyerId)
+  const tourSection = useRef<HTMLElement>(null)
+  const legacyTour = store.ui[buyerId].farmTab === '3d'
+  useEffect(() => {
+    if (legacyTour) tourSection.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [legacyTour])
+  if (!farm)
+    return (
+      <div className="container journey-empty">
+        <h1>We couldn’t find that farm.</h1>
+        <button className="btn btn-primary" onClick={() => go({ screen: 'explore' })}>
+          Explore farms
+        </button>
+      </div>
+    )
+  const following = store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farmId)
+  const updates = store.updates.filter((update) => update.farmId === farmId).sort((a, b) => b.ts - a.ts)
+  const harvests = farm.varieties
+    .map((variety) => latestUpdate(store, farmId, variety))
+    .filter((update): update is HarvestUpdate => !!update)
+  const distinct = [...new Map(harvests.map((update) => [update.id, update])).values()]
+  const available = distinct.filter((update) => update.summary?.status === 'ready')
+  const upcoming = distinct.filter((update) => update.summary?.status === 'ripening')
+  const earlier = updates.slice(1)
+  return (
+    <div className="journey-farm">
+      <header className="family-hero">
+        <FarmCover farm={farm} />
+        <div className="container family-hero-content">
+          <button className="family-back" onClick={() => go({ screen: 'home' })}>
+            ← Farms I follow
+          </button>
+          <span className="eyebrow">{farm.area} · A family to follow</span>
+          <h1>{farm.name}</h1>
+          <p className="ar" dir="rtl">
+            {farm.nameAr} · {farm.farmerAr}
+          </p>
+          <p>Growing dates. Sharing a little of home.</p>
+        </div>
+      </header>
+      <div className="container family-introduction">
+        <div>
+          <span className="eyebrow">Meet {farm.farmer.split(' ')[0]}’s family</span>
+          <p>
+            {farm.farmer} grows dates in {farm.area}. Follow the family for harvest news and everyday moments, in your language.
+          </p>
+        </div>
+        <button
+          className={cls('btn btn-lg', following ? 'btn-ghost' : 'btn-primary')}
+          aria-pressed={following}
+          onClick={() => store.toggleFollow(buyerId, farmId)}
+        >
+          {following ? '✓ Following this family' : 'Follow farm'}
+          {!following && <span aria-hidden="true"> +</span>}
+        </button>
+      </div>
+      <div className="container family-sections">
+        <section className="family-latest">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Straight from the family</span>
+              <h2>The latest from {farm.farmer.split(' ')[0]}</h2>
+            </div>
+          </div>
+          {updates[0] ? (
+            actions.card(updates[0])
+          ) : (
+            <div className="journey-empty">
+              <h3>The season’s story starts here.</h3>
+              <p>Follow the farm for its first update.</p>
+            </div>
+          )}
+        </section>
+        <section>
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">What’s growing</span>
+              <h2>The family’s harvest</h2>
+            </div>
+          </div>
+          <h3 className="harvest-group-heading">
+            <span className="availability-dot" /> Reported available
+          </h3>
+          <div className="harvest-grid">{available.map((update) => actions.card(update))}</div>
+          {!available.length && (
+            <p className="section-empty">No harvest is currently reported available. Follow the family to keep up with the season.</p>
+          )}
+          <h3 className="harvest-group-heading">
+            <span className="availability-dot upcoming" /> Coming up
+          </h3>
+          <div className="harvest-grid">{upcoming.map((update) => actions.card(update))}</div>
+          {!upcoming.length && <p className="section-empty">The family hasn’t announced an upcoming harvest yet.</p>}
+        </section>
+        <PalmStory
+          farm={farm}
+          buyerId={buyerId}
+          lang={buyer.lang}
+          onExplore={(variety) => actions.explore(farmId, variety)}
+          onViewUpdate={actions.open}
+        />
+        <section ref={tourSection} className="grove-invitation">
+          <FarmCover farm={farm} />
+          <div>
+            <span className="eyebrow">A little closer to the oasis</span>
+            <h2>Step into the grove.</h2>
+            <p>Take a quiet look around. Select a palm to read the family’s harvest update.</p>
+            <button className="btn btn-primary" onClick={() => actions.explore(farmId)}>
+              <Icon name="cube" size={18} /> Explore the illustrated farm
+            </button>
+            <small>An illustrative scene, not a map of this farm or its individual trees.</small>
+          </div>
+        </section>
+        <section className="family-story">
+          <span className="eyebrow">The people behind your harvest</span>
+          <h2>Rooted here. Connected to you.</h2>
+          <p>
+            {farm.name} is part of {farm.area}’s farming community. {farm.farmer.split(' ')[0]} shares updates by voice, so you can follow
+            the season in the family’s own words.
+          </p>
+          <p className="small muted">The original Arabic message stays available alongside each update.</p>
+        </section>
+        {earlier.length > 0 && (
+          <details className="earlier-updates">
+            <summary>
+              Earlier updates <span>{earlier.length}</span>
+            </summary>
+            <div className="harvest-stream">{earlier.map((update) => actions.card(update))}</div>
+          </details>
+        )}
+      </div>
+      {actions.overlays}
+    </div>
+  )
+}
+
+/** A real QR link opens the family page directly, without a simulated extra tap or auto-follow. */
+export function TokenPage({ farmId }: { farmId: string }) {
+  const buyerId = useStore((store) => store.activeBuyerId)
+  return <FarmPage farmId={farmId} buyerId={buyerId} />
+}
+export function NotificationsMenu({ buyerId, onClose }: { buyerId: string; onClose: () => void }) {
+  const store = useStore()
+  const buyer = useBuyer(buyerId)
+  const list = store.notifications.filter((notification) => notification.buyerId === buyerId)
   return (
     <>
       <div className="menu-backdrop" onClick={onClose} />
       <div className="menu notif-menu">
-        <div className="row between">
-          <strong>Notifications</strong>
-          <label className="switch small">
-            <input type="checkbox" checked={buyer.waAlerts} onChange={() => st.toggleWaAlerts(buyerId)} />
-            <span>Also on WhatsApp</span>
-          </label>
-        </div>
-        {list.length === 0 && <p className="muted small">Nothing yet. You’ll hear here when a farm you follow posts an update.</p>}
-        {list.map((n) => (
+        <strong>Updates from followed farms</strong>
+        {!list.length && <p className="muted small">New farm updates will appear here.</p>}
+        {list.map((notification) => (
           <button
-            key={n.id}
-            className={cls('notif', !n.read && 'unread')}
+            key={notification.id}
+            className="notif"
             onClick={() => {
-              toFarm(n.farmId)
+              toFarm(notification.farmId)
               onClose()
             }}
           >
-            <div className="small muted">
-              {farmById(st, n.farmId).name} · {fmtDate(n.ts)} {fmtTime(n.ts)}
-            </div>
-            <Txt t={n.text} lang={buyer.lang} />
+            <strong>{farmById(store, notification.farmId).name}</strong>
+            <span dir={dirOf(buyer.lang)}>{tr(notification.text, buyer.lang)}</span>
+            <small>{fmtDate(notification.ts)}</small>
           </button>
         ))}
       </div>
@@ -311,484 +588,10 @@ export function NotificationsMenu({ buyerId, onClose }: { buyerId: string; onClo
   )
 }
 
-// ---------------- feed ----------------
-
-export function FeedPage({ buyerId }: { buyerId: string }) {
-  const st = useStore()
-  const buyer = useBuyer(buyerId)
-  const follows = st.follows.filter((f) => f.buyerId === buyerId)
-  const ids = follows.map((f) => f.farmId)
-  const updates = st.updates.filter((u) => ids.includes(u.farmId)).sort((a, b) => b.ts - a.ts)
-  const ripe = st.farms
-    .filter((f) => ids.includes(f.id))
-    .flatMap((farm) => farm.varieties.filter((v) => st.status[`${farm.id}:${v}`]?.status === 'ready').map((v) => ({ farm, v })))
-  const alerts = follows.flatMap((f) => f.alerts.map((v) => ({ farmId: f.farmId, v })))
-
+export function PrototypeNote() {
   return (
-    <div className="container page">
-      <h1 className="page-title">Your feed</h1>
-      <div className="layout-side">
-        <div className="stack">
-          {st.live.active && ids.includes('oasis') && (
-            <button className="live-banner" onClick={() => toFarm('oasis', 'posts')}>
-              <span className="rec-dot" /> Salem is live from Oasis Farm — watch with captions in {buyer.langLabel}
-            </button>
-          )}
-          {updates.map((u) => (
-            <PostCard key={u.id} u={u} lang={buyer.lang} buyerId={buyerId} farm={farmById(st, u.farmId)} onFarm={() => toFarm(u.farmId, 'posts')} />
-          ))}
-          {follows.length === 0 && (
-            <div className="card empty">
-              <strong>You don’t follow any farms yet.</strong>
-              <p className="small muted">Tap a token at Liwa Festival or follow a farm from the farm list.</p>
-              <button className="btn btn-primary btn-sm" onClick={() => go({ screen: 'explore' })}>
-                Browse farms
-              </button>
-            </div>
-          )}
-        </div>
-        <aside className="stack sidebar">
-          <div className="card">
-            <strong>Farms you follow</strong>
-            {follows.map((f) => (
-              <button key={f.farmId} className="side-farm" onClick={() => toFarm(f.farmId)}>
-                <FarmCover farm={farmById(st, f.farmId)} className="side-farm-img" />
-                <span className="grow">
-                  <strong>{farmById(st, f.farmId).name}</strong>
-                  <span className="small muted"> · {f.source === 'nfc' ? 'via festival token' : 'via search'}</span>
-                </span>
-              </button>
-            ))}
-            {follows.length === 0 && <span className="small muted">None yet.</span>}
-          </div>
-          <div className="card">
-            <strong>Ripe at your farms</strong>
-            {ripe.map(({ farm, v }) => (
-              <div key={farm.id + v} className="row between small">
-                <span>
-                  <span className="dot" style={{ background: VARIETY_INFO[v].color }} /> <Txt t={VARIETY[v]} lang={buyer.lang} /> · {farm.name}
-                </span>
-                <button className="link small" onClick={() => st.openChat(buyerId, farm.id)}>
-                  Order →
-                </button>
-              </div>
-            ))}
-            {ripe.length === 0 && <span className="small muted">Nothing ripe yet.</span>}
-          </div>
-          <div className="card">
-            <strong>🔔 Your ripeness alerts</strong>
-            {alerts.map((a) => (
-              <div key={a.farmId + a.v} className="small">
-                <Txt t={VARIETY[a.v]} lang={buyer.lang} /> · {farmById(st, a.farmId).name}
-              </div>
-            ))}
-            {alerts.length === 0 && <span className="small muted">Turn on the bell next to a variety on a farm page.</span>}
-          </div>
-        </aside>
-      </div>
-    </div>
-  )
-}
-
-// ---------------- farms (search) ----------------
-
-export function FarmsPage({ buyerId }: { buyerId: string }) {
-  const st = useStore()
-  const buyer = useBuyer(buyerId)
-  const [q, setQ] = useState('')
-  const variety = findVariety(q)
-  const wantsReady = /ripe|ready|now|this week|جاهز|رطب|तैयार/i.test(q)
-  const results = useMemo(() => {
-    const out: { farm: Farm; v: VarietyId }[] = []
-    for (const farm of st.farms)
-      for (const v of farm.varieties) {
-        if (variety && v !== variety) continue
-        if (!variety && !wantsReady) continue
-        const s = st.status[`${farm.id}:${v}`]?.status
-        if (!variety && s !== 'ready') continue
-        out.push({ farm, v })
-      }
-    const rank = (x: { farm: Farm; v: VarietyId }) => ({ ready: 0, ripening: 1, sold_out: 2, off_season: 3 })[st.status[`${x.farm.id}:${x.v}`]?.status ?? 'off_season']
-    return out.sort((a, b) => rank(a) - rank(b))
-  }, [st.farms, st.status, variety, wantsReady])
-
-  return (
-    <div className="container page">
-      <h1 className="page-title">Farms</h1>
-      <div className="search-wrap">
-        <Icon name="search" />
-        <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Where can I get Barhi right now?" dir="auto" />
-      </div>
-      <div className="row gap wrap">
-        {['Where can I get Barhi right now?', 'What’s ripe this week?', 'Khalas', 'خنيزي'].map((s) => (
-          <button key={s} className="chip chip-suggest" onClick={() => setQ(s)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      {(variety || wantsReady) && (
-        <section className="card answer">
-          <div className="small muted">Answer from the latest voice updates of all farms</div>
-          {results.length === 0 && <p className="muted">Nothing ripe right now.</p>}
-          {results.map(({ farm, v }) => {
-            const u = latestUpdate(st, farm.id, v)
-            return (
-              <button key={farm.id + v} className="result" onClick={() => toFarm(farm.id)}>
-                <div className="row between">
-                  <strong>
-                    {farm.name} · <Txt t={VARIETY[v]} lang={buyer.lang} />
-                  </strong>
-                  <StatusPill status={st.status[`${farm.id}:${v}`]?.status ?? 'off_season'} lang={buyer.lang} />
-                </div>
-                <div className="small muted">
-                  {u?.summary ? <Txt t={summarySentence(u.summary, buyer.lang)} lang={buyer.lang} /> : 'No update yet this season'}
-                </div>
-              </button>
-            )
-          })}
-        </section>
-      )}
-      <div className="section-head">
-        <h2>All farms in Al Dhafra</h2>
-      </div>
-      <div className="grid-3">
-        {st.farms.map((farm) => (
-          <FarmCard key={farm.id} farm={farm} buyerId={buyerId} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// ---------------- farm page ----------------
-
-export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string }) {
-  const st = useStore()
-  const farm = st.farms.find((f) => f.id === farmId)
-  const buyer = useBuyer(buyerId)
-  const tab = st.ui[buyerId].farmTab
-  if (!farm)
-    return (
-      <div className="container page">
-        <p className="muted">This farm doesn’t exist.</p>
-      </div>
-    )
-  const follow = st.follows.find((f) => f.buyerId === buyerId && f.farmId === farmId)
-  const reviews = st.reviews.filter((r) => r.farmId === farmId)
-  const posts = st.updates.filter((u) => u.farmId === farmId)
-  const latest = [...posts].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.ts - a.ts).slice(0, 2)
-  const setTab = (farmTab: typeof tab) => st.setUi(buyerId, { farmTab })
-
-  return (
-    <div className="farm-page">
-      <div className="farm-banner">
-        <FarmCover farm={farm} />
-        <div className="farm-banner-text container">
-          <div className="ar" dir="rtl">
-            {farm.nameAr} · {farm.farmerAr}
-          </div>
-          <h1>
-            {farm.name} {farm.verified && <span className="verified">✓</span>}
-          </h1>
-          <div>
-            {farm.farmer} · {farm.area} · since {farm.founded}
-          </div>
-          <div className="row gap wrap">
-            {farm.badges.map((b) => (
-              <span key={b} className="chip chip-badge">
-                {b}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="farm-bar">
-        <div className="container farm-bar-inner">
-          <nav className="tabs">
-            {(
-              [
-                ['overview', 'Overview'],
-                ['posts', `Posts (${posts.length})`],
-                ['3d', '3D farm'],
-                ['reviews', `Reviews (${reviews.length})`],
-              ] as const
-            ).map(([id, label]) => (
-              <button key={id} className={cls(tab === id && 'on')} onClick={() => setTab(id)}>
-                {label}
-              </button>
-            ))}
-          </nav>
-          <div className="farm-actions">
-            <button className={cls('btn btn-sm', follow ? 'btn-ghost' : 'btn-primary')} onClick={() => st.toggleFollow(buyerId, farmId)}>
-              {follow ? (follow.source === 'nfc' ? '✓ Following · token' : '✓ Following') : 'Follow'}
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => st.openChat(buyerId, farmId)}>
-              <Icon name="chat" size={16} /> Message {farm.farmer.split(' ')[0]}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="container page">
-        {farmId === 'oasis' && st.live.active && tab !== 'posts' && (
-          <button className="live-banner" onClick={() => setTab('posts')}>
-            <span className="rec-dot" /> Live now from the grove — watch with captions in {buyer.langLabel}
-          </button>
-        )}
-
-        {tab === '3d' ? (
-          <div className="farm-3d-full">
-            <Suspense fallback={<p role="status">Loading grove…</p>}><Farm3D farmId={farmId} buyerId={buyerId} /></Suspense>
-          </div>
-        ) : (
-          <div className="layout-side">
-            <div className="stack">
-              {tab === 'overview' && (
-                <>
-                  <section className="card about">
-                    <strong>About the farm</strong>
-                    <p>
-                      {farm.farmer} has grown dates in {farm.area} since {farm.founded}. {farm.farmer.split(' ')[0]} posts by voice note on WhatsApp in Emirati Arabic; every post and
-                      reply here is translated into {LANG_NAME[buyer.lang]}, and you can always hear or read the original.
-                    </p>
-                    <button className="three-d-teaser" onClick={() => setTab('3d')}>
-                      <FarmCover farm={farm} />
-                      <span>
-                        <Icon name="cube" size={18} /> Walk through the farm in 3D — the palms show what’s ripe today
-                      </span>
-                    </button>
-                  </section>
-                  <RipenessJourney farmId={farmId} lang={buyer.lang} />
-                  <div className="section-head">
-                    <h2>Latest posts</h2>
-                    <button className="link" onClick={() => setTab('posts')}>
-                      All posts →
-                    </button>
-                  </div>
-                  {latest.map((u) => (
-                    <PostCard key={u.id} u={u} lang={buyer.lang} buyerId={buyerId} />
-                  ))}
-                  <section className="card">
-                    <strong>Season calendar</strong>
-                    <SeasonCalendar farm={farm} />
-                  </section>
-                </>
-              )}
-              {tab === 'posts' && <PostsTab farmId={farmId} buyerId={buyerId} />}
-              {tab === 'reviews' && (
-                <section className="stack">
-                  {reviews.map((r) => (
-                    <div key={r.id} className="review card">
-                      <div className="row between">
-                        <strong>{r.buyerName}</strong>
-                        <span className="stars">{'★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)}</span>
-                      </div>
-                      <Txt t={r.text} lang={buyer.lang} />
-                      <div className="small muted">
-                        {fmtDate(r.ts)} · verified purchase
-                        {r.lang !== buyer.lang && ` · ${r.text[buyer.lang] ? 'translated from' : 'written in'} ${LANG_NAME[r.lang]}`}
-                      </div>
-                    </div>
-                  ))}
-                  {reviews.length === 0 && <p className="muted">No reviews yet. Only buyers with a completed order can leave one.</p>}
-                </section>
-              )}
-            </div>
-            <aside className="stack sidebar sticky">
-              <VarietyList farm={farm} buyerId={buyerId} />
-              <AdoptCard farmId={farmId} buyerId={buyerId} />
-              <TrustCard farm={farm} />
-            </aside>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function VarietyList({ farm, buyerId }: { farm: Farm; buyerId: string }) {
-  const st = useStore()
-  const buyer = useBuyer(buyerId)
-  const follow = st.follows.find((f) => f.buyerId === buyerId && f.farmId === farm.id)
-  return (
-    <section className="card">
-      <div className="row between">
-        <strong>Varieties</strong>
-        <span className="small muted">🔔 notify me when ripe</span>
-      </div>
-      {farm.varieties.map((v) => {
-        const s = st.status[`${farm.id}:${v}`]?.status ?? 'off_season'
-        const u = latestUpdate(st, farm.id, v)
-        const alert = follow?.alerts.includes(v)
-        return (
-          <div key={v} className="variety">
-            <span className="variety-dot" style={{ background: VARIETY_INFO[v].color }} />
-            <div className="grow">
-              <div className="row between">
-                <strong>
-                  {tr(VARIETY[v], 'en')}
-                  {buyer.lang !== 'en' && (
-                    <span className="muted">
-                      {' '}
-                      · <Txt t={VARIETY[v]} lang={buyer.lang} />
-                    </span>
-                  )}
-                </strong>
-                <StatusPill status={s} lang={buyer.lang} />
-              </div>
-              <div className="small muted">{VARIETY_INFO[v].taste}</div>
-              {u?.summary && (
-                <div className="small">
-                  <Txt t={summarySentence(u.summary, buyer.lang)} lang={buyer.lang} /> <span className="muted">· {fmtDate(u.ts)}</span>
-                </div>
-              )}
-            </div>
-            <button
-              className={cls('icon-btn bell-toggle', alert && 'on')}
-              onClick={() => st.toggleAlert(buyerId, farm.id, v)}
-              title={alert ? 'You’ll be notified when ripe' : 'Notify me when ripe'}
-            >
-              <Icon name="bell" size={18} />
-            </button>
-          </div>
-        )
-      })}
-    </section>
-  )
-}
-
-function TrustCard({ farm }: { farm: Farm }) {
-  const st = useStore()
-  const reviews = st.reviews.filter((r) => r.farmId === farm.id)
-  const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0
-  return (
-    <section className="card">
-      <strong>Trust</strong>
-      <div className="metrics">
-        <div>
-          <strong>{farm.seasons}</strong>
-          <span>seasons on Nakhlati</span>
-        </div>
-        <div>
-          <strong>{farm.ordersFulfilled}</strong>
-          <span>orders fulfilled</span>
-        </div>
-        <div>
-          <strong>{farm.responseTime}</strong>
-          <span>avg. reply time</span>
-        </div>
-        <div>
-          <strong>{avg ? avg.toFixed(1) + '★' : '—'}</strong>
-          <span>{reviews.length} reviews</span>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-const MONTHS = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']
-function SeasonCalendar({ farm }: { farm: Farm }) {
-  const st = useStore()
-  const actual = (v: VarietyId, m: number) =>
-    st.updates.some((u) => u.farmId === farm.id && u.summary?.variety === v && u.summary.status === 'ready' && new Date(u.ts).getMonth() + 1 === m)
-  const nowMonth = new Date(st.now).getMonth() + 1
-  return (
-    <div className="calendar">
-      <div />
-      {MONTHS.map((m, i) => (
-        <div key={m} className={cls('cal-head', i + 5 === nowMonth && 'now')}>
-          {m}
-        </div>
-      ))}
-      {farm.varieties.map((v) => (
-        <CalRow key={v} v={v} />
-      ))}
-      <div className="cal-legend small muted">
-        <span>
-          <i className="cal-swatch typical" /> usual season
-        </span>
-        <span>
-          <i className="cal-swatch actual">●</i> ripe in past updates
-        </span>
-      </div>
-    </div>
-  )
-  function CalRow({ v }: { v: VarietyId }) {
-    return (
-      <>
-        <div className="cal-label">{tr(VARIETY[v], 'en')}</div>
-        {MONTHS.map((_, i) => {
-          const m = i + 5
-          return (
-            <div key={m} className={cls('cal-cell', VARIETY_INFO[v].months.includes(m) && 'typical', m === nowMonth && 'now')}>
-              {actual(v, m) && <span style={{ color: VARIETY_INFO[v].color }}>●</span>}
-            </div>
-          )
-        })}
-      </>
-    )
-  }
-}
-
-// ---------------- orders ----------------
-
-export function OrdersPage({ buyerId }: { buyerId: string }) {
-  const st = useStore()
-  const buyer = useBuyer(buyerId)
-  const orders = st.orders.filter((o) => o.buyerId === buyerId).sort((a, b) => b.ts - a.ts)
-  return (
-    <div className="container page narrow">
-      <h1 className="page-title">Orders</h1>
-      {orders.length === 0 && (
-        <div className="card empty">
-          <strong>No orders yet.</strong>
-          <p className="small muted">Open a chat with a farm and use “Request an order”. There’s no online payment: the farmer confirms and you pay at pickup.</p>
-        </div>
-      )}
-      <div className="grid-2">
-        {orders.map((o) => (
-          <article key={o.id} className="card">
-            <div className="row between">
-              <strong>{farmById(st, o.farmId).name}</strong>
-              <StatusPillOrder status={o.status} />
-            </div>
-            <div>
-              <Txt t={VARIETY[o.variety]} lang={buyer.lang} /> · {o.kg} kg · pickup <Txt t={PICKUP[o.pickup]} lang={buyer.lang} />
-            </div>
-            <div className="small muted">Requested {fmtDate(o.ts)}</div>
-            {o.status === 'requested' && <p className="small muted">Waiting for the farmer to confirm on WhatsApp.</p>}
-            {o.status === 'confirmed' && (
-              <button className="btn btn-primary btn-sm" onClick={() => st.completeOrder(o.id)}>
-                <Icon name="check" size={16} /> Mark as picked up
-              </button>
-            )}
-            {o.status === 'completed' && !o.reviewed && <ReviewForm orderId={o.id} lang={buyer.lang} />}
-            {o.reviewed && <p className="small muted">Thanks — your review is on the farm’s page.</p>}
-          </article>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function ReviewForm({ orderId, lang }: { orderId: string; lang: Lang }) {
-  const st = useStore()
-  const [rating, setRating] = useState(5)
-  const [text, setText] = useState('')
-  return (
-    <div className="review-form">
-      <div className="stars big">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} onClick={() => setRating(n)} className={n <= rating ? 'on' : ''}>
-            ★
-          </button>
-        ))}
-      </div>
-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="How were the dates?" dir={dirOf(lang)} />
-      <button className="btn btn-primary btn-sm" onClick={() => st.leaveReview(orderId, rating, text)}>
-        Post review
-      </button>
+    <div className="prototype-note">
+      Illustrative families & harvests · <button onClick={() => useSite.setState({ consoleOpen: true })}>Open demo tools</button>
     </div>
   )
 }

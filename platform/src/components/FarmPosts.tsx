@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { fmtDate, fmtTime, isArabic, LANG_NAME, QTY, STAGE, summarySentence, TIMING, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
 import { COMMENT_VOICE_DEMO } from '../data/phrases'
 import type { Comment, Farm, HarvestUpdate, Lang, LiveSegment, PostKind, Stage, VarietyId } from '../data/types'
+import { UpdateAudio, updateRecording } from './UpdateAudio'
 import { speak, stopSpeaking, ttsSupported } from '../speech/tts'
 import { translate } from '../speech/translate'
 import { useAutoTranslate } from '../speech/useAutoTranslate'
@@ -64,6 +65,7 @@ export function PostCard({
   const [comments, setComments] = useState(false)
   const have = u.translations[lang] ?? (lang === u.originalLang ? u.original : undefined)
   const auto = useAutoTranslate(u.id, u.original, u.originalLang, lang, !have, (t) => st.patchUpdate(u.id, lang, t), `A ${u.kind} post by a date farmer`)
+  const clip = updateRecording(u.id, 'ar-AE', u.original)
   const text = have ?? auto.streaming
   const k = KIND[u.kind]
   const nComments = u.comments?.length ?? 0
@@ -89,7 +91,7 @@ export function PostCard({
         </span>
       </div>
       {u.photo && !compact && <img className="post-photo" src={u.photo} alt="" />}
-      {u.audio && <Voice audio={u.audio} />}
+      {u.audio?.src && <Voice audio={u.audio} />}
       {text ? (
         <p className={cls('update-text', !have && 'streaming')}>
           <Txt t={text} lang={lang} />
@@ -116,7 +118,7 @@ export function PostCard({
         <button className="link small" onClick={() => setOrig(!orig)}>
           {orig ? 'Hide original' : 'Show original'}
         </button>
-        <ListenButton text={have} lang={lang} />
+        {clip && <UpdateAudio key={clip.src} clip={clip} lang="ar-AE" />}
         {!compact && (
           <>
             <span className="grow" />

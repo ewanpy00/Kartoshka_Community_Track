@@ -2,7 +2,7 @@
 
 At Liwa Festival in December, a visitor taps a token and steps into a virtual date grove. Months later, when the dates ripen, that visitor has a reason to come back and a question for the same farm. “What’s ready this week?”
 
-![A visitor holds a palm-engraved token at Liwa Festival, with date stalls, palms and dunes in the evening light.](assets/liwa-festival.jpg)
+![Minimal illustration of a Liwa date stall, a harvest basket and a palm-marked card in Nakhlati’s green and sand palette.](assets/liwa-festival.jpg)
 
 ## One-line idea
 
@@ -37,7 +37,7 @@ The virtual grove answers “Where do these dates come from?” The farm assista
 
 ### 1. VR farm experience
 
-![Concept illustration of a date farm with a path through the palms, an irrigation channel and a majlis.](assets/date-farm.jpg)
+![Minimal illustration of a quiet date grove, a sandy path and distant dunes in Nakhlati’s green and cream palette.](assets/date-farm.jpg)
 
 The majlis gives visitors a landmark as they follow a path into the palm grove. Selecting a palm opens a hotspot about its harvest. That small encounter gives the variety a place in the visitor’s memory before it appears in a farmer’s update.
 

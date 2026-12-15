@@ -9,9 +9,10 @@ export const extractionSchema = object({
   language: optionalText,
   dialect: optionalText,
   items: { type: 'array', maxItems: 30, items: object({
-    product: text,
+    product: optionalText,
     variety: optionalText,
     original_product_name: text,
+    original_variety_name: optionalText,
     stage: optionalText,
     availability: { type: 'string', enum: ['available', 'upcoming', 'sold_out', 'unknown'] },
     quantity: object({ description: optionalText, value: number, unit: optionalText }),
@@ -25,9 +26,10 @@ export const extractionSchema = object({
 export const translationSchema = object({ text })
 
 export interface HarvestItem {
-  product: string
+  product: string | null
   variety: string | null
   original_product_name: string
+  original_variety_name: string | null
   stage: string | null
   availability: 'available' | 'upcoming' | 'sold_out' | 'unknown'
   quantity: { description: string | null; value: number | null; unit: string | null }

@@ -85,3 +85,9 @@ API references used for the adapter:
 - [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
 
 Model selection reference: [Structured Output Benchmark, text results](https://arxiv.org/html/2604.25359v1#S6.SS4).
+
+## Product terminology
+
+Extraction now uses the configurable [Arabic–English glossary](../../config/README.md) in `platform/config/terminology.json`. Product and variety IDs are constrained in the structured-output schema and verified against literal source evidence. `original_variety_name` preserves named unknown varieties. New revisions store the glossary version, content hash and missing terms. Unknown names stay null and block approval. Dates require a cultivar name; other products can omit a variety, but a stated unlisted variety needs clarification.
+
+`HarvestEngine.clarify(id, messageId, transcript)` preserves the original transcript and the farmer’s answer, then creates a new extraction revision. It does not add new names to the glossary. After reviewing and configuring a new term, use the existing process endpoint to re-extract.

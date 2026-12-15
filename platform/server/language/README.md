@@ -35,7 +35,8 @@ The settings have distinct meanings:
 | language | Target language | `ar`, `en`, `hi` |
 | dialect | Target vocabulary and phrasing | `ar-EG`, `ar-AE` |
 | accent | Spoken pronunciation direction | `Egyptian Arabic`, `British English` |
-| voice | Predefined TTS voice identity | `Kore` |
+| voice | Predefined TTS voice identity | `Algenib` |
+| delivery | Optional voice age, timbre and pacing directions, up to 1,000 characters | Elderly Emirati man, calm and gently gravelly |
 
 The provider infers spoken language from the translated text and delivery directions. Dialect and accent are requested through model instructions. Listen to samples with native speakers to evaluate pronunciation.
 

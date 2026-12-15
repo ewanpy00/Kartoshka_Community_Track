@@ -835,18 +835,26 @@ export const useStore = create<Store>()(
 
         adoptPalm: (buyerId, farmId, v, palm) =>
           mutate((s, log) => {
+            const farm = s.farms.find(item => item.id === farmId)
+            if (!farm?.varieties.includes(v) || !Number.isInteger(palm) || palm < 0 || palm > 3 ||
+              !s.buyers.some(buyer => buyer.id === buyerId) ||
+              s.adoptions.some(item => item.farmId === farmId && item.variety === v && item.palm === palm && item.buyerId !== buyerId)) return
+            const existing = s.adoptions.find(item => item.buyerId === buyerId && item.farmId === farmId)
+            if (existing?.variety === v && existing.palm === palm) return
+            if (!s.follows.some(follow => follow.buyerId === buyerId && follow.farmId === farmId))
+              s.follows.push({ buyerId, farmId, source: 'search', since: s.now, alerts: [] })
             const i = s.adoptions.findIndex((a) => a.buyerId === buyerId && a.farmId === farmId)
             if (i >= 0) s.adoptions.splice(i, 1)
             s.adoptions.push({ buyerId, farmId, variety: v, palm, since: s.now })
             const b = s.buyers.find((x) => x.id === buyerId)!
-            log('store', `${b.name} adopted ${tr(VARIETY[v], 'en')} palm #${palm + 1} at ${farmName(s, farmId)} — its harvest share is reserved.`)
+            log('store', `${b.name} started a palm story with ${tr(VARIETY[v], 'en')} palm #${palm + 1} at ${farmName(s, farmId)}.`)
             if (farmId === FARMER_FARM)
               s.wa.push({
                 id: uid('w'),
                 ts: s.now,
                 dir: 'in',
-                text: `🌴 ${b.name} تبنّى نخلة ${tr(VARIETY[v], 'ar-AE')} رقم ${palm + 1}.`,
-                hint: `${b.name} adopted ${tr(VARIETY[v], 'en')} palm #${palm + 1}.`,
+                text: `🌴 ${b.name} اختار نخلة ${tr(VARIETY[v], 'ar-AE')} رقم ${palm + 1}.`,
+                hint: `${b.name} started a palm story with ${tr(VARIETY[v], 'en')} palm #${palm + 1}.`,
               })
           }, 0),
 

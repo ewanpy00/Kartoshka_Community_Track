@@ -6,12 +6,12 @@ import { EffectComposer, Vignette, ToneMapping } from '@react-three/postprocessi
 import { ToneMappingMode } from 'postprocessing'
 import { Html, OrbitControls, Environment, Sky, useProgress } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { fmtDate, STATUS, summarySentence, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
 import { latestUpdate, useStore } from '../store'
-import type { Status, VarietyId } from '../data/types'
+import type { HarvestUpdate, Status, VarietyId } from '../data/types'
 import { cls, StatusPill, Txt, Voice } from './ui'
 
 class WalkBoundary extends Component<{ onFailure: (error: Error) => void; children: React.ReactNode }, { failed: boolean }> {
@@ -20,7 +20,7 @@ class WalkBoundary extends Component<{ onFailure: (error: Error) => void; childr
     return { failed: true }
   }
   componentDidCatch(error: Error) {
-    console.error("Farm walk failed to initialize", error)
+    console.error('Farm walk failed to initialize', error)
     this.props.onFailure(error)
   }
   render() {
@@ -29,8 +29,19 @@ class WalkBoundary extends Component<{ onFailure: (error: Error) => void; childr
 }
 
 type View = 'entrance' | 'majlis' | 'grove' | 'above'
-const VIEWS: Record<View, { pos: [number, number, number]; target: [number, number, number]; label: string }> = {
-  entrance: { pos: [0.6, 1.85, 12.55], target: [-1.8, 3.15, -4], label: 'Entrance' },
+const VIEWS: Record<
+  View,
+  {
+    pos: [number, number, number]
+    target: [number, number, number]
+    label: string
+  }
+> = {
+  entrance: {
+    pos: [0.6, 1.85, 12.55],
+    target: [-1.8, 3.15, -4],
+    label: 'Entrance',
+  },
   majlis: { pos: [9.5, 3, 15.5], target: [4.5, 0.8, 10.5], label: 'Majlis' },
   grove: { pos: [-2.5, 2.1, 4], target: [2.5, 3, -5], label: 'Grove' },
   above: { pos: [0.01, 30, 8], target: [0, 0, -1], label: 'From above' },
@@ -39,7 +50,19 @@ const VIEWS: Record<View, { pos: [number, number, number]; target: [number, numb
 const ROW_Z = [6, 1.5, -3, -7.5, -12]
 const PALM_X = [-8.5, -4.8, 4.8, 8.5]
 
-export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string }) {
+export function Farm3D({
+  farmId,
+  buyerId,
+  onClose,
+  initialVariety,
+  renderUpdate,
+}: {
+  farmId: string
+  buyerId: string
+  onClose?: () => void
+  initialVariety?: VarietyId
+  renderUpdate?: (update: HarvestUpdate) => ReactNode
+}) {
   const st = useStore()
   const farm = st.farms.find((f) => f.id === farmId)!
   const buyer = st.buyers.find((b) => b.id === buyerId)!
@@ -49,7 +72,7 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
   const tour = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(true)
   const [nativeFull, setNativeFull] = useState(false)
-  const [labels, setLabels] = useState(false)
+  const [labels, setLabels] = useState(!!renderUpdate)
   useLayoutEffect(() => {
     const el = dialog.current!
     if (el.open) el.close()
@@ -69,17 +92,21 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
   }, [])
   function resizeTour() {
     if (document.fullscreenElement) void document.exitFullscreen()
-    setExpanded(!expanded)
+    if (expanded && onClose) onClose()
+    else setExpanded(!expanded)
   }
   const [move] = useState(() => new WalkInput())
   const [walkError, setWalkError] = useState('')
-  const handleWalkFailure = useCallback((error: Error) => {
-    move.clear()
-    setWalking(false)
-    setWalkReady(false)
-    setWalkError(error.message || 'The physics engine failed to initialize')
-    console.error("Farm walk failed to initialize", error)
-  }, [move])
+  const handleWalkFailure = useCallback(
+    (error: Error) => {
+      move.clear()
+      setWalking(false)
+      setWalkReady(false)
+      setWalkError(error.message || 'The physics engine failed to initialize')
+      console.error('Farm walk failed to initialize', error)
+    },
+    [move]
+  )
   const [walkReady, setWalkReady] = useState(false)
   const markWalkReady = useCallback(() => setWalkReady(true), [])
   useEffect(() => {
@@ -115,8 +142,12 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
     }
   }, [expanded, move])
   const loading = useProgress((s) => s.active)
-  const [selected, setSelected] = useState<VarietyId | null>(null)
-  const rows = farm.varieties.map((v, i) => ({ v, z: ROW_Z[i], status: st.status[`${farmId}:${v}`]?.status ?? 'off_season' }))
+  const [selected, setSelected] = useState<VarietyId | null>(initialVariety ?? null)
+  const rows = farm.varieties.map((v, i) => ({
+    v,
+    z: ROW_Z[i],
+    status: st.status[`${farmId}:${v}`]?.status ?? 'off_season',
+  }))
   const upd = selected ? latestUpdate(st, farmId, selected) : undefined
   // Labels go into this div: a stable target, so drei's <Html> never re-creates its roots (which left them empty).
   const overlay = useRef<HTMLDivElement>(null)
@@ -135,14 +166,18 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
       className={cls('tour-dialog', expanded && 'expanded')}
       onCancel={(e) => {
         e.preventDefault()
-        setExpanded(false)
+        if (onClose) onClose()
+        else setExpanded(false)
       }}
     >
       <div ref={tour} className="farm3d">
         <header className="tour-header">
           <div>
             <strong>{farm.name}</strong>
-            <small>{farm.area}</small>
+            <small>
+              {farm.area}
+              {renderUpdate ? ' · Illustrated grove' : ''}
+            </small>
           </div>
           <nav aria-label="Tour display">
             <button aria-pressed={labels} onClick={() => setLabels(!labels)}>
@@ -175,7 +210,15 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
                 view={view}
                 lang={buyer.lang}
                 portal={overlay}
-                adopted={mine && { variety: mine.variety, palm: mine.palm, name: buyer.name }}
+                adopted={
+                  mine
+                    ? {
+                        variety: mine.variety,
+                        palm: mine.palm,
+                        name: buyer.name,
+                      }
+                    : undefined
+                }
               />
             </Suspense>
           </Canvas>
@@ -250,12 +293,16 @@ export function Farm3D({ farmId, buyerId }: { farmId: string; buyerId: string })
           {mine && (
             <div className="farm3d-adopt">
               <span className="adopt-tag">
-                🌴 Your palm: {tr(VARIETY[mine.variety], buyer.lang)} #{mine.palm + 1} · gold ring
+                🌴 Your Palm Story: {tr(VARIETY[mine.variety], buyer.lang)} #{mine.palm + 1} · gold ring
               </span>
             </div>
           )}
         </div>
-        {selected ? (
+        {renderUpdate ? (
+          <div className="farm3d-panel journey-tour-panel">
+            {upd ? renderUpdate(upd) : <p className="muted">Select a labelled palm to read the family’s latest harvest update.</p>}
+          </div>
+        ) : selected ? (
           <div className="farm3d-panel">
             <button className="tour-dismiss" aria-label="Close palm details" onClick={() => setSelected(null)}>
               ×
@@ -361,7 +408,7 @@ function Scene({
               onReady={onWalkReady}
               move={move}
               trees={rows.flatMap((r, i) =>
-                PALM_X.map((x, j) => [x + Math.sin(i * 3 + j) * 0.4, r.z + Math.cos(i + j * 2) * 0.4] as [number, number]),
+                PALM_X.map((x, j) => [x + Math.sin(i * 3 + j) * 0.4, r.z + Math.cos(i + j * 2) * 0.4] as [number, number])
               )}
             />
           </Suspense>
@@ -404,7 +451,7 @@ function Scene({
             seed={ri * 10 + pi}
             onClick={() => onSelect(r.v)}
           />
-        )),
+        ))
       )}
 
       {rows.map((r, ri) => {
@@ -451,7 +498,10 @@ function Scene({
 }
 
 function CameraRig({ view }: { view: View }) {
-  const { camera, controls } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: OrbitControlsImpl | null }
+  const { camera, controls } = useThree() as unknown as {
+    camera: THREE.PerspectiveCamera
+    controls: OrbitControlsImpl | null
+  }
   const animating = useRef(true)
   const last = useRef<View>(view)
   if (last.current !== view) {
@@ -500,9 +550,7 @@ function Palm({
       }}
     >
       <DatePalm phase={seed} scale={[0.92, height / 5, 0.92]} />
-      {(status === 'ready' || status === 'ripening') && (
-        <DateBunch height={height} color={status === 'ready' ? clusterColor : '#9eaa4b'} />
-      )}
+      {(status === 'ready' || status === 'ripening') && <DateBunch height={height} color={status === 'ready' ? clusterColor : '#9eaa4b'} />}
       {selected && (
         <mesh rotation-x={-Math.PI / 2} position-y={0.045}>
           <ringGeometry args={[0.78, 0.82, 48]} />

@@ -2,9 +2,10 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
 import { mkdir, open, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { DeliveryReceipt } from './replies.ts'
 import { HarvestEngine } from '../harvest/engine.ts'
 import { readConfig, type WhatsappConfig } from './config.ts'
-import { WhatsappInbox, type AudioEvent } from './inbox.ts'
+import { WhatsappInbox, type AudioEvent, type IncomingEvent } from './inbox.ts'
 
 export function validSignature(body: Buffer, signature: string | undefined, secret: string): boolean {
   if (!secret || !signature || !/^sha256=[a-f0-9]{64}$/i.test(signature)) return false
@@ -16,28 +17,39 @@ interface Payload {
   object?: string
   entry?: { changes?: { field?: string; value?: {
     metadata?: { phone_number_id?: string }
-    messages?: { type?: string; id?: string; from?: string; timestamp?: string; audio?: { id?: string; mime_type?: string; sha256?: string } }[]
+    statuses?: { id?: string; status?: string; recipient_id?: string; timestamp?: string;
+      errors?: { code?: number; title?: string; error_data?: { details?: string } }[] }[]
+    messages?: { type?: string; id?: string; from?: string; timestamp?: string; audio?: { id?: string; mime_type?: string; sha256?: string }; text?: { body?: string }; context?: { id?: string } }[]
   } }[] }[]
 }
 /** Every accepted event is bound to an explicitly configured sender and business number. */
-export function audioEvents(payload: Payload, config: WhatsappConfig): AudioEvent[] {
+export function incomingEvents(payload: Payload, config: WhatsappConfig): IncomingEvent[] {
   if (payload.object !== 'whatsapp_business_account' || !Array.isArray(payload.entry)) return []
-  const events: AudioEvent[] = []
+  const events: IncomingEvent[] = []
   for (const entry of payload.entry) {
     if (!Array.isArray(entry?.changes)) continue
     for (const change of entry.changes) {
       const value = change?.value
       if (change?.field !== 'messages' || value?.metadata?.phone_number_id !== config.phoneNumberId || !Array.isArray(value.messages)) continue
       for (const message of value.messages) {
-        if (message?.type !== 'audio' || typeof message.from !== 'string' || !/^\d{6,15}$/.test(message.from) ||
+        if (!['audio', 'text'].includes(message?.type ?? '') || typeof message.from !== 'string' || !/^\d{6,15}$/.test(message.from) ||
           !Object.hasOwn(config.farmers, message.from) || typeof message.id !== 'string' || !message.id || message.id.length > 500 ||
-          typeof message.audio?.id !== 'string' || !/^\d+$/.test(message.audio.id) ||
           typeof message.timestamp !== 'string' || !/^\d{1,12}$/.test(message.timestamp)) continue
         const timestamp = Number(message.timestamp) * 1000
         if (!Number.isFinite(new Date(timestamp).getTime())) continue
-        events.push({
+        const base = {
           message_id: message.id, sender: message.from, phone_number_id: config.phoneNumberId,
           farm_id: config.farmers[message.from], recorded_at: new Date(timestamp).toISOString(),
+          reply_to: typeof message.context?.id === 'string' && message.context.id.length <= 500 ? message.context.id : undefined,
+        }
+        if (message.type === 'text') {
+          if (base.reply_to && typeof message.text?.body === 'string' && message.text.body.trim() && message.text.body.length <= 4000)
+            events.push({ ...base, text: message.text.body })
+          continue
+        }
+        if (typeof message.audio?.id !== 'string' || !/^\d+$/.test(message.audio.id)) continue
+        events.push({
+          ...base,
           audio: { id: message.audio.id,
             mime_type: typeof message.audio.mime_type === 'string' ? message.audio.mime_type : undefined,
             sha256: typeof message.audio.sha256 === 'string' ? message.audio.sha256 : undefined },
@@ -46,6 +58,37 @@ export function audioEvents(payload: Payload, config: WhatsappConfig): AudioEven
     }
   }
   return events
+}
+/** Status webhooks are signed by the same endpoint and scoped to the configured number. */
+export function deliveryEvents(payload: Payload, config: WhatsappConfig): DeliveryReceipt[] {
+  const receipts: DeliveryReceipt[] = []
+  if (payload.object !== 'whatsapp_business_account' || !Array.isArray(payload.entry)) return receipts
+  for (const entry of payload.entry) {
+    if (!Array.isArray(entry?.changes)) continue
+    for (const change of entry.changes) {
+      const value = change?.value
+      if (change?.field !== 'messages' || value?.metadata?.phone_number_id !== config.phoneNumberId || !Array.isArray(value.statuses)) continue
+      for (const status of value.statuses) {
+        if (!status || !['sent', 'delivered', 'read', 'failed'].includes(status.status ?? '') ||
+          typeof status.id !== 'string' || !status.id || status.id.length > 500 ||
+          typeof status.recipient_id !== 'string' || !Object.hasOwn(config.farmers, status.recipient_id) ||
+          typeof status.timestamp !== 'string' || !/^\d{1,12}$/.test(status.timestamp)) continue
+        const date = new Date(Number(status.timestamp) * 1000)
+        if (!Number.isFinite(date.getTime())) continue
+        receipts.push({ message_id: status.id, recipient: status.recipient_id, phone_number_id: config.phoneNumberId,
+          status: status.status as DeliveryReceipt['status'], occurred_at: date.toISOString(),
+          errors: Array.isArray(status.errors) ? status.errors.slice(0, 10).map(error => ({
+            code: Number.isSafeInteger(error?.code) ? error.code! : null,
+            title: typeof error?.title === 'string' ? error.title.slice(0, 500) : null,
+            details: typeof error?.error_data?.details === 'string' ? error.error_data.details.slice(0, 2000) : null,
+          })) : [] })
+      }
+    }
+  }
+  return receipts
+}
+export function audioEvents(payload: Payload, config: WhatsappConfig): AudioEvent[] {
+  return incomingEvents(payload, config).filter((event): event is AudioEvent => event.audio !== undefined)
 }
 async function rawBody(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []
@@ -117,13 +160,15 @@ export async function startWhatsappServer(platformRoot: string, options: { confi
         payload = JSON.parse(raw.toString('utf8')) as Payload
         if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error()
       } catch { res.writeHead(400).end('Invalid JSON'); return }
-      const events = audioEvents(payload, settings)
+      const events = incomingEvents(payload, settings)
+      const receipts = deliveryEvents(payload, settings)
+      for (const receipt of receipts) await inbox.recordDelivery(receipt)
       let added = 0
       for (const event of events) if (await inbox.enqueue(event)) added++
       // Acknowledge only after all accepted events have durable inbox entries.
       res.writeHead(200).end('EVENT_RECEIVED')
-      if (added) log(`[whatsapp] Queued ${added} audio update(s).`)
-      else log('[whatsapp] Delivery acknowledged with no new mapped audio updates.')
+      if (added) log(`[whatsapp] Queued ${added} farmer update(s).`)
+      else if (!receipts.length) log('[whatsapp] Delivery acknowledged with no new mapped updates.')
       void inbox.drain().catch(() => log('[whatsapp] Worker could not read its local inbox. It will retry.'))
     })().catch(() => {
       if (!res.headersSent) res.writeHead(503)
