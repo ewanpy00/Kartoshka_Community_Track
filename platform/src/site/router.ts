@@ -25,7 +25,7 @@ export const useSite = create<SiteState>()(() => ({
   consoleTab: 'wa',
 }))
 
-const TABS: FarmTab[] = ['overview', 'posts', '3d', 'reviews']
+const TABS: FarmTab[] = ['overview', 'posts', 'reviews']
 
 export function uiPath(ui: BuyerUi): string {
   switch (ui.screen) {
@@ -41,6 +41,8 @@ export function uiPath(ui: BuyerUi): string {
       return ui.convId ? `/messages/${ui.convId}` : '/messages'
     case 'orders':
       return '/orders'
+    case 'palm':
+      return `/palm/${ui.farmId}`
   }
 }
 
@@ -69,6 +71,9 @@ export function parse(path: string): Parsed {
       return { section: 'buyer', patch: { screen: 'chats', convId: b || undefined } }
     case 'orders':
       return { section: 'buyer', patch: { screen: 'orders' } }
+    // the buyer's adopted palm at a farm
+    case 'palm':
+      return { section: 'buyer', patch: { screen: 'palm', farmId: b || 'oasis' } }
     case 'studio':
       return { section: 'studio' }
     case 'coop':

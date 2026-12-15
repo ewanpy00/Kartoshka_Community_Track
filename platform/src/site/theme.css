@@ -1,0 +1,105 @@
+/* ================= Nakhlati theme =================
+   The layout is the website's own (index.css, site.css). This layer gives it a
+   look of its own: the Al Sadu palette (see :root in index.css), a serif for
+   stories and headings, and the Sadu sawtooth band as the one ornament. */
+
+:root {
+  --ink-3: #9a8d83;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* the Sadu sawtooth: madder triangles on a near-black band */
+  --sadu: conic-gradient(from 135deg at 50% 0, var(--brand) 90deg, #241b17 0) 0 0 / 12px 6px;
+}
+
+/* ---------- type ---------- */
+.page-title,
+.hero h1,
+.farm-banner-text h1,
+.section-head h2,
+.how h2,
+.token-content h2,
+.adopt-title,
+.palm-title,
+.harvest-pick-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+}
+.hero h1 {
+  font-weight: 500;
+}
+.site-logo span {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.site-logo {
+  color: var(--brand);
+}
+
+/* ---------- the Sadu band ---------- */
+.site-header::after,
+.site-footer::before,
+.farm-banner::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--sadu);
+  pointer-events: none;
+}
+.site-header::after {
+  bottom: -7px;
+  opacity: 0.9;
+}
+.site-footer {
+  position: relative;
+}
+.site-footer::before {
+  top: -6px;
+}
+.farm-banner::before {
+  bottom: 0;
+  z-index: 2;
+}
+
+/* ---------- surfaces ---------- */
+.card {
+  border-color: var(--line);
+}
+.btn-primary {
+  box-shadow: 0 6px 16px -8px rgba(139, 43, 28, 0.6);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: none;
+  background: var(--brand-2);
+}
+.hero-stats strong {
+  color: var(--accent-pale);
+}
+
+/* a small pill that leads back to where you came from */
+.back-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color 0.2s, border-color 0.2s;
+}
+.back-pill:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

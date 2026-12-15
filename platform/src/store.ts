@@ -16,6 +16,8 @@ import type {
   Lang,
   LiveState,
   Adoption,
+  City,
+  PickupMethod,
   Stage,
   LogEntry,
   LogKind,
@@ -86,7 +88,11 @@ interface Actions {
   publishPost: (p: { kind: HarvestUpdate['kind']; text: string; translations?: T; voiceSeconds?: number; photo?: string; presetId?: string }) => void
   pinPost: (postId: string) => void
   setStage: (farmId: string, v: VarietyId, stage: Stage) => void
-  adoptPalm: (buyerId: string, farmId: string, v: VarietyId, palm: number) => void
+  /** one palm per buyer and farm: a new request replaces an old one */
+  requestPalm: (buyerId: string, farmId: string, v: VarietyId) => void
+  dropPalm: (buyerId: string, farmId: string) => void
+  /** how the adopter will collect the harvest; the farmer is told on WhatsApp */
+  choosePickup: (buyerId: string, farmId: string, method: PickupMethod, city?: City) => void
   // Majlis Live
   startLive: (source: 'microphone' | 'simulated') => void
   liveInterim: (text: string) => void
@@ -207,6 +213,61 @@ const summaryEn = (s: NonNullable<HarvestUpdate['summary']>) =>
   [tr(VARIETY[s.variety], 'en'), s.stage, s.qty !== 'unknown' && s.qty.replace('_', ' '), s.timing !== 'unknown' && s.timing.replace('_', ' '), '→ ' + s.status.replace('_', ' ')]
     .filter(Boolean)
     .join(' · ')
+
+const hash = (x: string) => [...x].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+/** The farmer gives the palm: a stable number that no other adopter at this farm holds. */
+function assignPalm(s: Data, a: Adoption) {
+  const total = s.farms.find((f) => f.id === a.farmId)?.palms ?? 100
+  const taken = new Set(s.adoptions.filter((x) => x.farmId === a.farmId && x.palm).map((x) => x.palm))
+  let n = (hash(a.id) % total) + 1
+  while (taken.has(n)) n = (n % total) + 1
+  return n
+}
+
+/** Approve or decline a palm request, and tell the buyer. */
+function decidePalm(s: Data, log: (k: LogKind, t: string) => void, a: Adoption, approve: boolean) {
+  a.status = approve ? 'approved' : 'declined'
+  a.decidedTs = s.now
+  const b = s.buyers.find((x) => x.id === a.buyerId)!
+  const farm = s.farms.find((f) => f.id === a.farmId)!
+  if (approve) a.palm = assignPalm(s, a)
+  log('store', approve ? `${farm.farmer.split(' ')[0]} approved ${b.name}’s palm: ${tr(VARIETY[a.variety], 'en')} #${a.palm}. 5 kg of its harvest is kept for ${b.name}.` : `${farm.farmer.split(' ')[0]} has no ${tr(VARIETY[a.variety], 'en')} palm free this season for ${b.name}.`)
+  s.notifications.unshift({
+    id: uid('n'),
+    buyerId: a.buyerId,
+    farmId: a.farmId,
+    ts: s.now,
+    read: false,
+    text: all((l) => {
+      const v = tr(VARIETY[a.variety], l)
+      const who = isArabicLang(l) ? farm.farmerAr : farm.farmer.split(' ')[0]
+      return approve
+        ? {
+            en: `🌴 ${who} gave you palm #${a.palm} (${v}). You’ll follow it all season.`,
+            'ar-AE': `🌴 ${who} عطاك النخلة رقم ${a.palm} (${v}). بتتابعها طول الموسم.`,
+            'ar-EG': `🌴 ${who} اداك النخلة رقم ${a.palm} (${v}). هتتابعها طول الموسم.`,
+            hi: `🌴 ${who} ने आपको पेड़ #${a.palm} (${v}) दिया। पूरे मौसम आप इसे देख सकेंगे।`,
+          }[l]
+        : {
+            en: `${who} has no ${v} palm free this season. Try another variety.`,
+            'ar-AE': `${who} ما عنده نخلة ${v} فاضية هالموسم. جرب صنف ثاني.`,
+            'ar-EG': `${who} مفيش عنده نخلة ${v} فاضية الموسم ده. جرب صنف تاني.`,
+            hi: `इस मौसम ${who} के पास ${v} का कोई पेड़ ख़ाली नहीं है। दूसरी क़िस्म आज़माइए।`,
+          }[l]
+    }),
+  })
+}
+
+const isArabicLang = (l: Lang) => l.startsWith('ar')
+
+const PICKUP_AR: Record<PickupMethod, string> = { farm: 'بيستلمه من المزرعة', festival: 'بيستلمه من جناحكم في مهرجان ليوا', delivery: 'يبا توصيل' }
+const PICKUP_EN: Record<PickupMethod, string> = { farm: 'will pick it up at the farm', festival: 'will collect it at your Liwa Festival booth', delivery: 'wants it delivered' }
+const CITY_AR: Record<City, string> = { abudhabi: 'أبوظبي', alain: 'العين', dubai: 'دبي', sharjah: 'الشارقة', other: 'إمارة ثانية' }
+export const CITY_EN: Record<City, string> = { abudhabi: 'Abu Dhabi', alain: 'Al Ain', dubai: 'Dubai', sharjah: 'Sharjah', other: 'another emirate' }
+
+/** Status that goes with a stage the farmer set by hand. */
+const STAGE_STATUS: Record<Stage, Status> = { kimri: 'ripening', khalal: 'ripening', rutab: 'ready', tamr: 'ready' }
 
 // ---------- store ----------
 
@@ -653,6 +714,28 @@ export const useStore = create<Store>()(
           mutate((s, log) => {
             const it = s.wa.find((w) => w.id === waId)!
             s.waLastInbound = s.now
+            if ((buttonId === 'palm:yes' || buttonId === 'palm:no') && it.palmId) {
+              const a = s.adoptions.find((x) => x.id === it.palmId)
+              it.buttons = undefined
+              it.answered = true
+              if (!a || a.status !== 'pending') return
+              const yes = buttonId === 'palm:yes'
+              s.wa.push({ id: uid('w'), ts: s.now, dir: 'out', text: yes ? '✅ موافق' : 'مب هالموسم', replyToWa: it.id })
+              decidePalm(s, log, a, yes)
+              const b = s.buyers.find((x) => x.id === a.buyerId)!
+              s.wa.push({
+                id: uid('w'),
+                ts: s.now,
+                dir: 'in',
+                text: yes
+                  ? `تم 🌴 النخلة رقم ${a.palm} (${tr(VARIETY[a.variety], 'ar-AE')}) صارت لـ${b.name}. كل تحديث ترسله عن ال${tr(VARIETY[a.variety], 'ar-AE')} بيشوفه على نخلته.`
+                  : `وصلت. بنعلم ${b.name} إن ما في نخلة فاضية هالموسم.`,
+                hint: yes
+                  ? `Done. Palm #${a.palm} (${tr(VARIETY[a.variety], 'en')}) is ${b.name}’s. Every update you send about ${tr(VARIETY[a.variety], 'en')} shows up on their palm.`
+                  : `OK, we’ll let ${b.name} know there’s no palm free this season.`,
+              })
+              return
+            }
             if (buttonId === 'open' && it.hidden) {
               s.wa.push({ ...it.hidden, id: uid('w'), ts: s.now })
               it.buttons = undefined
@@ -829,24 +912,89 @@ export const useStore = create<Store>()(
 
         setStage: (farmId, v, stage) =>
           mutate((s, log) => {
-            s.stages[`${farmId}:${v}`] = stage
+            const key = `${farmId}:${v}`
+            s.stages[key] = stage
+            s.status[key] = { ...s.status[key], status: STAGE_STATUS[stage] }
             log('store', `Ripeness journey: ${tr(VARIETY[v], 'en')} set to ${stage}.`)
+            for (const a of s.adoptions.filter((x) => x.farmId === farmId && x.variety === v && x.status === 'approved')) {
+              s.notifications.unshift({
+                id: uid('n'),
+                buyerId: a.buyerId,
+                farmId,
+                ts: s.now,
+                read: false,
+                text: all((l) => {
+                  const st = tr(STAGE[stage], l).split(' (')[0]
+                  const ready = stage === 'rutab' || stage === 'tamr'
+                  return ready
+                    ? { en: `🌴 Your palm #${a.palm} is ${st}: choose how to collect your dates.`, 'ar-AE': `🌴 نخلتك رقم ${a.palm} صارت ${st}: اختار كيف تستلم تمرك.`, 'ar-EG': `🌴 نخلتك رقم ${a.palm} بقت ${st}: اختار تستلم البلح إزاي.`, hi: `🌴 आपका पेड़ #${a.palm} अब ${st} है: खजूर लेने का तरीक़ा चुनिए।` }[l]
+                    : { en: `🌴 Your palm #${a.palm} is now ${st}.`, 'ar-AE': `🌴 نخلتك رقم ${a.palm} صارت ${st}.`, 'ar-EG': `🌴 نخلتك رقم ${a.palm} بقت ${st}.`, hi: `🌴 आपका पेड़ #${a.palm} अब ${st} है।` }[l]
+                }),
+              })
+              log('alert', `Palm #${a.palm} (${tr(VARIETY[v], 'en')}) is now ${stage} → ${s.buyers.find((b) => b.id === a.buyerId)?.name} notified.`)
+            }
           }, 0),
 
-        adoptPalm: (buyerId, farmId, v, palm) =>
+        requestPalm: (buyerId, farmId, v) =>
           mutate((s, log) => {
-            const i = s.adoptions.findIndex((a) => a.buyerId === buyerId && a.farmId === farmId)
-            if (i >= 0) s.adoptions.splice(i, 1)
-            s.adoptions.push({ buyerId, farmId, variety: v, palm, since: s.now })
+            s.adoptions = s.adoptions.filter((a) => !(a.buyerId === buyerId && a.farmId === farmId))
+            const a: Adoption = { id: uid('a'), buyerId, farmId, variety: v, ts: s.now, status: 'pending' }
+            s.adoptions.push(a)
             const b = s.buyers.find((x) => x.id === buyerId)!
-            log('store', `${b.name} adopted ${tr(VARIETY[v], 'en')} palm #${palm + 1} at ${farmName(s, farmId)} — its harvest share is reserved.`)
+            // Adopting a palm means hearing about it: follow the farm too.
+            if (!s.follows.some((f) => f.buyerId === buyerId && f.farmId === farmId))
+              s.follows.push({ buyerId, farmId, source: 'search', since: s.now, alerts: [v] })
+            log('store', `${b.name} asked to adopt a ${tr(VARIETY[v], 'en')} palm at ${farmName(s, farmId)}.`)
+            if (farmId === FARMER_FARM) {
+              s.wa.push({
+                id: uid('w'),
+                ts: s.now,
+                dir: 'in',
+                from: '🌴 طلب نخلة · palm request',
+                text: `${b.name} (${LANG_NAME[b.lang]}) يبا يتبنى نخلة ${tr(VARIETY[v], 'ar-AE')} من مزرعتك هالموسم. نحفظ له ٥ كيلو من تمرها، ويتابعها من تحديثاتك. توافق؟`,
+                hint: `${b.name} wants to adopt one of your ${tr(VARIETY[v], 'en')} palms this season. 5 kg of its dates are kept for them, and they follow it through your updates. Agree?`,
+                buttons: [
+                  { id: 'palm:yes', label: '✅ موافق' },
+                  { id: 'palm:no', label: 'مب هالموسم' },
+                ],
+                palmId: a.id,
+              })
+              log('whatsapp', 'Palm request sent to Salem on WhatsApp with two reply buttons.')
+            } else {
+              // Only Salem's WhatsApp is part of the demo; the other farms answer at once.
+              decidePalm(s, log, a, true)
+              log('whatsapp', `Simulated: ${farmName(s, farmId)} approved the request on WhatsApp.`)
+            }
+          }, 0),
+
+        dropPalm: (buyerId, farmId) =>
+          mutate((s, log) => {
+            const a = s.adoptions.find((x) => x.buyerId === buyerId && x.farmId === farmId)
+            if (!a) return
+            s.adoptions = s.adoptions.filter((x) => x !== a)
+            for (const w of s.wa)
+              if (w.palmId === a.id && w.buttons) {
+                w.buttons = undefined
+                w.answered = true
+              }
+            log('store', `${s.buyers.find((b) => b.id === buyerId)?.name} gave back ${a.palm ? `palm #${a.palm}` : 'the palm request'} at ${farmName(s, farmId)}.`)
+          }, 0),
+
+        choosePickup: (buyerId, farmId, method, city) =>
+          mutate((s, log) => {
+            const a = s.adoptions.find((x) => x.buyerId === buyerId && x.farmId === farmId)
+            if (!a) return
+            a.pickup = { method, city: method === 'delivery' ? city : undefined, ts: s.now }
+            const b = s.buyers.find((x) => x.id === buyerId)!
+            const where = method === 'delivery' && city ? ` to ${CITY_EN[city]}` : ''
+            log('order', `${b.name} will get palm #${a.palm}’s share: ${PICKUP_EN[method]}${where}.`)
             if (farmId === FARMER_FARM)
               s.wa.push({
                 id: uid('w'),
                 ts: s.now,
                 dir: 'in',
-                text: `🌴 ${b.name} تبنّى نخلة ${tr(VARIETY[v], 'ar-AE')} رقم ${palm + 1}.`,
-                hint: `${b.name} adopted ${tr(VARIETY[v], 'en')} palm #${palm + 1}.`,
+                text: `📦 صاحب النخلة رقم ${a.palm} (${b.name}) ${PICKUP_AR[method]}${method === 'delivery' && city ? ` إلى ${CITY_AR[city]}` : ''}. كلمه واتفقوا على اليوم.`,
+                hint: `The owner of palm #${a.palm} (${b.name}) ${PICKUP_EN[method]}${where}. Message them to agree on the day.`,
               })
           }, 0),
 
@@ -911,7 +1059,7 @@ export const useStore = create<Store>()(
     },
     {
       name: 'nakhlati-demo',
-      version: 2,
+      version: 3,
       migrate: () => initial() as unknown as Store,
       partialize: (s) => stripActions(s),
     },

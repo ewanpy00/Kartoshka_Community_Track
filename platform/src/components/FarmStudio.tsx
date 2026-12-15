@@ -26,7 +26,7 @@ export function FarmStudio() {
   const reactions = posts.reduce((a, u) => a + Object.values(u.reactions ?? {}).reduce((x, l) => x + l.length, 0), 0)
   const open = st.wa.filter((w) => w.link && !w.answered && !w.link.orderId).length
   const pendingOrders = st.orders.filter((o) => o.farmId === FARM && o.status === 'requested').length
-  const adopted = st.adoptions.filter((a) => a.farmId === FARM)
+  const adopted = st.adoptions.filter((a) => a.farmId === FARM && a.status === 'approved')
 
   return (
     <div className="studio">
@@ -80,7 +80,7 @@ export function FarmStudio() {
           {adopted.length > 0 && (
             <p className="small muted">
               🌴 Adopted:{' '}
-              {adopted.map((a) => `${st.buyers.find((b) => b.id === a.buyerId)?.name} (${tr(VARIETY[a.variety], 'en')} #${a.palm + 1})`).join(', ')}
+              {adopted.map((a) => `${st.buyers.find((b) => b.id === a.buyerId)?.name} (${tr(VARIETY[a.variety], 'en')} #${a.palm})`).join(', ')}
             </p>
           )}
         </section>

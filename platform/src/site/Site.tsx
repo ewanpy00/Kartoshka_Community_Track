@@ -8,11 +8,13 @@ import { CoopDashboard, ServerLog } from '../components/ServerPanel'
 import { cls, Icon, Phone } from '../components/ui'
 import { FarmPage, FarmsPage, FeedPage, HomePage, NotificationsMenu, OrdersPage, TokenPage } from './Buyer'
 import { MessagesPage } from './Messages'
+import { PalmPage } from './PalmPage'
 import { go, navigate, useRouteSync, useSite } from './router'
 
 const STEPS = [
   'Open nakhlati/#/t/oasis (“I tapped a token”) and tap the token: Anna follows Oasis Farm and lands on its page.',
-  'Farm page → “3D farm”. Select the Barhi row to see its ripeness and harvest update.',
+  'Farm page → Adopt a palm: pick Barhi and ask Salem. In this console Salem taps ✅ on WhatsApp and the palm gets its number.',
+  'Open your palm: Barhi is rutab, so a box with your 5 kg stands at its foot. Choose pickup at the farm, the festival booth or delivery; Salem is told on WhatsApp.',
   'In the demo console (right), Salem taps 🎤 on WhatsApp and sends the Khenaizi voice note. Switch to Omar: alert in Egyptian Arabic; Ravi: feed post in Hindi.',
   'As Omar: Messages → “How much per kilo?”. Salem gets it in Emirati Arabic and answers with one button.',
   'Ask as Anna and Omar, then let Salem reply without swiping: the bot asks who the reply is for.',
@@ -20,7 +22,7 @@ const STEPS = [
   'Console → “+24 h”, ask again: the WhatsApp window is closed, so the bot uses a paid template.',
   'In a chat press 🎤 → Speak (or Demo voice): transcript and Emirati Arabic translation appear while you talk.',
   'For farmers → Farm Studio → Demo broadcast. As Omar open Oasis Farm → Posts: live captions in Egyptian Arabic.',
-  'Farm page sidebar → Adopt a palm. It gets a gold ring in the 3D farm; Salem sees the adoption on WhatsApp.',
+  'Switch to Ravi and adopt a Khalas palm (Oasis Farm). In Farm Studio tap its stage on the ripeness board: kimri → khalal → rutab. The palm page and the buyer’s alerts follow each tap.',
 ]
 
 const NAV = [
@@ -160,6 +162,7 @@ export function Site() {
         {isBuyer && ui.screen === 'farm' && <FarmPage buyerId={buyerId} farmId={ui.farmId} />}
         {isBuyer && ui.screen === 'chats' && <MessagesPage buyerId={buyerId} />}
         {isBuyer && ui.screen === 'orders' && <OrdersPage buyerId={buyerId} />}
+        {isBuyer && ui.screen === 'palm' && <PalmPage buyerId={buyerId} farmId={ui.farmId} />}
       </main>
 
       {!(isBuyer && ui.screen === 'chats') && site.section !== 'token' && (

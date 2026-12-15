@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtDate, fmtTime, isArabic, LANG_NAME, QTY, STAGE, summarySentence, TIMING, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
 import { COMMENT_VOICE_DEMO } from '../data/phrases'
-import type { Comment, Farm, HarvestUpdate, Lang, LiveSegment, PostKind, Stage, VarietyId } from '../data/types'
+import type { Comment, Farm, HarvestUpdate, Lang, LiveSegment, PostKind, Stage } from '../data/types'
 import { speak, stopSpeaking, ttsSupported } from '../speech/tts'
 import { translate } from '../speech/translate'
 import { useAutoTranslate } from '../speech/useAutoTranslate'
 import { useStore } from '../store'
+import { stageOf } from '../data/palm'
 import { InterpreterSheet } from './Interpreter'
 import { cls, Icon, StatusPill, Txt, Voice } from './ui'
 
@@ -283,13 +284,7 @@ export function PostsTab({ farmId, buyerId }: { farmId: string; buyerId: string 
 // ---------------- ripeness journey ----------------
 
 const STAGES: Stage[] = ['kimri', 'khalal', 'rutab', 'tamr']
-
-export function stageOf(st: ReturnType<typeof useStore.getState>, farmId: string, v: VarietyId): Stage | undefined {
-  const manual = st.stages[`${farmId}:${v}`]
-  if (manual) return manual
-  const u = [...st.updates].filter((x) => x.farmId === farmId && x.summary?.variety === v && x.summary.stage).sort((a, b) => b.ts - a.ts)[0]
-  return u?.summary?.stage
-}
+export { stageOf }
 
 export function RipenessJourney({ farmId, lang }: { farmId: string; lang: Lang }) {
   const st = useStore()
@@ -318,58 +313,6 @@ export function RipenessJourney({ farmId, lang }: { farmId: string; lang: Lang }
           </div>
         )
       })}
-    </div>
-  )
-}
-
-// ---------------- adopt a palm ----------------
-
-export function AdoptCard({ farmId, buyerId }: { farmId: string; buyerId: string }) {
-  const st = useStore()
-  const buyer = st.buyers.find((b) => b.id === buyerId)!
-  const farm = st.farms.find((f) => f.id === farmId)!
-  const mine = st.adoptions.find((a) => a.buyerId === buyerId && a.farmId === farmId)
-  const [v, setV] = useState<VarietyId>(farm.varieties[0])
-  if (mine) {
-    const s = stageOf(st, farmId, mine.variety)
-    return (
-      <div className="card adopt">
-        <div className="row between">
-          <strong>🌴 Your palm: {tr(VARIETY[mine.variety], buyer.lang)} #{mine.palm + 1}</strong>
-          <StatusPill status={st.status[`${farmId}:${mine.variety}`]?.status ?? 'off_season'} lang={buyer.lang} />
-        </div>
-        <p className="small">
-          Stage now: <strong>{s ? tr(STAGE[s], buyer.lang) : 'not reported yet'}</strong>. You get every update about this palm first, and 5 kg of its
-          harvest is held for you. It glows gold in the 3D farm.
-        </p>
-        <button className="link small" onClick={() => st.setUi(buyerId, { farmTab: '3d' })}>
-          See it in 3D →
-        </button>
-      </div>
-    )
-  }
-  return (
-    <div className="card adopt">
-      <strong>Adopt a palm</strong>
-      <p className="small muted">Follow one palm through the season. {farm.farmer.split(' ')[0]} keeps 5 kg of its harvest for you.</p>
-      <div className="row gap">
-        <select value={v} onChange={(e) => setV(e.target.value as VarietyId)}>
-          {farm.varieties.map((x) => (
-            <option key={x} value={x}>
-              {tr(VARIETY[x], 'en')}
-            </option>
-          ))}
-        </select>
-        <button
-          className="btn btn-primary btn-sm"
-          onClick={() => {
-            const taken = st.adoptions.filter((a) => a.farmId === farmId && a.variety === v).map((a) => a.palm)
-            st.adoptPalm(buyerId, farmId, v, [0, 1, 2, 3].find((p) => !taken.includes(p)) ?? 0)
-          }}
-        >
-          Adopt
-        </button>
-      </div>
     </div>
   )
 }

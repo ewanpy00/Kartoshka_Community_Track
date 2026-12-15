@@ -1,18 +1,17 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { findVariety } from '../data/extract'
 import { dirOf, fmtDate, fmtTime, LANG_NAME, PICKUP, summarySentence, tr, VARIETY, VARIETY_INFO } from '../data/i18n'
 import type { Farm, Lang, VarietyId } from '../data/types'
 import { latestUpdate, useStore, type Store } from '../store'
-import { AdoptCard, PostCard, PostsTab, RipenessJourney } from '../components/FarmPosts'
+import { PostCard, PostsTab, RipenessJourney } from '../components/FarmPosts'
+import { AdoptInvite, AdoptSide, MyPalm } from '../components/AdoptPalm'
 import { cls, Icon, StatusPill, Txt } from '../components/ui'
 import { go, navigate } from './router'
 import { StatusPillOrder } from './Messages'
 
-const Farm3D = lazy(() => import('../components/Farm3D').then(({ Farm3D }) => ({ default: Farm3D })))
-
 export const farmById = (st: Store, id: string) => st.farms.find((f) => f.id === id)!
 const useBuyer = (buyerId: string) => useStore((s) => s.buyers.find((b) => b.id === buyerId)!)
-const toFarm = (farmId: string, farmTab: 'overview' | 'posts' | '3d' | 'reviews' = 'overview') => go({ screen: 'farm', farmId, farmTab })
+const toFarm = (farmId: string, farmTab: 'overview' | 'posts' | 'reviews' = 'overview') => go({ screen: 'farm', farmId, farmTab })
 
 /** Cover photo per farm: one stock photo, tinted and shifted so farms look different. */
 export function FarmCover({ farm, className }: { farm: Farm; className?: string }) {
@@ -478,6 +477,7 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
   const posts = st.updates.filter((u) => u.farmId === farmId)
   const latest = [...posts].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.ts - a.ts).slice(0, 2)
   const setTab = (farmTab: typeof tab) => st.setUi(buyerId, { farmTab })
+  const mine = st.adoptions.find((a) => a.buyerId === buyerId && a.farmId === farmId)
 
   return (
     <div className="farm-page">
@@ -510,7 +510,6 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
               [
                 ['overview', 'Overview'],
                 ['posts', `Posts (${posts.length})`],
-                ['3d', '3D farm'],
                 ['reviews', `Reviews (${reviews.length})`],
               ] as const
             ).map(([id, label]) => (
@@ -537,12 +536,7 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
           </button>
         )}
 
-        {tab === '3d' ? (
-          <div className="farm-3d-full">
-            <Suspense fallback={<p role="status">Loading grove…</p>}><Farm3D farmId={farmId} buyerId={buyerId} /></Suspense>
-          </div>
-        ) : (
-          <div className="layout-side">
+        <div className="layout-side">
             <div className="stack">
               {tab === 'overview' && (
                 <>
@@ -552,13 +546,8 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
                       {farm.farmer} has grown dates in {farm.area} since {farm.founded}. {farm.farmer.split(' ')[0]} posts by voice note on WhatsApp in Emirati Arabic; every post and
                       reply here is translated into {LANG_NAME[buyer.lang]}, and you can always hear or read the original.
                     </p>
-                    <button className="three-d-teaser" onClick={() => setTab('3d')}>
-                      <FarmCover farm={farm} />
-                      <span>
-                        <Icon name="cube" size={18} /> Walk through the farm in 3D — the palms show what’s ripe today
-                      </span>
-                    </button>
                   </section>
+                  {mine ? <MyPalm farm={farm} adoption={mine} buyerId={buyerId} /> : <AdoptInvite farm={farm} buyerId={buyerId} />}
                   <RipenessJourney farmId={farmId} lang={buyer.lang} />
                   <div className="section-head">
                     <h2>Latest posts</h2>
@@ -597,11 +586,10 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
             </div>
             <aside className="stack sidebar sticky">
               <VarietyList farm={farm} buyerId={buyerId} />
-              <AdoptCard farmId={farmId} buyerId={buyerId} />
+              <AdoptSide farm={farm} buyerId={buyerId} />
               <TrustCard farm={farm} />
             </aside>
           </div>
-        )}
       </div>
     </div>
   )

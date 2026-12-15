@@ -9,7 +9,8 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 | `#/` | Home: what is ripe right now, the farms, how it works, latest posts |
 | `#/t/oasis` | The page a visitor's phone opens from the farm's NFC token at Liwa Festival |
 | `#/farms` | Search across all farms (“Where can I get Barhi right now?”) |
-| `#/farm/oasis` (`/posts`, `/3d`, `/reviews`) | Farm page: banner, tabs, sidebar with varieties + ripeness alerts, adopt a palm, trust |
+| `#/farm/oasis` (`/posts`, `/reviews`) | Farm page: banner, tabs, adopt a palm, sidebar with varieties + ripeness alerts, trust |
+| `#/palm/oasis` | The buyer's adopted palm: its stage, the farmer's notes about it, and how to collect the harvest |
 | `#/feed` | Posts from followed farms, with a sidebar of farms, ripe varieties and alerts |
 | `#/messages/<id>` | Two-pane chat with the farmer: text, voice with live translation, order requests |
 | `#/orders` | Orders and reviews |
@@ -69,8 +70,20 @@ production build would put a server STT model behind the same `stt.ts` interface
   farmer can tap it on the Studio board.
 - **Majlis Live**: the farmer talks from the grove. Each viewer reads captions translated phrase by phrase
   into their language and can turn on a voice-over. The replay is saved as a post with the transcript.
-- **Adopt a palm**: a buyer picks one palm and follows it through the season. 5 kg of its harvest is held for them,
-  and it is marked with a gold ring and name tag in the 3D farm.
+- **Adopt a palm**: a buyer picks a variety and asks the farmer for one palm. The request reaches the farmer's
+  WhatsApp with two buttons; when he says yes the palm gets a number (other farms approve at once in the demo).
+  The palm follows the farmer's updates and the Studio ripeness board through kimri, khalal, rutab and tamr, and
+  the buyer is told at each step. 5 kg of its dates are kept for the buyer: when it is rutab or tamr, a box with
+  the palm's number appears at its foot and the buyer chooses pickup at the farm, at the Liwa Festival booth or
+  delivery; the farmer is told on WhatsApp. **Play the season** on the palm page previews every stage.
+  The palm is an animated SVG drawing (no 3D).
+
+## Design
+
+The look is taken from Al Sadu, the Emirati Bedouin weaving: madder red for actions, near-black, saffron for ripe
+dates and indigo for information, on an undyed-wool background. Headings use Fraunces, the interface Inter, Arabic
+Noto Naskh. The one ornament is the Sadu sawtooth band under the header, above the footer and under the farm banner.
+Tokens are at the top of `src/index.css`; `src/site/theme.css` holds the type and the band.
 
 ## What is real and what is simulated
 
@@ -92,9 +105,12 @@ production build would put a server STT model behind the same `stt.ts` interface
 - `src/site/Buyer.tsx` — home, token landing, farms, farm page, feed, orders
 - `src/site/Messages.tsx` — two-pane messages, chat, order dialog
 - `src/site/site.css` — website layout and responsive styles
-- `src/components/FarmPosts.tsx` — posts, comments, ripeness journey, adopt a palm, live viewer
+- `src/site/theme.css`, `src/site/palm.css` — the Al Sadu look; the palm's styles
+- `src/components/FarmPosts.tsx` — posts, comments, ripeness journey, live viewer
+- `src/components/AdoptPalm.tsx` — adopt a palm: invitation, the buyer's palm card, the animated palm drawing
+- `src/site/PalmPage.tsx` — the palm's own page and the harvest pickup choice
+- `src/data/palm.ts` — a palm's stage, read from the farmer's updates and the ripeness board
 - `src/components/FarmStudio.tsx` — farmer's Studio: composer, ripeness board, Majlis Live
 - `src/components/Interpreter.tsx` — the record → transcript → translation sheet
 - `src/components/FarmerWhatsApp.tsx` — farmer's WhatsApp
-- `src/components/Farm3D.tsx` — the 3D farm (react-three-fiber)
 - `src/components/ServerPanel.tsx` — server log and co-op dashboard

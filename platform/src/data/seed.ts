@@ -34,6 +34,7 @@ export const FARMS: Farm[] = [
     responseTime: '~2 h',
     seasons: 3,
     ordersFulfilled: 42,
+    palms: 240,
   },
   {
     id: 'hamim',
@@ -49,6 +50,7 @@ export const FARMS: Farm[] = [
     responseTime: '~5 h',
     seasons: 2,
     ordersFulfilled: 17,
+    palms: 130,
   },
   {
     id: 'mezairaa',
@@ -64,6 +66,7 @@ export const FARMS: Farm[] = [
     responseTime: '~1 day',
     seasons: 1,
     ordersFulfilled: 6,
+    palms: 85,
   },
 ]
 

@@ -31,6 +31,8 @@ export interface Farm {
   responseTime: string
   seasons: number
   ordersFulfilled: number
+  /** palms on the farm; an adopted palm gets a number from 1 to this */
+  palms: number
 }
 
 export interface Audio {
@@ -74,12 +76,33 @@ export interface HarvestUpdate {
 }
 export type Post = HarvestUpdate
 
+export type PickupMethod = 'farm' | 'festival' | 'delivery'
+export type City = 'abudhabi' | 'alain' | 'dubai' | 'sharjah' | 'other'
+
+/** How the adopter will get the palm's share once the harvest is ready. */
+export interface Pickup {
+  method: PickupMethod
+  /** for delivery */
+  city?: City
+  ts: number
+}
+
+/**
+ * "Adopt a palm": a buyer asks for one palm of a variety; the farmer approves it
+ * on WhatsApp and gives it a number. The palm then follows the farmer's updates
+ * through kimri, khalal, rutab and tamr, and 5 kg of its harvest is kept for the buyer.
+ */
 export interface Adoption {
+  id: string
   buyerId: string
   farmId: string
   variety: VarietyId
-  palm: number
-  since: number
+  ts: number
+  status: 'pending' | 'approved' | 'declined'
+  decidedTs?: number
+  /** the palm the farmer gave, 1…farm.palms */
+  palm?: number
+  pickup?: Pickup
 }
 
 export interface LiveSegment {
@@ -188,6 +211,8 @@ export interface WaItem {
   pendingReply?: { text: string; presetId?: string; audio?: Audio; known?: T }
   /** buyer free text waiting for the interpreter (shown untranslated until then) */
   pendingTr?: { from: Lang; original: string }
+  /** a palm request: the buttons approve or decline this adoption */
+  palmId?: string
 }
 
 export type LogKind =
@@ -218,8 +243,8 @@ export interface Notification {
   read: boolean
 }
 
-export type BuyerScreen = 'home' | 'feed' | 'explore' | 'farm' | 'chats' | 'orders'
-export type FarmTab = 'overview' | 'posts' | '3d' | 'reviews'
+export type BuyerScreen = 'home' | 'feed' | 'explore' | 'farm' | 'chats' | 'orders' | 'palm'
+export type FarmTab = 'overview' | 'posts' | 'reviews'
 
 export interface BuyerUi {
   onboarded: boolean

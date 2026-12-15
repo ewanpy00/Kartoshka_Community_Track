@@ -66,7 +66,7 @@ export function CoopDashboard() {
   return (
     <div className="coop">
       <h1>Al Dhafra co-op · harvest overview</h1>
-      <p className="muted">What the farms reported, in one place. Built from the same harvest updates the buyers and the 3D farm use.</p>
+      <p className="muted">What the farms reported, in one place. Built from the same harvest updates the buyers and their adopted palms use.</p>
       <div className="kpis">
         <div className="kpi">
           <strong>{st.farms.length}</strong>

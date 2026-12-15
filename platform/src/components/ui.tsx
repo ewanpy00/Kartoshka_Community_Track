@@ -146,6 +146,21 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     ),
     star: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" />,
     check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+    close: <path d="M6 6l12 12M18 6L6 18" />,
+    play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+    pin: (
+      <>
+        <path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z" />
+        <circle cx="12" cy="10" r="2.4" />
+      </>
+    ),
+    truck: (
+      <>
+        <path d="M3 6.5h11v9H3zM14 9.5h3.6l3.4 3.4v2.6h-7" />
+        <circle cx="7" cy="17.5" r="1.8" />
+        <circle cx="17" cy="17.5" r="1.8" />
+      </>
+    ),
   }
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
