@@ -1,32 +1,50 @@
 /**
  * The film's sound. Effects are synthesised with Web Audio (no files to license or
  * load); Salem's voice is the recorded Emirati narration of the same seeded updates
- * the site plays, and the narrator's lines are ElevenLabs recordings of the captions. Everything follows the film's clock: an effect fires when the clock
- * passes its moment while playing, and a voice clip plays from wherever the clock is.
+ * the site plays, and the narrator's lines are ElevenLabs recordings of the captions.
+ * Everything follows the film's clock: an effect fires when the clock passes its moment
+ * while playing, and a voice clip plays from wherever the clock is.
+ *
+ * Voices go through Web Audio too, not <audio> elements: the audio context is unlocked
+ * by the Play click, while an <audio> element started later by the clock is blocked as
+ * autoplay by stricter browsers (Brave, Safari).
  */
 import audio from '../data/update-audio.json'
 
 export type Sfx = 'tap' | 'pop' | 'send' | 'chime' | 'whoosh' | 'rec' | 'tick'
 
 let ctx: AudioContext | null = null
+/** Effects, kept under the voices. */
 let master: GainNode | null = null
+/** Salem and the narrator. */
+let voiceBus: GainNode | null = null
 let muted = false
+const SFX_LEVEL = 0.4
 
-/** Must run inside a click: browsers only allow sound after the viewer asks for it. */
-export function unlockSound() {
+function context() {
   if (!ctx) {
     ctx = new AudioContext()
     master = ctx.createGain()
-    master.gain.value = muted ? 0 : 0.4
+    master.gain.value = muted ? 0 : SFX_LEVEL
     master.connect(ctx.destination)
+    voiceBus = ctx.createGain()
+    voiceBus.gain.value = muted ? 0 : 1
+    voiceBus.connect(ctx.destination)
   }
-  if (ctx.state === 'suspended') void ctx.resume()
+  return ctx
+}
+
+/** Must run inside a click: browsers only allow sound after the viewer asks for it. */
+export function unlockSound() {
+  const c = context()
+  if (c.state !== 'running') void c.resume()
 }
 
 export function setMuted(m: boolean) {
   muted = m
-  if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.4, ctx.currentTime, 0.02)
-  for (const v of voices.values()) v.muted = m
+  if (!ctx || !master || !voiceBus) return
+  master.gain.setTargetAtTime(m ? 0 : SFX_LEVEL, ctx.currentTime, 0.02)
+  voiceBus.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.02)
 }
 
 function tone(freq: number, start: number, dur: number, vol: number, type: OscillatorType = 'sine', to?: number) {
@@ -98,7 +116,6 @@ export function play(s: Sfx) {
 // ---------- Salem's voice ----------
 
 type Recordings = Record<string, Record<string, { src: string; seconds: number }>>
-const voices = new Map<string, HTMLAudioElement>()
 
 /** Salem's recording of a seeded update, in Emirati Arabic. */
 export function voiceClip(updateId: string) {
@@ -106,29 +123,64 @@ export function voiceClip(updateId: string) {
   return clip ? { src: clip.src, ms: Math.round(clip.seconds * 1000) } : undefined
 }
 
+/** Decoded recordings, ready to play at once and from any point. */
+const buffers = new Map<string, AudioBuffer>()
+const loading = new Set<string>()
+
 export function preloadVoice(src: string) {
-  if (voices.has(src)) return
-  const el = new Audio(src)
-  el.preload = 'auto'
-  el.muted = muted
-  voices.set(src, el)
+  if (buffers.has(src) || loading.has(src)) return
+  loading.add(src)
+  fetch(src)
+    .then((r) => r.arrayBuffer())
+    .then((data) => context().decodeAudioData(data))
+    .then((buf) => buffers.set(src, buf))
+    .catch(() => {})
+    .finally(() => loading.delete(src))
+}
+
+/** What is sounding now: the source, and the clock time its clip starts at. */
+const playingNow = new Map<string, { node: AudioBufferSourceNode; startedAt: number; offset: number; clipAt: number }>()
+
+function stop(src: string) {
+  const p = playingNow.get(src)
+  if (!p) return
+  playingNow.delete(src)
+  try {
+    p.node.stop()
+  } catch {
+    /* already ended */
+  }
 }
 
 /**
- * Keeps the voice in step with the clock: inside a clip's window and playing, the clip
+ * Keeps the voices in step with the clock: inside a clip's window and playing, the clip
  * plays from the matching point; anywhere else, or paused, it is silent.
  */
 export function syncVoices(t: number, playing: boolean, clips: { src: string; at: number; ms: number }[]) {
   for (const c of clips) {
-    const el = voices.get(c.src)
-    if (!el) continue
     const inside = t >= c.at && t < c.at + c.ms
-    if (playing && inside) {
-      const want = (t - c.at) / 1000
-      if (el.paused) {
-        el.currentTime = want
-        void el.play().catch(() => {})
-      } else if (Math.abs(el.currentTime - want) > 0.4) el.currentTime = want
-    } else if (!el.paused) el.pause()
+    const key = `${c.src}@${c.at}`
+    if (!playing || !inside || !ctx || ctx.state !== 'running' || !voiceBus) {
+      stop(key)
+      continue
+    }
+    const buf = buffers.get(c.src)
+    if (!buf) continue
+    const want = (t - c.at) / 1000
+    if (want > buf.duration - 0.05) continue
+    const now = playingNow.get(key)
+    if (now) {
+      const at = now.offset + (ctx.currentTime - now.startedAt)
+      if (Math.abs(at - want) < 0.35) continue
+      stop(key)
+    }
+    const node = ctx.createBufferSource()
+    node.buffer = buf
+    node.connect(voiceBus)
+    node.start(0, Math.min(want, buf.duration))
+    node.onended = () => {
+      if (playingNow.get(key)?.node === node) playingNow.delete(key)
+    }
+    playingNow.set(key, { node, startedAt: ctx.currentTime, offset: want, clipAt: c.at })
   }
 }
