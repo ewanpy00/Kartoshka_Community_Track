@@ -9,7 +9,7 @@ import { useStore } from '../store'
  * store, so components that navigate with `setUi` / `openChat` / `tapToken`
  * keep working and the address bar follows them.
  */
-export type Section = 'buyer' | 'studio' | 'coop' | 'token'
+export type Section = 'buyer' | 'studio' | 'coop' | 'token' | 'film'
 
 interface SiteState {
   section: Section
@@ -78,6 +78,9 @@ export function parse(path: string): Parsed {
       return { section: 'studio' }
     case 'coop':
       return { section: 'coop' }
+    // the demo film: both sides of one year, played like a video
+    case 'film':
+      return { section: 'film' }
     case 't':
       return { section: 'token', tokenFarm: b || 'oasis' }
     default:

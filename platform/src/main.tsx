@@ -12,6 +12,7 @@ import './index.css'
 import './site/site.css'
 import './site/theme.css'
 import './site/palm.css'
+import './film/film.css'
 import App from './App.tsx'
 import { checkEngine } from './speech/translate'
 

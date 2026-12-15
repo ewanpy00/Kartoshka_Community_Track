@@ -103,3 +103,8 @@
     transform: translateY(16px);
   }
 }
+
+.film-link {
+  color: var(--brand);
+  font-weight: 600;
+}

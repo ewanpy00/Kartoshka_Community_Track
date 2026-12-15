@@ -10,6 +10,7 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 | `#/t/oasis` | The page a visitor's phone opens from the farm's NFC token at Liwa Festival |
 | `#/farms` | Search across all farms (“Where can I get Barhi right now?”) |
 | `#/farm/oasis` (`/posts`, `/reviews`) | Farm page: banner, tabs, adopt a palm, sidebar with varieties + ripeness alerts, trust |
+| `#/film` | **The demo film**: one year of one farm and one buyer, both sides at once, played like a video |
 | `#/palm/oasis` | The buyer's adopted palm: its stage, the farmer's notes about it, and how to collect the harvest |
 | `#/feed` | Posts from followed farms, with a sidebar of farms, ripe varieties and alerts |
 | `#/messages/<id>` | Two-pane chat with the farmer: text, voice with live translation, order requests |
@@ -20,6 +21,19 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 The **Demo** button opens a side console with what is not part of the website: the farmer's **WhatsApp**
 (simulated), the **Nakhlati server log**, the walkthrough, `+24 h` and `Reset`. The avatar menu switches the
 demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
+
+## The demo film (`#/film`)
+
+A 70-second film for the presentation, opened from **Demo film** in the header. Salem's WhatsApp is on the
+left, Anna's phone on the right, and between them what Nakhlati does with each message. It follows the brief's
+year in Al Dhafra: the token at Liwa Festival in December, a palm adopted between visits, the July voice note
+that the assistant reads and translates, Anna's question answered from that note, and the harvest sent to Dubai.
+
+It is drawn live from a clock, not recorded: **Space** play/pause, **← →** scenes, **R** restart, **F** full
+screen, **Esc** back to the site. The controls hide while it plays. The 1600 × 900 stage scales to any screen,
+so a screen recording of it in full screen gives a video file. The words and timings are in
+`src/film/script.ts`; the farm, the voice note and its extraction come from the platform's own seed data and
+extractor.
 
 ## WhatsApp voice-note ingestion
 
@@ -109,6 +123,7 @@ Tokens are at the top of `src/index.css`; `src/site/theme.css` holds the type an
 - `src/components/FarmPosts.tsx` — posts, comments, ripeness journey, live viewer
 - `src/components/AdoptPalm.tsx` — adopt a palm: invitation, the buyer's palm card, the animated palm drawing
 - `src/site/PalmPage.tsx` — the palm's own page and the harvest pickup choice
+- `src/film/` — the demo film: `script.ts` (scenes, captions, timings), `Film.tsx`, `film.css`
 - `src/data/palm.ts` — a palm's stage, read from the farmer's updates and the ripeness board
 - `src/components/FarmStudio.tsx` — farmer's Studio: composer, ripeness board, Majlis Live
 - `src/components/Interpreter.tsx` — the record → transcript → translation sheet

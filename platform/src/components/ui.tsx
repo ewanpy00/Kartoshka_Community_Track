@@ -147,6 +147,9 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     star: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" />,
     check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
     close: <path d="M6 6l12 12M18 6L6 18" />,
+    pause: <path d="M8 5.5v13M16 5.5v13" strokeWidth={3} />,
+    restart: <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7" />,
+    expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
     play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
     pin: (
       <>

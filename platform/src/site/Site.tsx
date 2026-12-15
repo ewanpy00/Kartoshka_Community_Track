@@ -9,6 +9,7 @@ import { cls, Icon, Phone } from '../components/ui'
 import { FarmPage, FarmsPage, FeedPage, HomePage, NotificationsMenu, OrdersPage, TokenPage } from './Buyer'
 import { MessagesPage } from './Messages'
 import { PalmPage } from './PalmPage'
+import { Film } from '../film/Film'
 import { go, navigate, useRouteSync, useSite } from './router'
 
 const STEPS = [
@@ -45,6 +46,8 @@ export function Site() {
   const isBuyer = site.section === 'buyer'
   const active = (screen: string) => isBuyer && ui.screen === screen
 
+  if (site.section === 'film') return <Film />
+
   return (
     <div className={cls('site', site.consoleOpen && 'console-open')}>
       <header className="site-header">
@@ -63,6 +66,9 @@ export function Site() {
             ))}
           </nav>
           <div className="site-actions">
+            <button className="nav-link hide-sm film-link" onClick={() => navigate('/film')} title="A 70-second film of one year, from the farmer’s and the buyer’s side">
+              <Icon name="play" size={14} /> Demo film
+            </button>
             <button className={cls('nav-link', site.section === 'studio' && 'on')} onClick={() => navigate('/studio')}>
               For farmers
             </button>

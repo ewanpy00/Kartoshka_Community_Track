@@ -1,0 +1,114 @@
+/**
+ * The demo film: one farm, one buyer, one year, shown from both sides at once.
+ * It follows the brief's year in Al Dhafra (December festival → between visits →
+ * July harvest → the rest of the year) and its final demo flow: tap the token,
+ * the farm opens, the farmer's update goes through the assistant, the buyer asks
+ * what is available. The 3D grove of the brief is replaced by the adopted palm.
+ *
+ * Edit the words here; timings are in milliseconds from the start of each scene.
+ */
+import { extractSummary } from '../data/extract'
+import { FARMS, UPDATES } from '../data/seed'
+
+export type SceneId = 'intro' | 'token' | 'adopt' | 'approve' | 'voice' | 'broadcast' | 'ask' | 'pickup' | 'outro'
+
+export interface Scene {
+  id: SceneId
+  ms: number
+  chapter: number
+  caption?: string
+}
+
+export const CHAPTERS = [
+  { title: 'Nakhlati', when: '' },
+  { title: 'Liwa Festival', when: 'December' },
+  { title: 'Between visits', when: 'January – June' },
+  { title: 'Harvest', when: 'July' },
+  { title: 'All year', when: 'October and after' },
+]
+
+export const SCENES: Scene[] = [
+  { id: 'intro', ms: 5000, chapter: 0 },
+  {
+    id: 'token',
+    ms: 8000,
+    chapter: 1,
+    caption: 'At Liwa Festival Anna taps Oasis Farm’s token. The farm’s page opens on her phone and she follows it. No app, no account.',
+  },
+  {
+    id: 'adopt',
+    ms: 8000,
+    chapter: 2,
+    caption: 'Months later she adopts a palm. She picks Barhi, and the request reaches Salem on WhatsApp, in Arabic.',
+  },
+  {
+    id: 'approve',
+    ms: 7000,
+    chapter: 2,
+    caption: 'One tap from Salem. Palm #46 is hers, and it will change with every update he sends.',
+  },
+  {
+    id: 'voice',
+    ms: 9000,
+    chapter: 3,
+    caption: 'July. Salem sends a four-second voice note in Emirati Arabic. The assistant writes it down and picks out what matters.',
+  },
+  {
+    id: 'broadcast',
+    ms: 9000,
+    chapter: 3,
+    caption: 'Every follower gets it in their own language. On Anna’s phone, palm #46 turns ripe and her 5 kg is boxed.',
+  },
+  {
+    id: 'ask',
+    ms: 8000,
+    chapter: 3,
+    caption: 'She asks what’s ready. The assistant answers from Salem’s own update, so he doesn’t have to stop work to reply.',
+  },
+  {
+    id: 'pickup',
+    ms: 8000,
+    chapter: 3,
+    caption: 'She chooses delivery to Dubai. Salem sees who, what and where, without leaving WhatsApp.',
+  },
+  { id: 'outro', ms: 8000, chapter: 4 },
+]
+
+/** Where each scene starts on the film's clock. */
+export const START = (() => {
+  const out = {} as Record<SceneId, number>
+  let t = 0
+  for (const s of SCENES) {
+    out[s.id] = t
+    t += s.ms
+  }
+  return out
+})()
+export const TOTAL = SCENES.reduce((a, s) => a + s.ms, 0)
+
+/** A moment in the film: `at('adopt', 3000)` is three seconds into the adopt scene. */
+export const at = (id: SceneId, ms = 0) => START[id] + ms
+
+export function sceneAt(t: number): Scene {
+  let s = SCENES[0]
+  for (const x of SCENES) if (t >= START[x.id]) s = x
+  return s
+}
+
+// ---------- the story's data, taken from the platform's own seed ----------
+
+export const FARM = FARMS.find((f) => f.id === 'oasis')!
+export const PALM_NO = 46
+export const FOLLOWERS = 214
+
+/** Salem's July voice note: the same update the platform seeds, run through the same extractor. */
+const barhi = UPDATES.find((u) => u.id === 'h6')!
+export const NOTE = {
+  ar: barhi.translations['ar-AE']!,
+  en: barhi.translations.en!,
+  egy: barhi.translations['ar-EG']!,
+  hi: barhi.translations.hi!,
+  seconds: barhi.audio?.seconds ?? 4,
+}
+export const SUMMARY = extractSummary(NOTE.ar)!
+export const QUESTION = 'What’s ready this week?'
