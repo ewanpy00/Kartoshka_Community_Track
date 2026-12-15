@@ -226,9 +226,9 @@
   width: 1120px;
   margin: 0 0 0 -560px;
   text-align: center;
-  font-size: 22px;
+  font-size: 27px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--ink);
   animation: f-rise 0.7s var(--ease) both;
 }
@@ -1205,7 +1205,7 @@
   margin: 0;
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 25px;
+  font-size: 28px;
   line-height: 1.25;
 }
 .f-mid-small {
@@ -1912,4 +1912,96 @@
 }
 .f-promise-roles span:nth-child(3) {
   animation-delay: 3s;
+}
+
+/* the family page in the phone: the farm's frame with its three actions */
+.f-family {
+  position: relative;
+  height: 100%;
+  color: #fff;
+}
+.f-family > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f-family::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(30, 17, 12, 0.25), rgba(30, 17, 12, 0.88) 55%);
+}
+.f-family-inner {
+  position: absolute;
+  inset: auto 16px 22px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.f-family-inner > strong {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.f-family-inner .f-ar-name {
+  font-size: 15px;
+  opacity: 0.9;
+}
+.f-family-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.f-btn.on-dark {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* what the assistant heard: Salem's words, then their meaning */
+.f-heard .f-ar {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.6;
+}
+.f-heard-en {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.f-mid-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--brand);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.f-mid-card .f-fields .f-field {
+  animation-delay: 0s;
+}
+.f-tr {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* the cover: sound is part of the film */
+.f-sound-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
 }

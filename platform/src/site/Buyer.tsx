@@ -426,6 +426,7 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
   const farm = store.farms.find((item) => item.id === farmId)
   const actions = useHarvestActions(buyerId)
   const tourSection = useRef<HTMLElement>(null)
+  const palmSection = useRef<HTMLElement>(null)
   const legacyTour = store.ui[buyerId].farmTab === '3d'
   useEffect(() => {
     if (legacyTour) tourSection.current?.scrollIntoView({ behavior: 'smooth' })
@@ -462,26 +463,37 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
           <p className="ar" dir="rtl">
             {farm.nameAr} · {farm.farmerAr}
           </p>
-          <p>Growing dates. Sharing a little of home.</p>
+          <p>
+            {farm.farmer} grows dates in {farm.area}. Follow the family for harvest news, in your language.
+          </p>
+          {/* the three things a visitor comes for, on the farm's own frame */}
+          <div className="family-hero-actions">
+            <button
+              className={cls('btn btn-lg', following ? 'btn-on-dark' : 'btn-primary')}
+              aria-pressed={following}
+              onClick={() => store.toggleFollow(buyerId, farmId)}
+            >
+              {following ? '✓ Following' : 'Follow farm +'}
+            </button>
+            <button
+              className="btn btn-lg btn-on-dark"
+              onClick={() =>
+                mine?.status === 'approved' ? go({ screen: 'palm', farmId }) : palmSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+            >
+              <Icon name="palm" size={18} />
+              {mine?.status === 'approved' && mine.palm ? `Your palm #${mine.palm}` : mine?.status === 'pending' ? 'Palm requested' : 'Adopt a palm'}
+            </button>
+            <button className="btn btn-lg btn-on-dark" onClick={() => actions.explore(farmId)}>
+              <Icon name="cube" size={18} /> Walk the farm in 3D
+            </button>
+          </div>
         </div>
       </header>
-      <div className="container family-introduction">
-        <div>
-          <span className="eyebrow">Meet {farm.farmer.split(' ')[0]}’s family</span>
-          <p>
-            {farm.farmer} grows dates in {farm.area}. Follow the family for harvest news and everyday moments, in your language.
-          </p>
-        </div>
-        <button
-          className={cls('btn btn-lg', following ? 'btn-ghost' : 'btn-primary')}
-          aria-pressed={following}
-          onClick={() => store.toggleFollow(buyerId, farmId)}
-        >
-          {following ? '✓ Following this family' : 'Follow farm'}
-          {!following && <span aria-hidden="true"> +</span>}
-        </button>
-      </div>
       <div className="container family-sections">
+        <section ref={palmSection} className="family-palm" aria-label="Adopt a palm">
+          {mine ? <MyPalm farm={farm} adoption={mine} buyerId={buyerId} /> : <AdoptInvite farm={farm} buyerId={buyerId} />}
+        </section>
         <section className="family-latest">
           <div className="section-head">
             <div>
@@ -517,9 +529,6 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
           </h3>
           <div className="harvest-grid">{upcoming.map((update) => actions.card(update))}</div>
           {!upcoming.length && <p className="section-empty">The family hasn’t announced an upcoming harvest yet.</p>}
-        </section>
-        <section className="family-palm" aria-label="Adopt a palm">
-          {mine ? <MyPalm farm={farm} adoption={mine} buyerId={buyerId} /> : <AdoptInvite farm={farm} buyerId={buyerId} />}
         </section>
         <section ref={tourSection} className="grove-invitation">
           <FarmCover farm={farm} />

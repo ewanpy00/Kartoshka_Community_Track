@@ -441,7 +441,7 @@
   margin-top: 32px;
 }
 .family-hero {
-  height: 350px;
+  min-height: 400px;
   position: relative;
   color: white;
   overflow: hidden;
@@ -466,8 +466,29 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  height: 100%;
+  min-height: 400px;
+  padding-top: 36px;
+  padding-bottom: 36px;
   justify-content: center;
+}
+.family-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.family-hero-actions .btn {
+  gap: 8px;
+}
+.btn-on-dark {
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.btn-on-dark:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.2);
 }
 .family-back {
   color: var(--accent-pale);
@@ -480,7 +501,9 @@
   font-weight: 400;
 }
 .family-hero p {
-  font-size: 14px;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.6;
   color: #fbf2e4;
 }
 .family-hero .ar {
@@ -511,6 +534,9 @@
   gap: 52px;
   padding-top: 38px;
   padding-bottom: 54px;
+}
+.family-palm {
+  scroll-margin-top: calc(var(--header-h, 64px) + 20px);
 }
 .family-latest {
   max-width: 720px;
@@ -774,8 +800,13 @@
     flex-direction: column;
     gap: 16px;
   }
-  .family-hero {
-    height: 310px;
+  .family-hero,
+  .family-hero-content {
+    min-height: 0;
+  }
+  .family-hero-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
   }
   .grove-invitation {
     grid-template-columns: 1fr;

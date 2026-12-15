@@ -28,20 +28,23 @@ The **Demo** button or footer link opens the closed-by-default side console with
 Every visit and every reload of the site starts with a full-screen offer to **Play the demo**; one click opens
 the film, the other goes to the site. The film is also under **Demo film** in the header.
 
-It runs about a minute and a half. Salem's WhatsApp is on the left, Anna's phone on the right, and between them
-what Nakhlati does with each message. It follows the brief's year in Al Dhafra and shows only what the buyer
-journey has:
+It runs just under two minutes, one idea at a time, with a short caption for each. Salem's WhatsApp is on the
+left, Anna's phone on the right, and between them what Nakhlati does with each message:
 
 | Chapter | Scenes |
 | --- | --- |
 | December · Liwa Festival | the token opens the family page; Anna follows it |
-| Between visits | a voice note “tell the followers …” becomes a post in every follower's feed · adopt a palm, approved with one tap |
-| July · Harvest | the voice note read by the assistant (variety, stage, quantity, timing) · the update in three languages, the palm turns ripe · pickup or delivery |
-| By voice | the list of what Salem can say and what each does on the family page |
+| Between visits | Salem's voice note becomes a post for every follower · Anna adopts a palm, approved with one tap |
+| July · Harvest | Salem's harvest voice note, and what the assistant hears in it · the update in three languages, the palm turns ripe · pickup or delivery |
+| By voice | what Salem can say and what each does on the farm page |
+
+It has sound: Salem's two voice notes are his recorded Emirati narrations of the same seeded updates the site
+plays (`h4`, `h6`), heard while he holds the mic; taps, messages and notifications have short effects
+synthesised in the browser (`src/film/sound.ts`). **M** mutes.
 
 The 3D grove is part of the site (“See in the farm”, “Explore the illustrated farm”) but not of the film.
 
-It is drawn live from a clock, not recorded: **Space** play/pause, **← →** scenes, **R** restart, **F** full
+It is drawn live from a clock, not recorded: **Space** play/pause, **← →** scenes, **M** sound, **R** restart, **F** full
 screen, **Esc** back to the site. The controls hide while it plays. The 1600 × 900 stage scales to any screen,
 so a screen recording of it in full screen gives a video file. The words and timings are in
 `src/film/script.ts`; the farm, the voice notes, the commands and their extraction come from the platform's

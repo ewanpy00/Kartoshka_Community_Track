@@ -9,7 +9,7 @@
  * Edit the words here; timings are in milliseconds from the start of each scene.
  */
 import { extractSummary } from '../data/extract'
-import { COMMAND_PRESETS, FARMER_PRESETS } from '../data/phrases'
+import { FARMER_PRESETS } from '../data/phrases'
 import { FARMS, UPDATES } from '../data/seed'
 
 export type SceneId = 'intro' | 'promise' | 'token' | 'news' | 'adopt' | 'approve' | 'voice' | 'broadcast' | 'pickup' | 'commands' | 'outro'
@@ -18,7 +18,8 @@ export interface Scene {
   id: SceneId
   ms: number
   chapter: number
-  caption?: string
+  /** What the narrator line says, and from when (ms into the scene). One short line at a time. */
+  captions?: [number, string][]
 }
 
 export const CHAPTERS = [
@@ -29,57 +30,78 @@ export const CHAPTERS = [
   { title: 'All year', when: 'By voice' },
 ]
 
+/**
+ * One idea per moment, slow enough to read: each caption stays on screen for at
+ * least four seconds, and the screens show only what that caption talks about.
+ */
 export const SCENES: Scene[] = [
-  { id: 'intro', ms: 6500, chapter: 0 },
-  // what the product is, and what it is not, before the story starts
-  { id: 'promise', ms: 6000, chapter: 0 },
+  { id: 'intro', ms: 6000, chapter: 0 },
+  { id: 'promise', ms: 7000, chapter: 0 },
   {
     id: 'token',
-    ms: 8000,
+    ms: 10000,
     chapter: 1,
-    caption: 'At Liwa Festival Anna scans Oasis Farm’s token. The family’s page opens and she follows it. No app, no account.',
+    captions: [
+      [0, 'At Liwa Festival, Anna scans the farm’s token.'],
+      [3200, 'The family’s page opens. One tap, and she follows them.'],
+    ],
   },
   {
     id: 'news',
-    ms: 9000,
+    ms: 13000,
     chapter: 2,
-    caption: 'Salem never opens a website. A voice note to the followers is enough; the assistant posts it for each of them, in their language.',
+    captions: [
+      [0, 'Salem never opens a website. He just sends a voice note.'],
+      [6600, 'The assistant posts it for every follower, in their language.'],
+    ],
   },
   {
     id: 'adopt',
-    ms: 8000,
+    ms: 11000,
     chapter: 2,
-    caption: 'Anna adopts a palm. She picks Barhi, and the request reaches Salem on WhatsApp, in Arabic.',
+    captions: [
+      [0, 'Anna wants to be closer. She adopts a palm on the farm.'],
+      [6000, 'Her request reaches Salem on WhatsApp, in Arabic.'],
+    ],
   },
   {
     id: 'approve',
-    ms: 7000,
+    ms: 9000,
     chapter: 2,
-    caption: 'One tap from Salem. Palm #46 is hers, and it changes with every update from the farm.',
+    captions: [[0, 'One tap from Salem. Palm #46 is hers.']],
   },
   {
     id: 'voice',
-    ms: 9000,
+    ms: 12000,
     chapter: 3,
-    caption: 'July. A four-second voice note in Emirati Arabic. The assistant writes it down and picks out what matters.',
+    captions: [
+      [0, 'July. Another voice note from Salem.'],
+      [5600, 'The assistant hears which dates, how ripe, and when.'],
+    ],
   },
   {
     id: 'broadcast',
-    ms: 9000,
+    ms: 11000,
     chapter: 3,
-    caption: 'Every follower reads it in their own language. On Anna’s phone, palm #46 turns ripe and her 5 kg is boxed.',
+    captions: [
+      [0, 'Every follower reads it in their own language.'],
+      [3800, 'On Anna’s phone, palm #46 is ripe. Her dates are set aside.'],
+    ],
   },
   {
     id: 'pickup',
-    ms: 8000,
+    ms: 10000,
     chapter: 3,
-    caption: 'She chooses delivery to Dubai. Salem sees who, what and where, without leaving WhatsApp.',
+    captions: [
+      [0, 'Anna chooses how to get her dates.'],
+      [4200, 'Salem sees it on WhatsApp. Nothing else to check.'],
+    ],
   },
   {
     id: 'commands',
-    ms: 9000,
+    ms: 11000,
     chapter: 4,
-    caption: 'The whole family page runs this way: a few words in dialect, and the assistant does the rest.',
+    captions: [[0, 'That’s the whole farm page: a few words, and the assistant does the rest.']],
   },
   { id: 'outro', ms: 9000, chapter: 4 },
 ]
@@ -114,6 +136,7 @@ export const FOLLOWERS = 214
 /** Salem's July voice note: the same update the platform seeds, run through the same extractor. */
 const barhi = UPDATES.find((u) => u.id === 'h6')!
 export const NOTE = {
+  id: barhi.id,
   ar: barhi.translations['ar-AE']!,
   en: barhi.translations.en!,
   egy: barhi.translations['ar-EG']!,
@@ -123,8 +146,14 @@ export const NOTE = {
 export const SUMMARY = extractSummary(NOTE.ar)!
 export const QUESTION = 'What’s ready this week?'
 
-/** The voice command, taken from the platform's own command presets. */
-export const NEWS = COMMAND_PRESETS.find((p) => p.id === 'c_news')!
+/** Salem's March voice note for his followers: another seeded update, with its recording. */
+const pollination = UPDATES.find((u) => u.id === 'h4')!
+export const NEWS = {
+  id: pollination.id,
+  ar: pollination.translations['ar-AE']!,
+  en: pollination.translations.en!,
+}
+
 /** Other things Salem says, from the platform's phrasebook. */
 const said = (id: string) => FARMER_PRESETS.find((p) => p.id === id)!.t['ar-AE']!
 export const COMING = said('u_khalas')

@@ -150,6 +150,8 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     pause: <path d="M8 5.5v13M16 5.5v13" strokeWidth={3} />,
     restart: <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7" />,
     expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+    sound: <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
+    muted: <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5" />,
     play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
     pin: (
       <>
