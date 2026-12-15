@@ -10,7 +10,7 @@ import type { ModelClient } from './openrouter.ts'
 const transcript = 'عندي رطب خنيزي هالأسبوع، والكمية محدودة.'
 const extraction: Extraction = {
   language: 'ar', dialect: 'ar-AE', issues: [],
-  items: [{ product: 'dates', variety: 'khenaizi', original_product_name: 'رطب خنيزي', stage: 'rutab',
+  items: [{ product: 'dates', variety: 'khenaizi', original_product_name: 'رطب خنيزي', original_variety_name: 'خنيزي', stage: 'rutab',
     availability: 'available', quantity: { description: 'limited', value: null, unit: null },
     timing: { original: 'هالأسبوع', meaning: 'this_week' }, price: { amount: null, currency: null, per: null },
     fulfillment: null, source_quote: transcript }],

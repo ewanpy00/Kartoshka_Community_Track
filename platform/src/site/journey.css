@@ -1,0 +1,948 @@
+/* Buyer journey: a quiet family feed, with the grove as an optional encounter. */
+.journey-site {
+  background: var(--bg);
+}
+.journey-site .site-header {
+  background: rgba(244, 240, 235, 0.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+}
+.journey-site .site-header-inner {
+  max-width: 1240px;
+}
+.journey-site .site-nav {
+  gap: 12px;
+}
+.journey-site .site-nav button {
+  border-radius: 30px;
+  padding: 11px 20px;
+}
+.journey-site .site-nav button.on {
+  background: var(--brand);
+  color: white;
+}
+.journey-site .site-logo em {
+  font-style: normal;
+}
+.journey-site .demo-btn {
+  font-size: 11px;
+}
+.journey-site .container {
+  max-width: 1120px;
+}
+.journey-page {
+  padding-bottom: 48px;
+}
+.journey-intro {
+  padding-top: 58px;
+  padding-bottom: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+.journey-intro h1,
+.explore-intro h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.6vw, 58px);
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  color: var(--brand);
+  margin: 16px 0;
+}
+.journey-intro h1 em,
+.explore-intro h1 em {
+  font-weight: 400;
+  color: var(--clay);
+}
+.journey-intro p,
+.explore-intro p {
+  color: var(--ink-2);
+  line-height: 1.7;
+  max-width: 560px;
+  font-size: 15px;
+}
+.journey-site .eyebrow {
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.intro-palm {
+  min-width: 210px;
+  min-height: 220px;
+  background: var(--accent-soft);
+  color: var(--brand);
+  border-radius: 120px 120px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transform: rotate(3deg);
+}
+.intro-palm span {
+  font-family: var(--serif);
+  font-style: italic;
+  text-align: center;
+  font-size: 17px;
+}
+.journey-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 700px) minmax(230px, 1fr);
+  gap: 54px;
+  align-items: start;
+}
+.journey-feed {
+  min-width: 0;
+}
+.farm-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.farm-filter-chip {
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 28px;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.farm-filter-chip.on {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: var(--brand-line);
+}
+.journey-site .section-head h2,
+.family-sections h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 27px;
+  color: var(--brand);
+  line-height: 1.25;
+}
+.harvest-stream {
+  display: grid;
+  gap: 20px;
+  margin-top: 16px;
+}
+.harvest-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 4px 18px #3c190a12;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.harvest-byline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.farm-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: start;
+  min-width: 0;
+}
+.farm-identity strong {
+  display: block;
+  font-size: 13px;
+}
+.farm-identity small,
+.family-link small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.family-avatar {
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: var(--indigo-soft);
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+}
+.harvest-byline time {
+  font-size: 10px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.harvest-heading {
+  position: relative;
+  padding-right: 105px;
+}
+.harvest-heading h3 {
+  margin: 3px 0 0;
+  font-family: 'Fraunces', 'Noto Naskh Arabic', Georgia, serif;
+  font-size: 29px;
+  font-weight: 400;
+  color: var(--brand);
+}
+.harvest-heading .pill {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+}
+.harvest-facts {
+  font-size: 12px;
+  color: var(--clay);
+  line-height: 1.7;
+}
+.harvest-card blockquote {
+  margin: 0;
+  padding: 14px 17px;
+  border-inline-start: 2px solid var(--accent);
+  background: #faf3ea;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.harvest-card blockquote[dir='rtl'] {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  border-radius: 8px 0 0 8px;
+}
+.harvest-audio {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.harvest-audio .listen {
+  color: var(--brand);
+}
+.harvest-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.harvest-card-actions:empty {
+  display: none;
+}
+.harvest-card-actions .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.harvest-card-actions .btn {
+  min-height: 42px;
+  font-size: 12px;
+  gap: 18px;
+}
+.harvest-note {
+  font-size: 11px;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+.harvest-original {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.journey-aside {
+  padding-top: 4px;
+  display: grid;
+  gap: 32px;
+}
+.aside-note {
+  padding: 25px;
+  background: var(--brand-soft);
+  border-radius: 14px;
+}
+.aside-note h2 {
+  margin: 12px 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--brand);
+}
+.aside-note p {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+.journey-aside section > h3 {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0 0 12px;
+  color: var(--ink-2);
+}
+.family-link {
+  display: flex;
+  width: 100%;
+  text-align: start;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.family-link strong {
+  font-size: 12px;
+}
+.family-link > span:last-child {
+  margin-left: auto;
+}
+.discover-section {
+  margin-top: 65px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.discover-section .section-head {
+  margin-bottom: 22px;
+}
+.family-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.family-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  overflow: hidden;
+  min-width: 0;
+}
+.family-cover {
+  display: block;
+  width: 100%;
+  height: 185px;
+  position: relative;
+  overflow: hidden;
+}
+.family-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+.family-cover:hover img {
+  transform: scale(1.04);
+}
+.family-cover span {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  background: #fffdfaed;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 10px;
+  color: var(--brand);
+}
+.family-card-body {
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+.family-card-body .eyebrow {
+  color: var(--clay);
+  font-size: 9px;
+}
+.family-name {
+  text-align: start;
+}
+.family-name h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--brand);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.family-name h3 span {
+  font-size: 17px;
+}
+.family-card-body p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.family-card-body .btn {
+  justify-self: start;
+  font-size: 12px;
+  min-height: 40px;
+}
+.journey-empty {
+  padding: 42px 24px;
+  border: 1px dashed var(--brand-line);
+  border-radius: 16px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  color: var(--brand);
+  background: var(--bg);
+}
+.journey-empty p {
+  max-width: 460px;
+  color: var(--ink-2);
+  line-height: 1.8;
+  font-size: 14px;
+}
+.journey-empty h2,
+.journey-empty h3 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  margin: 0;
+}
+.explore-page {
+  padding-top: 52px;
+}
+.explore-intro {
+  margin-bottom: 30px;
+}
+.journey-search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px 18px;
+  background: var(--paper);
+  margin-bottom: 18px;
+  max-width: 660px;
+  color: var(--brand);
+}
+.journey-search input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  min-width: 0;
+}
+.journey-search:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.explore-page > .small {
+  margin-top: 32px;
+}
+.family-hero {
+  height: 350px;
+  position: relative;
+  color: white;
+  overflow: hidden;
+  background: var(--brand);
+}
+.family-hero > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.family-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #1e110ccf, #1e110c70);
+}
+.family-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  height: 100%;
+  justify-content: center;
+}
+.family-back {
+  color: var(--accent-pale);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.family-hero h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.family-hero p {
+  font-size: 14px;
+  color: #fbf2e4;
+}
+.family-hero .ar {
+  font-size: 22px;
+}
+.family-introduction {
+  padding-top: 28px;
+  padding-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.family-introduction p {
+  max-width: 620px;
+  line-height: 1.8;
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-top: 8px;
+}
+.family-introduction > button {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.family-sections {
+  display: grid;
+  gap: 52px;
+  padding-top: 38px;
+  padding-bottom: 54px;
+}
+.family-latest {
+  max-width: 720px;
+}
+.harvest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.harvest-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 22px 0 15px;
+}
+.availability-dot {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.availability-dot.upcoming {
+  background: var(--indigo);
+}
+.section-empty {
+  font-size: 13px;
+  color: var(--ink-2);
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  line-height: 1.7;
+}
+.grove-invitation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--indigo-soft);
+  border-radius: 18px;
+  overflow: hidden;
+  scroll-margin-top: 100px;
+}
+.grove-invitation > img {
+  width: 100%;
+  height: 100%;
+  min-height: 310px;
+  object-fit: cover;
+}
+.grove-invitation > div {
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  justify-content: center;
+}
+.grove-invitation h2 {
+  font-size: 35px;
+}
+.grove-invitation p {
+  line-height: 1.8;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.grove-invitation small {
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.family-story {
+  max-width: 680px;
+  display: grid;
+  gap: 16px;
+}
+.family-story p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+.earlier-updates {
+  max-width: 720px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.earlier-updates > summary {
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 25px;
+  color: var(--brand);
+}
+.earlier-updates > summary span {
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  padding-left: 8px;
+  color: var(--ink-2);
+}
+.journey-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  padding-bottom: 25px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.journey-footer > strong {
+  color: var(--brand);
+}
+.prototype-note {
+  margin-left: auto;
+  font-size: 10px;
+}
+.prototype-note button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.harvest-dialog {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  padding: 0;
+  max-width: 620px;
+  width: calc(100% - 32px);
+  max-height: calc(100dvh - 40px);
+  color: var(--ink);
+}
+.harvest-dialog::backdrop {
+  background: #1e110ca6;
+  backdrop-filter: blur(5px);
+}
+.harvest-dialog-inner {
+  display: grid;
+  gap: 20px;
+  padding: 22px;
+}
+.harvest-dialog .harvest-card {
+  box-shadow: none;
+}
+.tour-fallback {
+  position: fixed;
+  z-index: 10000;
+  inset: 25%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 100vmax #1e110c66;
+  display: grid;
+  place-content: center;
+  gap: 20px;
+}
+.journey-tour-panel {
+  max-height: 46dvh;
+  overflow-y: auto;
+}
+.journey-tour-panel .harvest-card {
+  padding: 16px;
+  box-shadow: none;
+  border: 0;
+}
+.journey-tour-panel .harvest-byline {
+  padding-bottom: 8px;
+}
+.journey-tour-panel .harvest-card-actions {
+  display: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.journey-site button:focus-visible,
+.journey-site summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .journey-layout {
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 26px;
+  }
+  .family-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journey-site .site-nav button {
+    padding: 10px 12px;
+  }
+  .journey-site .site-actions {
+    gap: 8px;
+  }
+  .harvest-card {
+    padding: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .journey-site .container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .journey-intro {
+    padding-top: 34px;
+    padding-bottom: 30px;
+  }
+  .journey-intro h1 {
+    font-size: 38px;
+  }
+  .intro-palm {
+    display: none;
+  }
+  .journey-layout {
+    display: block;
+  }
+  .journey-aside {
+    display: none;
+  }
+  .journey-site .site-logo em {
+    display: none;
+  }
+  .journey-site .site-nav {
+    display: none;
+  }
+  .journey-site .mobile-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #fffdfaf5;
+    backdrop-filter: blur(12px);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .journey-site .mobile-nav .on {
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .journey-site .site-actions .me {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .journey-site .demo-btn {
+    display: none;
+  }
+  .family-grid,
+  .harvest-grid {
+    grid-template-columns: 1fr;
+  }
+  .family-cover {
+    height: 210px;
+  }
+  .discover-section {
+    margin-top: 38px;
+  }
+  .family-introduction {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .family-hero {
+    height: 310px;
+  }
+  .grove-invitation {
+    grid-template-columns: 1fr;
+  }
+  .grove-invitation > img {
+    height: 180px;
+    min-height: 0;
+  }
+  .grove-invitation > div {
+    padding: 25px;
+  }
+  .family-sections {
+    gap: 36px;
+  }
+  .harvest-card {
+    padding: 18px;
+    gap: 13px;
+  }
+  .harvest-byline time {
+    font-size: 9px;
+  }
+  .harvest-heading h3 {
+    font-size: 27px;
+  }
+  .farm-identity small {
+    max-width: 170px;
+  }
+  .harvest-card-actions .link {
+    font-size: 11px;
+  }
+  .journey-footer {
+    padding-bottom: 85px;
+    gap: 12px;
+  }
+  .prototype-note {
+    margin-left: 0;
+    width: 100%;
+  }
+  .harvest-dialog-inner {
+    padding: 15px;
+  }
+  .tour-fallback {
+    inset: 20% 8%;
+  }
+  .explore-page {
+    padding-top: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-site * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+/* Keep small editorial labels readable on both light and photographic surfaces. */
+.journey-site .eyebrow {
+  color: var(--clay);
+}
+.journey-site .family-hero .eyebrow {
+  color: var(--accent-pale);
+}
+@media (min-width: 901px) {
+  .journey-site .site-nav span {
+    display: inline;
+  }
+}
+.harvest-heading .harvest-history {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #efe8e0;
+  color: var(--ink-2);
+  font-size: 10px;
+}
+/* The palm relationship sits between the harvest and the illustrated grove. */
+.my-palm-stories {
+  margin-bottom: 25px;
+  display: grid;
+  gap: 10px;
+}
+.my-palm-shortcut {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 13px;
+  background: var(--accent-soft);
+  text-align: start;
+}
+.my-palm-shortcut .family-avatar {
+  background: var(--accent-pale);
+}
+.my-palm-shortcut strong {
+  display: block;
+  font-size: 13px;
+  color: var(--brand);
+}
+.my-palm-shortcut small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 5px;
+}
+.my-palm-shortcut > span:last-child {
+  margin-left: auto;
+  color: var(--brand);
+}
+.recorded-update {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.recorded-update-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  color: var(--brand);
+  min-height: 28px;
+  flex-shrink: 0;
+}
+.recorded-update-toggle > span:first-child {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand);
+  color: white;
+  font-size: 10px;
+}
+.recorded-update input[type='range'] {
+  min-width: 40px;
+  flex: 1;
+  width: 60px;
+  height: 18px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.recorded-update-time {
+  font-size: 10px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.recorded-update-error {
+  width: 100%;
+  font-size: 11px;
+  color: var(--red);
+}
+.harvest-original .recorded-update {
+  margin-top: 14px;
+}
+.harvest-audio > .recorded-update {
+  flex-basis: 100%;
+}
+.recorded-update-kind {
+  font-size: 9px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}

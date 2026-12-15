@@ -244,7 +244,8 @@ export interface Notification {
 }
 
 export type BuyerScreen = 'home' | 'feed' | 'explore' | 'farm' | 'chats' | 'orders' | 'palm'
-export type FarmTab = 'overview' | 'posts' | 'reviews'
+/** '3d' is kept for old links: it scrolls the farm page to the grove. */
+export type FarmTab = 'overview' | 'posts' | '3d' | 'reviews'
 
 export interface BuyerUi {
   onboarded: boolean

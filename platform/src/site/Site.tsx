@@ -1,40 +1,33 @@
 import { useState } from 'react'
-import { fmtDate, fmtTime, LANG_NAME } from '../data/i18n'
+import { fmtTime, LANG_NAME } from '../data/i18n'
 import { useStore } from '../store'
 import { FarmerWhatsApp } from '../components/FarmerWhatsApp'
 import { FarmStudio } from '../components/FarmStudio'
 import { EngineBadge } from '../components/Interpreter'
 import { CoopDashboard, ServerLog } from '../components/ServerPanel'
 import { cls, Icon, Phone } from '../components/ui'
-import { FarmPage, FarmsPage, FeedPage, HomePage, NotificationsMenu, OrdersPage, TokenPage } from './Buyer'
-import { MessagesPage } from './Messages'
+import { FarmPage, FarmsPage, HomePage, NotificationsMenu, PrototypeNote, TokenPage } from './Buyer'
 import { PalmPage } from './PalmPage'
 import { Film } from '../film/Film'
 import { DemoGate } from './DemoGate'
 import { go, navigate, parse, useRouteSync, useSite } from './router'
 
 const STEPS = [
-  'Header → Demo film: two minutes of one year, the farmer’s WhatsApp and the buyer’s phone side by side.',
-  'In the demo console (right), Salem taps 🎤 → Voice commands: post an offer, go live, pin a post or “tell Anna …”. The assistant turns the Arabic into a post, a broadcast or a reply to one buyer.',
-  'Open nakhlati/#/t/oasis (“I tapped a token”) and tap the token: Anna follows Oasis Farm and lands on its page.',
-  'Farm page → Adopt a palm: pick Barhi and ask Salem. In this console Salem taps ✅ on WhatsApp and the palm gets its number.',
-  'Open your palm: Barhi is rutab, so a box with your 5 kg stands at its foot. Choose pickup at the farm, the festival booth or delivery; Salem is told on WhatsApp.',
-  'In the demo console (right), Salem taps 🎤 on WhatsApp and sends the Khenaizi voice note. Switch to Omar: alert in Egyptian Arabic; Ravi: feed post in Hindi.',
-  'As Omar: Messages → “How much per kilo?”. Salem gets it in Emirati Arabic and answers with one button.',
-  'Ask as Anna and Omar, then let Salem reply without swiping: the bot asks who the reply is for.',
-  'Chat → “Request an order”. Salem confirms on WhatsApp; in Orders mark it picked up and leave a review.',
-  'Console → “+24 h”, ask again: the WhatsApp window is closed, so the bot uses a paid template.',
-  'In a chat press 🎤 → Speak (or Demo voice): transcript and Emirati Arabic translation appear while you talk.',
-  'For farmers → Farm Studio → Demo broadcast. As Omar open Oasis Farm → Posts: live captions in Egyptian Arabic.',
-  'Switch to Ravi and adopt a Khalas palm (Oasis Farm). In Farm Studio tap its stage on the ripeness board: kimri → khalal → rutab. The palm page and the buyer’s alerts follow each tap.',
+  'Header → Demo film: about a minute and a half of one year, the farmer’s WhatsApp and the buyer’s phone side by side.',
+  'Farm page → Adopt a palm: pick a variety and ask Salem. In Farmer’s WhatsApp Salem taps ✅ and the palm gets its number; open it to follow its stage and choose how to collect the dates.',
+  'In Farmer’s WhatsApp, 🎤 → Voice commands: “tell the followers …” becomes a post for every follower, in their language.',
+  'Open /#/t/oasis: the QR code takes a visitor directly to the family page. Follow the farm.',
+  'Farms I follow brings together updates from followed families. Use the farm chips to focus on one family.',
+  'Open a harvest. Read the same update in the detail view, or choose “See in the farm”.',
+  'In the illustrated grove, select a palm to open the same harvest card. Back to page returns to the buyer flow.',
+  'In Farmer’s WhatsApp, send a demo harvest note. Its update appears in the followed farm’s feed.',
+  'Use the profile menu to switch demo reader languages. Explore helps discover other families.',
+  'This browser demo uses illustrative data. Saved real WhatsApp records still need a separate approved-publication connection.',
 ]
 
 const NAV = [
-  ['home', 'palm', 'Home'],
-  ['explore', 'search', 'Farms'],
-  ['feed', 'feed', 'Feed'],
-  ['chats', 'chat', 'Messages'],
-  ['orders', 'bag', 'Orders'],
+  ['home', 'palm', 'Farms I follow'],
+  ['explore', 'search', 'Explore'],
 ] as const
 
 export function Site() {
@@ -45,16 +38,16 @@ export function Site() {
   const buyer = st.buyers.find((b) => b.id === buyerId)!
   const ui = st.ui[buyerId]
   const [menu, setMenu] = useState<'none' | 'bell' | 'me'>('none')
-  // every visit and every reload starts with the offer to play the demo film
-  const [gate, setGate] = useState(() => parse(window.location.hash.replace(/^#/, '') || '/').section !== 'film')
   const unread = st.notifications.filter((n) => n.buyerId === buyerId && !n.read).length
   const isBuyer = site.section === 'buyer'
   const active = (screen: string) => isBuyer && ui.screen === screen
+  // every visit and every reload starts with the offer to play the demo film
+  const [gate, setGate] = useState(() => parse(window.location.hash.replace(/^#/, '') || '/').section !== 'film')
 
   if (site.section === 'film') return <Film />
 
   return (
-    <div className={cls('site', site.consoleOpen && 'console-open')}>
+    <div className={cls('site journey-site', site.consoleOpen && 'console-open')}>
       {gate && <DemoGate onClose={() => setGate(false)} />}
       <header className="site-header">
         <div className="site-header-inner">
@@ -63,23 +56,22 @@ export function Site() {
             <span>Nakhlati</span>
             <em>نخلتي</em>
           </button>
-          <nav className="site-nav">
+          <nav className="site-nav" aria-label="Main navigation">
             {NAV.map(([screen, icon, label]) => (
-              <button key={screen} className={cls(active(screen) && 'on')} onClick={() => go({ screen })}>
+              <button
+                key={screen}
+                className={cls(active(screen) && 'on')}
+                aria-current={active(screen) ? 'page' : undefined}
+                onClick={() => go({ screen })}
+              >
                 <Icon name={icon} size={18} />
                 <span>{label}</span>
               </button>
             ))}
           </nav>
           <div className="site-actions">
-            <button className="nav-link hide-sm film-link" onClick={() => navigate('/film')} title="A 70-second film of one year, from the farmer’s and the buyer’s side">
+            <button className="nav-link hide-sm film-link" onClick={() => navigate('/film')} title="The demo: one year, from the farmer’s and the buyer’s side">
               <Icon name="play" size={14} /> Demo film
-            </button>
-            <button className={cls('nav-link', site.section === 'studio' && 'on')} onClick={() => navigate('/studio')}>
-              For farmers
-            </button>
-            <button className={cls('nav-link hide-sm', site.section === 'coop' && 'on')} onClick={() => navigate('/coop')}>
-              Co-op
             </button>
             <div className="menu-anchor">
               <button
@@ -98,7 +90,7 @@ export function Site() {
             <div className="menu-anchor">
               <button className="me" onClick={() => setMenu(menu === 'me' ? 'none' : 'me')}>
                 <span className="avatar avatar-sm">{buyer.name[0]}</span>
-                <span className="hide-sm">
+                <span>
                   {buyer.name} <span className="muted">· {buyer.langLabel}</span>
                 </span>
                 <span className="caret">▾</span>
@@ -107,7 +99,7 @@ export function Site() {
                 <>
                   <div className="menu-backdrop" onClick={() => setMenu('none')} />
                   <div className="menu me-menu">
-                    <div className="small muted">Demo personas — switch who is browsing</div>
+                    <div className="small muted">Reading language · demo profiles</div>
                     {st.buyers.map((b) => (
                       <button
                         key={b.id}
@@ -157,7 +149,8 @@ export function Site() {
             <div className="studio-intro">
               <h1 className="page-title">Farm Studio</h1>
               <p className="small muted">
-                The farmer’s own page. Salem opens it from a link the WhatsApp bot sends — big buttons, Arabic first, voice instead of typing.
+                The farmer’s own page. Salem opens it from a link the WhatsApp bot sends — big buttons, Arabic first, voice instead of
+                typing.
               </p>
             </div>
             <FarmStudio />
@@ -169,31 +162,26 @@ export function Site() {
           </div>
         )}
         {isBuyer && ui.screen === 'home' && <HomePage buyerId={buyerId} />}
-        {isBuyer && ui.screen === 'feed' && <FeedPage buyerId={buyerId} />}
+        {isBuyer && ['feed', 'chats', 'orders'].includes(ui.screen) && <HomePage buyerId={buyerId} />}
         {isBuyer && ui.screen === 'explore' && <FarmsPage buyerId={buyerId} />}
         {isBuyer && ui.screen === 'farm' && <FarmPage buyerId={buyerId} farmId={ui.farmId} />}
-        {isBuyer && ui.screen === 'chats' && <MessagesPage buyerId={buyerId} />}
-        {isBuyer && ui.screen === 'orders' && <OrdersPage buyerId={buyerId} />}
         {isBuyer && ui.screen === 'palm' && <PalmPage buyerId={buyerId} farmId={ui.farmId} />}
       </main>
 
-      {!(isBuyer && ui.screen === 'chats') && site.section !== 'token' && (
-        <footer className="site-footer">
-          <div className="container row between wrap gap">
-            <div>
-              <strong>Nakhlati</strong> · dates from the farms of Al Dhafra, in your language
-            </div>
-            <div className="small muted">
-              Prototype · {fmtDate(st.now)} 2026, {fmtTime(st.now)} in Liwa · simulated data, browser speech-to-text, Claude translation when the server has
-              credentials
-            </div>
-          </div>
-        </footer>
-      )}
+      <footer className="journey-footer container">
+        <strong>Nakhlati · نخلتي</strong>
+        <span>A connection that grows beyond the season.</span>
+        <PrototypeNote />
+      </footer>
 
-      <nav className="mobile-nav">
+      <nav className="mobile-nav" aria-label="Mobile navigation">
         {NAV.map(([screen, icon, label]) => (
-          <button key={screen} className={cls(active(screen) && 'on')} onClick={() => go({ screen })}>
+          <button
+            key={screen}
+            className={cls(active(screen) && 'on')}
+            aria-current={active(screen) ? 'page' : undefined}
+            onClick={() => go({ screen })}
+          >
             <Icon name={icon} />
             <span>{label}</span>
           </button>

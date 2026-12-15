@@ -6,6 +6,7 @@ export interface LanguageTarget {
   dialect?: string
   accent?: string
   voice?: string
+  delivery?: string
 }
 export interface LanguageSource {
   text?: string
@@ -41,6 +42,7 @@ function field(value: unknown, name: string, limit = 100): asserts value is stri
 function targetSettings(target: LanguageTarget): void {
   if (!target || typeof target !== 'object') throw new LanguageError('target is required')
   field(target.language, 'target.language')
+  if (target.delivery !== undefined) field(target.delivery, 'target.delivery', 1000)
   for (const name of ['dialect', 'accent', 'voice'] as const) {
     if (target[name] !== undefined) field(target[name], `target.${name}`)
   }
@@ -98,6 +100,7 @@ export class LanguageEngine {
       `Language: ${target.language}.`,
       target.dialect ? `Dialect: ${target.dialect}.` : '',
       target.accent ? `Pronunciation and regional accent: ${target.accent}.` : '',
+      target.delivery ? `Voice and delivery direction: ${target.delivery}` : '',
     ].filter(Boolean).join(' ')
     return this.client.synthesize(text, voice, instructions)
   }

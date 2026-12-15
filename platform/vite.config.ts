@@ -10,5 +10,5 @@ export default defineConfig(({ mode }) => {
   // Only the dev server reads it; it is never exposed to browser code.
   const env = loadEnv(mode, process.cwd(), ['ANTHROPIC_', 'OPENROUTER_', 'HARVEST_'])
   for (const [k, v] of Object.entries(env)) process.env[k] ??= v
-  return { plugins: [react(), interpreterPlugin(), harvestPlugin(), languagePlugin()] }
+  return { optimizeDeps: { include: ['@react-three/rapier', '@dimforge/rapier3d-compat'] }, plugins: [react(), interpreterPlugin(), harvestPlugin(), languagePlugin()] }
 })

@@ -1,0 +1,34 @@
+{
+  "generated_on": "2026-12-15",
+  "tool": "Built-in image_gen",
+  "common_prompt": "Use case: illustration-story. Create a finished wide landscape illustration, intended as a calm website cover and GitHub README image for Nakhlati, a connection between family date farms in Al Dhafra and festival visitors. Aspect ratio 3:2. Sophisticated minimal editorial illustration with large organic shapes, restrained paper-cut layering, subtle matte texture, no stippling, no intricate line engraving, no tiny decorative details. Color palette strictly warm ivory #FBF7EE, deep palm green #164F43, soft sage #E3EFE9, pale sand #F6DFAB, muted bark gold #916526. Quiet, welcoming, contemporary. Sparse composition, generous breathing room, clear silhouettes readable at thumbnail size, focal elements in central 60% for responsive crops. No text, letters, logos, watermarks, interface, borders, photorealism, 3D rendering, ornate buildings, busy crowd, or dramatic orange lighting. Depict an illustrative place, no claim to a real mapped farm. ",
+  "assets": {
+    "oasis": {
+      "subject_prompt": "Subject: a simple Liwa date-palm grove viewed straight down a gently curving sandy path. Five elegantly simplified mature date palms frame the path, a few small dark date bunches, a low dune at the horizon and one quiet shaded sitting ledge tucked to the side. An intimate family oasis, peaceful morning, predominantly palm green and cream. Keep the sky clean and the orchard very sparse. No river or flowing canal.",
+      "saved_paths": [
+        "assets/date-farm.jpg",
+        "platform/public/img/date-farm.jpg",
+        "platform/public/img/farms/oasis.jpg"
+      ]
+    },
+    "hamim": {
+      "subject_prompt": "Subject: an open desert-edge date farm in Hamim. Distinct composition: three tall date palms cluster on the RIGHT half, sweeping smooth pale-sand dunes occupy the LEFT, one small woven harvest basket rests under the nearest palm. View from slightly below the crowns. A broad clean ivory sky and simple sage shadows. More open and airy than a walled garden. Restrained golden date bunches. No buildings or water features.",
+      "saved_paths": [
+        "platform/public/img/farms/hamim.jpg"
+      ]
+    },
+    "mezairaa": {
+      "subject_prompt": "Subject: a small date garden in Mezaira'a with a low sand-colored plaster garden wall crossing the lower third, a simple open rectangular gate LEFT of centre, three younger palm trees beyond it, a mature palm partially entering from the LEFT edge, and low rounded sage planting beds. The garden is viewed obliquely from the entrance at ground level, not isometric. Small-scale, sheltered, intimate. Emphasize cream plaster, deep green foliage and flat matte shapes. No towers, no mosque domes, no ornate arches, no river.",
+      "saved_paths": [
+        "platform/public/img/farms/mezairaa.jpg"
+      ]
+    },
+    "festival": {
+      "subject_prompt": "Subject: a quiet connection at a Liwa date stall, shown as a minimal still life with NO people or hands. One plain shaded market stall, a woven basket with a few dates, and a small unlettered cream card bearing only a simple palm silhouette on the counter. Two distant palms and a low dune suggest Al Dhafra. The composition focuses on the counter and the basket, with lots of clean ivory space, no other stalls, no crowd, no text and no code-like QR pattern. Gentle and human in feeling, contemporary local craft rather than tourism spectacle.",
+      "saved_paths": [
+        "assets/liwa-festival.jpg",
+        "platform/public/img/liwa-festival.jpg"
+      ]
+    }
+  }
+}

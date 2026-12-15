@@ -6,36 +6,40 @@ page has its own address, so the NFC token, alerts and WhatsApp messages can lin
 
 | Address | Page |
 | --- | --- |
-| `#/` | Home: what is ripe right now, the farms, how it works, latest posts |
-| `#/t/oasis` | The page a visitor's phone opens from the farm's NFC token at Liwa Festival |
-| `#/farms` | Search across all farms (“Where can I get Barhi right now?”) |
-| `#/farm/oasis` (`/posts`, `/reviews`) | Farm page: banner, tabs, adopt a palm, sidebar with varieties + ripeness alerts, trust |
+| `#/` | **Farms I follow**: latest updates from followed families, farm filters, and suggestions below the feed |
+| `#/farms` | **Explore**: search by family, farm, location or date variety; filter available harvests or followed farms |
+| `#/farm/oasis` | A continuous family page: introduction, follow, latest update, available/upcoming harvests, optional illustrated grove, story and earlier updates |
+| `#/t/oasis` | Direct QR/NFC landing on the family page; following is an explicit choice |
+| `#/palm/oasis` | **Your palm**: the palm the farmer gave you, its stage from the farm's own updates, and how to collect its dates |
 | `#/film` | **The demo film**: one year of one farm and one buyer, both sides at once, played like a video |
-| `#/palm/oasis` | The buyer's adopted palm: its stage, the farmer's notes about it, and how to collect the harvest |
-| `#/feed` | Posts from followed farms, with a sidebar of farms, ripe varieties and alerts |
-| `#/messages/<id>` | Two-pane chat with the farmer: text, voice with live translation, order requests |
-| `#/orders` | Orders and reviews |
-| `#/studio` | **Farm Studio**, the farmer's page: composer, Majlis Live, ripeness board, posts |
-| `#/coop` | Co-op dashboard |
+| `#/studio` | Farmer demo tools |
+| `#/coop` | Co-op demo tools |
 
-The **Demo** button opens a side console with what is not part of the website: the farmer's **WhatsApp**
-(simulated), the **Nakhlati server log**, the walkthrough, `+24 h` and `Reset`. The avatar menu switches the
-demo buyer: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi).
+The buyer navigation has two destinations: **Farms I follow** and **Explore**. A shared harvest card opens the same detail view from every buyer page. “See in the farm” opens the illustrated 3D grove with that variety selected; the selected palm uses the same card. Back to page or Escape closes the tour. The 3D bundle loads only on demand, and failure leaves the update interface accessible. The scene illustrates a grove and does not claim to map actual farm trees.
+
+Legacy feed, message and order links return to Farms I follow. Existing farm subsection URLs open the continuous farm page; `/3d` scrolls to its illustrated-grove section. Orders, reviews and live broadcasts are not part of the main buyer journey. **Adopt a palm** sits on the family page beside the grove section. The buyer picks a variety and asks the farmer; the request reaches the farmer's WhatsApp in Arabic with two buttons. Once it is a yes, the palm gets its number (#46 on a farm of 240 palms), follows the variety's stage from the farmer's own updates, and shows a box of the buyer's 5 kg when the dates are ripe. The buyer then picks pickup at the farm, at the festival booth or delivery, and the farmer is told on WhatsApp. In the 3D grove the palm wears a gold ring. Farms I follow keeps a shortcut to it.
+
+The **Demo** button or footer link opens the closed-by-default side console with the simulated farmer’s WhatsApp, server log, walkthrough, `+24 h` and `Reset`. The profile menu switches demo readers: Anna (English), Omar (Egyptian Arabic) and Ravi (Hindi). Following choices persist locally for each demo reader.
+
+**Data boundary:** buyer cards currently use the browser prototype store and illustrative families. The separate real WhatsApp backend saves audio, extraction and review revisions on disk. Those private records are not automatically published into this frontend. A future buyer API must project approved records only, map real farm identities, and supply translated product/variety labels and updates. Do not expose inbox records or original Base64 audio through a public listing endpoint.
 
 ## The demo film (`#/film`)
 
 Every visit and every reload of the site starts with a full-screen offer to **Play the demo**; one click opens
 the film, the other goes to the site. The film is also under **Demo film** in the header.
 
-It runs about two minutes. Salem's WhatsApp is on the left, Anna's phone on the right, and between them what
-Nakhlati does with each message. It follows the brief's year in Al Dhafra and shows every part of the platform:
+It runs about a minute and a half. Salem's WhatsApp is on the left, Anna's phone on the right, and between them
+what Nakhlati does with each message. It follows the brief's year in Al Dhafra and shows only what the buyer
+journey has:
 
 | Chapter | Scenes |
 | --- | --- |
-| December · Liwa Festival | the token opens the farm page and follows the farm |
-| Between visits | voice command → offer post for every follower · voice command → Majlis Live with translated captions · adopt a palm, approved with one tap |
-| July · Harvest | the voice note read by the assistant (variety, stage, quantity, timing) · the update in three languages, the palm turns ripe · the assistant answers “what’s ready” · pickup or delivery · a question only Salem can answer, answered with “tell Anna …” |
-| All year | an order confirmed with one tap and a verified review · the co-op overview · the list of voice commands |
+| December · Liwa Festival | the token opens the family page; Anna follows it |
+| Between visits | a voice note “tell the followers …” becomes a post in every follower's feed · adopt a palm, approved with one tap |
+| July · Harvest | the voice note read by the assistant (variety, stage, quantity, timing) · the update in three languages, the palm turns ripe · pickup or delivery |
+| By voice | the list of what Salem can say and what each does on the family page |
+
+The 3D grove is part of the site (“See in the farm”, “Explore the illustrated farm”) but not of the film.
 
 It is drawn live from a clock, not recorded: **Space** play/pause, **← →** scenes, **R** restart, **F** full
 screen, **Esc** back to the site. The controls hide while it plays. The 1600 × 900 stage scales to any screen,
@@ -45,21 +49,22 @@ own seed data, phrasebook and extractor.
 
 ## Voice commands on WhatsApp
 
-Everything Salem can do on the farm page can be said in a voice note. The assistant reads the Emirati Arabic,
-decides what it is and who needs it (`detectCommand` in `src/data/extract.ts`, handled in `farmerSend`):
+The farmer runs the family page by voice. The assistant reads the Emirati Arabic and decides what it is and who
+needs it (`detectCommand` and `extractSummary` in `src/data/extract.ts`, handled in `farmerSend`):
 
 | Said | Done |
 | --- | --- |
-| «البرحي رطب هالأسبوع وايد» | harvest update: status, palms and alerts change, every follower is told in their language |
-| «نزّل عرض: الخلاص بعشرين درهم للكيلو لين الخميس» | offer post on the farm page, followers notified |
-| «قول للمتابعين: …» | news post, followers notified |
-| «افتح بث من المزرعة» | Majlis Live: the bot sends a start button, captions are translated per viewer |
-| «ثبّت آخر منشور» | the latest post is pinned |
-| «قول لآنا: …» / «رد على عمر: …» | the rest goes only to that buyer, translated |
-| anything else | a reply to the open question, or the farm diary |
+| «البرحي رطب هالأسبوع وايد» | harvest update: “Reported available”, palms and alerts change, every follower told in their language |
+| «الخلاص بدا يرطب، بعد أسبوعين بيكون وايد» | “Coming up” on the family page |
+| «البرحي خلص هالموسم» | sold out |
+| «قول للمتابعين: …» | a note from the family in every follower's feed |
+| ✅ on a palm request | the buyer gets their palm |
+| anything else | a reply to an open question, or the farm diary |
 
-In the demo console, 🎤 → **Voice commands** sends each of them. In the full product an LLM classifies the
-intent; the rules cover the short forms used in the demo.
+The store also understands «نزّل عرض: …» (offer), «افتح بث» (Majlis Live), «ثبّت آخر منشور» (pin) and
+«قول لآنا: …» (a reply to one buyer). They are kept for Farm Studio and later, but are not in the buyer journey
+or the film. In the demo console, 🎤 → **Voice commands** sends the follower note. In the full product an LLM
+classifies the intent; the rules cover the short forms used in the demo.
 
 ## WhatsApp voice-note ingestion
 
@@ -156,3 +161,21 @@ Tokens are at the top of `src/index.css`; `src/site/theme.css` holds the type an
 - `src/components/Interpreter.tsx` — the record → transcript → translation sheet
 - `src/components/FarmerWhatsApp.tsx` — farmer's WhatsApp
 - `src/components/ServerPanel.tsx` — server log and co-op dashboard
+
+## Generated update audio
+
+Six selected sample updates have one narration each in local Emirati Arabic: the festival welcome, pollination, Khenaizi ripening, Barhi availability, Khalas ripening and Saturday visiting hours. `config/update-audio.json` controls which updates have audio; the other updates remain text-only. The voice profile uses `Algenib`, a male gravelly voice, directed as a warm elderly Emirati man from Al Dhafra speaking naturally and slowly. Only the exact original Emirati text is read. Translated text remains available for readers, but the audio stays Emirati Arabic in every language view.
+
+Clips are generated through the configured OpenRouter speech model, compressed to MP3 under `public/audio/updates/`, and indexed in `src/data/update-audio.json`. The same player is used on feed cards, family pages, harvest details and the 3D harvest panel. These are labelled AI narration, not recordings of the real farmer. The previous multilingual recordings were removed.
+
+The player supports play/pause, seeking, actual elapsed time and a playback error state. Starting another recording pauses the previous one. Edited original text never reuses a stale clip. Updates without a selected recording remain text-only. Private WhatsApp recordings are not part of this public demo collection.
+
+To generate missing or changed clips using `.env.local`, with Node 24, `ffmpeg` and `ffprobe` installed:
+
+```sh
+npm run audio:updates
+# Regenerate every clip even when its text/settings match:
+npm run audio:updates -- --force
+```
+
+`OPENROUTER_UPDATE_TTS_VOICE=Algenib` configures this update-specific voice separately from the generic language workflow. This makes paid OpenRouter calls. Generation resumes from completed files and saves the manifest after each clip. Model, voice, dialect, accent and age/delivery direction are included in the cache signature. Unused generated MP3 files are removed after a successful batch. The API key stays server-side. Generated files are included in the static production build.

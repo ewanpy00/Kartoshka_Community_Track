@@ -61,3 +61,17 @@ test('invalid input fails before making paid calls', async () => {
   await assert.rejects(engine.render({ source: { audio: { data: 'not-base64', format: 'wav' } }, target }), /base64/)
   assert.equal(calls.length, 0)
 })
+
+test('voice delivery directions reach speech unchanged and are bounded', async () => {
+  const { engine, calls } = fixture()
+  const delivery = 'An elderly Emirati man with a low, gently gravelly voice and natural local UAE pronunciation.'
+  await engine.speech('الخنيزي رطب هالأسبوع وايد.', {
+    language: 'ar', dialect: 'ar-AE', accent: 'Emirati Arabic', voice: 'Algenib', delivery,
+  })
+  const speech = calls[0].input as { text: string; voice: string; instructions: string }
+  assert.equal(speech.voice, 'Algenib')
+  assert.match(speech.instructions, /ar-AE/)
+  assert.ok(speech.instructions.includes(delivery))
+  await assert.rejects(engine.speech('مرحبا', { language: 'ar', delivery: 'x'.repeat(1001) }), /target.delivery/)
+  assert.equal(calls.length, 1)
+})

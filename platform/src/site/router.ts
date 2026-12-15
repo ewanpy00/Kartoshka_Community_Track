@@ -21,26 +21,26 @@ interface SiteState {
 export const useSite = create<SiteState>()(() => ({
   section: 'buyer',
   tokenFarm: 'oasis',
-  consoleOpen: typeof window !== 'undefined' && window.innerWidth >= 1500,
+  consoleOpen: false,
   consoleTab: 'wa',
 }))
 
-const TABS: FarmTab[] = ['overview', 'posts', 'reviews']
+const TABS: FarmTab[] = ['overview', 'posts', '3d', 'reviews']
 
 export function uiPath(ui: BuyerUi): string {
   switch (ui.screen) {
     case 'home':
       return '/'
     case 'feed':
-      return '/feed'
+      return '/'
     case 'explore':
       return '/farms'
     case 'farm':
-      return `/farm/${ui.farmId}${ui.farmTab !== 'overview' ? `/${ui.farmTab}` : ''}`
+      return `/farm/${ui.farmId}`
     case 'chats':
-      return ui.convId ? `/messages/${ui.convId}` : '/messages'
+      return '/'
     case 'orders':
-      return '/orders'
+      return '/'
     case 'palm':
       return `/palm/${ui.farmId}`
   }
@@ -59,25 +59,29 @@ export function parse(path: string): Parsed {
     case undefined:
       return { section: 'buyer', patch: { screen: 'home' } }
     case 'feed':
-      return { section: 'buyer', patch: { screen: 'feed' } }
+      return { section: 'buyer', patch: { screen: 'home' } }
     case 'farms':
       return { section: 'buyer', patch: { screen: 'explore' } }
     case 'farm':
       return {
         section: 'buyer',
-        patch: { screen: 'farm', farmId: b || 'oasis', farmTab: TABS.includes(c as FarmTab) ? (c as FarmTab) : 'overview' },
+        patch: {
+          screen: 'farm',
+          farmId: b || 'oasis',
+          farmTab: TABS.includes(c as FarmTab) ? (c as FarmTab) : 'overview',
+        },
       }
     case 'messages':
-      return { section: 'buyer', patch: { screen: 'chats', convId: b || undefined } }
+      return { section: 'buyer', patch: { screen: 'home' } }
     case 'orders':
-      return { section: 'buyer', patch: { screen: 'orders' } }
-    // the buyer's adopted palm at a farm
-    case 'palm':
-      return { section: 'buyer', patch: { screen: 'palm', farmId: b || 'oasis' } }
+      return { section: 'buyer', patch: { screen: 'home' } }
     case 'studio':
       return { section: 'studio' }
     case 'coop':
       return { section: 'coop' }
+    // the buyer's adopted palm on one farm
+    case 'palm':
+      return { section: 'buyer', patch: { screen: 'palm', farmId: b || 'oasis' } }
     // the demo film: both sides of one year, played like a video
     case 'film':
       return { section: 'film' }
@@ -109,14 +113,24 @@ export function useRouteSync() {
     const apply = () => {
       const path = current()
       const r = parse(path)
-      useSite.setState({ section: r.section, ...(r.tokenFarm ? { tokenFarm: r.tokenFarm } : {}) })
+      useSite.setState({
+        section: r.section,
+        ...(r.tokenFarm ? { tokenFarm: r.tokenFarm } : {}),
+      })
       if (r.patch) {
         const s = useStore.getState()
         const ui = s.ui[s.activeBuyerId]
         const patch = { ...r.patch }
-        if (patch.screen === 'chats' && patch.convId && !s.conversations.some((c) => c.id === patch.convId && c.buyerId === s.activeBuyerId))
+        if (
+          patch.screen === 'chats' &&
+          patch.convId &&
+          !s.conversations.some((c) => c.id === patch.convId && c.buyerId === s.activeBuyerId)
+        )
           patch.convId = undefined
-        if ((Object.keys(patch) as (keyof BuyerUi)[]).some((k) => ui[k] !== patch[k]) || (patch.screen === 'chats' && ui.convId !== patch.convId))
+        if (
+          (Object.keys(patch) as (keyof BuyerUi)[]).some((k) => ui[k] !== patch[k]) ||
+          (patch.screen === 'chats' && ui.convId !== patch.convId)
+        )
           s.setUi(s.activeBuyerId, { ...patch, convId: patch.convId })
       }
       // scroll to the top on a new page, but not when switching farm tabs

@@ -203,56 +203,16 @@ export const FARMER_PRESETS: FarmerPreset[] = [
  */
 export const COMMAND_PRESETS: FarmerPreset[] = [
   {
-    id: 'c_offer',
-    kind: 'command',
-    label: 'Post an offer: Khalas 20 AED/kg until Thursday',
-    audio: { seconds: 5 },
-    t: { 'ar-AE': 'نزّل عرض: الخلاص بعشرين درهم للكيلو لين الخميس.', en: 'Post an offer: Khalas at 20 dirhams a kilo until Thursday.' },
-    body: {
-      'ar-AE': 'الخلاص بعشرين درهم للكيلو لين الخميس.',
-      en: 'Khalas at 20 dirhams a kilo, until Thursday.',
-      'ar-EG': 'الخلاص بعشرين درهم للكيلو لحد الخميس.',
-      hi: 'गुरुवार तक ख़लास 20 दिरहम प्रति किलो।',
-    },
-  },
-  {
     id: 'c_news',
     kind: 'command',
-    label: 'Tell the followers: at Liwa Festival, booth 14',
-    audio: { seconds: 4 },
-    t: { 'ar-AE': 'قول للمتابعين: بنكون في مهرجان ليوا، الجناح ١٤.', en: 'Tell the followers: we’ll be at Liwa Festival, booth 14.' },
+    label: 'Tell the followers: pollination has started',
+    audio: { seconds: 5 },
+    t: { 'ar-AE': 'قول للمتابعين: بدينا التنبيت في النخل، وإن شاء الله الموسم زين.', en: 'Tell the followers: we’ve started pollinating the palms; God willing, a good season.' },
     body: {
-      'ar-AE': 'بنكون في مهرجان ليوا، الجناح ١٤.',
-      en: 'We’ll be at Liwa Festival, booth 14.',
-      'ar-EG': 'هنكون في مهرجان ليوا، جناح ١٤.',
-      hi: 'हम लिवा फ़ेस्टिवल में होंगे, बूथ 14।',
-    },
-  },
-  {
-    id: 'c_live',
-    kind: 'command',
-    label: 'Go live from the grove',
-    audio: { seconds: 2 },
-    t: { 'ar-AE': 'افتح بث من المزرعة.', en: 'Go live from the farm.' },
-  },
-  {
-    id: 'c_pin',
-    kind: 'command',
-    label: 'Pin the latest post',
-    audio: { seconds: 2 },
-    t: { 'ar-AE': 'ثبّت آخر منشور.', en: 'Pin the latest post.' },
-  },
-  {
-    id: 'c_reply',
-    kind: 'command',
-    label: 'Tell Anna: her box arrives Thursday',
-    audio: { seconds: 3 },
-    t: { 'ar-AE': 'قول لآنا: صندوقها يوصل يوم الخميس.', en: 'Tell Anna: her box arrives on Thursday.' },
-    body: {
-      'ar-AE': 'صندوقها يوصل يوم الخميس.',
-      en: 'Your box arrives on Thursday.',
-      'ar-EG': 'الصندوق بتاعك هيوصل يوم الخميس.',
-      hi: 'आपका डिब्बा गुरुवार को पहुँचेगा।',
+      'ar-AE': 'بدينا التنبيت في النخل، وإن شاء الله الموسم زين.',
+      en: 'We’ve started pollinating the palms. God willing, it will be a good season.',
+      'ar-EG': 'بدأنا تلقيح النخل، وإن شاء الله الموسم يبقى حلو.',
+      hi: 'हमने खजूर के पेड़ों का परागण शुरू कर दिया है। इंशाअल्लाह मौसम अच्छा रहेगा।',
     },
   },
 ]

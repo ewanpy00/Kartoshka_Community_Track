@@ -1,0 +1,1029 @@
+{
+  "version": "2026-12-14.1",
+  "researched_at": "2026-12-14",
+  "scope": "Research-backed starter vocabulary, not an exhaustive current crop census. Unlisted cultivars must be confirmed and reviewed before admission. English cultivar names are transliterations. Arabic names follow the linked official Arabic sources.",
+  "sources": {
+    "scad_2019": {
+      "title": "SCAD Agricultural Statistics 2019, table 1.23",
+      "url": "https://www.scad.gov.ae/documents/20122/2310653/Agriculture%2520Statistics_2019_Annual_Yearly_en.pdf/404832c3-1ca0-4d8b-04fc-2ede02c549c7?t=1684162561125#page=23",
+      "scope": "Al Dhafra production recorded in 2019. Historical evidence, not a current census."
+    },
+    "liwa_2026": {
+      "title": "Abu Dhabi Media Office, 22nd Liwa Dates Festival, 26 July 2026",
+      "url": "https://www.mediaoffice.abudhabi/ar/arts-culture/22nd-liwa-dates-festival-attracts-record-breaking-participation-and-visitor-numbers/",
+      "scope": "Products and competition categories exhibited in Liwa by UAE farms. Not proof that every entry was grown in Al Dhafra."
+    },
+    "dates_2022": {
+      "title": "Ruler Representative Court, start of Al Dhafra rutab season, 20 June 2022",
+      "url": "https://www.aard.gov.ae/ar-AE/Media-Centre/News/20-06-2022-2",
+      "scope": "Date cultivars associated with Al Dhafra and the wider UAE. Additional seasonal cultivars have UAE-wide scope."
+    },
+    "adafsa_research": {
+      "title": "ADAFSA innovation and development, Al Dhafra Research Station",
+      "url": "https://prod.adafsa.gov.ae/ar/work/innovation-and-development/Pages/default.aspx",
+      "scope": "Research-station cultivation and trials. Does not establish commercial availability."
+    },
+    "fao_oases": {
+      "title": "FAO GIAHS, Al Ain and Liwa Historical Date Palm Oases",
+      "url": "https://www.fao.org/giahs/giahs-around-the-world/united-arab-emirates-al-ain-liwa-date-palm-oases/en",
+      "scope": "Combined historical Al Ain and Liwa oasis system. Does not isolate present-day Liwa production."
+    },
+    "khous": {
+      "title": "Abu Dhabi Culture, صناعة السعفيات المنزلية (الخوص)",
+      "url": "https://abudhabiculture.ae/ar/cultural-heritage/intangible/heritage-register/social-practices/khous",
+      "scope": "Emirati heritage crafts. Product forms, not crop cultivars."
+    },
+    "talli": {
+      "title": "Abu Dhabi Culture, التلي",
+      "url": "https://abudhabiculture.ae/ar/cultural-heritage/intangible/unesco-ich-inscribed-elements/talli",
+      "scope": "Emirati textile craft. Patterns, not crop cultivars."
+    }
+  },
+  "products": [
+    {
+      "id": "dates",
+      "ar": "التمر",
+      "en": "Dates",
+      "category": "fruit",
+      "aliases": [
+        "تمر",
+        "تمور",
+        "رطب",
+        "بلح",
+        "date",
+        "rutab",
+        "tamr",
+        "fresh dates"
+      ],
+      "sources": [
+        "dates_2022"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": true,
+      "varieties": [
+        {
+          "id": "dabbas",
+          "ar": "الدباس",
+          "en": "Dabbas",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "khalas",
+          "ar": "الخلاص",
+          "en": "Khalas",
+          "aliases": [
+            "khalass"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "fard",
+          "ar": "الفرض",
+          "en": "Fard",
+          "aliases": [
+            "fardh"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "khenaizi",
+          "ar": "الخنيزي",
+          "en": "Khenaizi",
+          "aliases": [
+            "kheneizi",
+            "khunaizi"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "bu_maan",
+          "ar": "بومعان",
+          "en": "Bu Maan",
+          "aliases": [
+            "بو معان",
+            "bumaan"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "shishi",
+          "ar": "الشيشي",
+          "en": "Shishi",
+          "aliases": [
+            "sheishi"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "zamli",
+          "ar": "الزاملي",
+          "en": "Zamli",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "saqei",
+          "ar": "الصقعي",
+          "en": "Saqei",
+          "aliases": [
+            "sagai",
+            "saggai"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "sukkari",
+          "ar": "السكري",
+          "en": "Sukkari",
+          "aliases": [
+            "sukkary"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "khadi",
+          "ar": "الخدي",
+          "en": "Khadi",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "nabat_saif",
+          "ar": "نبتة سيف",
+          "en": "Nabat Saif",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "lulu",
+          "ar": "اللولو",
+          "en": "Lulu",
+          "aliases": [
+            "loulou"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "nabat_mazrouei",
+          "ar": "نبتة مزروعي",
+          "en": "Nabat Mazrouei",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "shahal",
+          "ar": "الشهل",
+          "en": "Shahal",
+          "aliases": [
+            "shahl"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "barhi",
+          "ar": "البرحي",
+          "en": "Barhi",
+          "aliases": [
+            "برحي",
+            "barhee"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "sultana",
+          "ar": "سلطانة",
+          "en": "Sultana",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "nawadir",
+          "ar": "نوادر",
+          "en": "Nawadir",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "naghal",
+          "ar": "النغال",
+          "en": "Naghal",
+          "aliases": [
+            "nghal"
+          ],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "ghar",
+          "ar": "الغر",
+          "en": "Ghar",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "khashkar",
+          "ar": "الخشكار",
+          "en": "Khashkar",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "yardi",
+          "ar": "اليردي",
+          "en": "Yardi",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "umm_al_dahan",
+          "ar": "أم الدهن",
+          "en": "Umm Al Dahan",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        },
+        {
+          "id": "hilali",
+          "ar": "الهلالي",
+          "en": "Hilali",
+          "aliases": [],
+          "sources": [
+            "dates_2022"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "potato",
+      "ar": "البطاطا",
+      "en": "Potato",
+      "category": "vegetable",
+      "aliases": [
+        "بطاطس",
+        "potatoes"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "cabbage",
+      "ar": "الملفوف",
+      "en": "Cabbage",
+      "category": "vegetable",
+      "aliases": [
+        "كرنب"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "hot_pepper",
+      "ar": "الفلفل الحار",
+      "en": "Hot pepper",
+      "category": "vegetable",
+      "aliases": [
+        "chilli",
+        "chili"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "sweet_pepper",
+      "ar": "الفلفل الحلو",
+      "en": "Sweet pepper",
+      "category": "vegetable",
+      "aliases": [
+        "فلفل رومي",
+        "bell pepper"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "zucchini",
+      "ar": "الكوسا",
+      "en": "Courgette / marrow",
+      "category": "vegetable",
+      "aliases": [
+        "كوسة",
+        "zucchini",
+        "courgette",
+        "marrow"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "eggplant",
+      "ar": "الباذنجان",
+      "en": "Eggplant",
+      "category": "vegetable",
+      "aliases": [
+        "aubergine"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "cucumber",
+      "ar": "الخيار",
+      "en": "Cucumber",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "tomato",
+      "ar": "الطماطم",
+      "en": "Tomato",
+      "category": "vegetable",
+      "aliases": [
+        "بندورة",
+        "tomatoes"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "watermelon",
+      "ar": "البطيخ",
+      "en": "Watermelon",
+      "category": "fruit",
+      "aliases": [
+        "يح",
+        "water melon"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "melon",
+      "ar": "الشمام",
+      "en": "Melon",
+      "category": "fruit",
+      "aliases": [
+        "sweet melon"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "lettuce",
+      "ar": "الخس",
+      "en": "Lettuce",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "onion",
+      "ar": "البصل",
+      "en": "Onion",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "parsley",
+      "ar": "البقدونس",
+      "en": "Parsley",
+      "category": "herb",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "beans",
+      "ar": "الفاصولياء",
+      "en": "Beans",
+      "category": "vegetable",
+      "aliases": [
+        "فاصوليا",
+        "bean"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "beetroot",
+      "ar": "الشمندر",
+      "en": "Beetroot",
+      "category": "vegetable",
+      "aliases": [
+        "بنجر",
+        "beets"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "carrot",
+      "ar": "الجزر",
+      "en": "Carrot",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "cauliflower",
+      "ar": "القرنبيط",
+      "en": "Cauliflower",
+      "category": "vegetable",
+      "aliases": [
+        "زهرة"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "pumpkin",
+      "ar": "القرع",
+      "en": "Pumpkin / squash",
+      "category": "vegetable",
+      "aliases": [
+        "يقطين",
+        "pumpkin",
+        "squash"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "coriander",
+      "ar": "الكزبرة",
+      "en": "Coriander",
+      "category": "herb",
+      "aliases": [
+        "cilantro"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "molokhia",
+      "ar": "الملوخية",
+      "en": "Molokhia / jute mallow",
+      "category": "vegetable",
+      "aliases": [
+        "mallow",
+        "jute mallow"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "okra",
+      "ar": "البامية",
+      "en": "Okra",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "radish",
+      "ar": "الفجل",
+      "en": "Radish",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "rocket",
+      "ar": "الجرجير",
+      "en": "Rocket",
+      "category": "vegetable",
+      "aliases": [
+        "arugula",
+        "garden rocket"
+      ],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "turnip",
+      "ar": "اللفت",
+      "en": "Turnip",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "broccoli",
+      "ar": "البروكلي",
+      "en": "Broccoli",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "scad_2019"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "lemon",
+      "ar": "الليمون",
+      "en": "Lemon",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "liwa_2026"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "mango",
+      "ar": "المانجو",
+      "en": "Mango",
+      "category": "fruit",
+      "aliases": [
+        "مانجا"
+      ],
+      "sources": [
+        "liwa_2026"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "fig",
+      "ar": "التين",
+      "en": "Fig",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "liwa_2026"
+      ],
+      "variety_kind": "market_type",
+      "require_variety": false,
+      "varieties": [
+        {
+          "id": "red",
+          "ar": "التين الأحمر",
+          "en": "Red fig",
+          "aliases": [
+            "تين أحمر",
+            "red",
+            "أحمر"
+          ],
+          "sources": [
+            "liwa_2026"
+          ]
+        },
+        {
+          "id": "yellow",
+          "ar": "التين الأصفر",
+          "en": "Yellow fig",
+          "aliases": [
+            "تين أصفر",
+            "yellow",
+            "أصفر"
+          ],
+          "sources": [
+            "liwa_2026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grapes",
+      "ar": "العنب",
+      "en": "Grapes",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "papaya",
+      "ar": "البابايا",
+      "en": "Papaya",
+      "category": "fruit",
+      "aliases": [
+        "فيفاي"
+      ],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "pineapple",
+      "ar": "الأناناس",
+      "en": "Pineapple",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "passion_fruit",
+      "ar": "الباشن فروت",
+      "en": "Passion fruit",
+      "category": "fruit",
+      "aliases": [
+        "فاكهة العاطفة",
+        "باشن فروت"
+      ],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "dragon_fruit",
+      "ar": "فاكهة التنين",
+      "en": "Dragon fruit",
+      "category": "fruit",
+      "aliases": [
+        "دراجون فروت",
+        "دارجون فروت"
+      ],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "jujube",
+      "ar": "النبق",
+      "en": "Jujube / sidr fruit",
+      "category": "fruit",
+      "aliases": [
+        "ثمر السدر"
+      ],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "sweet_potato",
+      "ar": "البطاطا الحلوة",
+      "en": "Sweet potato",
+      "category": "vegetable",
+      "aliases": [],
+      "sources": [
+        "adafsa_research"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "orange",
+      "ar": "البرتقال",
+      "en": "Orange",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "fao_oases"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "banana",
+      "ar": "الموز",
+      "en": "Banana",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "fao_oases"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "pomegranate",
+      "ar": "الرمان",
+      "en": "Pomegranate",
+      "category": "fruit",
+      "aliases": [],
+      "sources": [
+        "fao_oases"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "alfalfa",
+      "ar": "البرسيم الحجازي",
+      "en": "Alfalfa",
+      "category": "fodder",
+      "aliases": [
+        "جت",
+        "برسيم",
+        "lucerne"
+      ],
+      "sources": [
+        "fao_oases"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "wheat",
+      "ar": "القمح",
+      "en": "Wheat",
+      "category": "field_crop",
+      "aliases": [],
+      "sources": [
+        "fao_oases"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "barley",
+      "ar": "الشعير",
+      "en": "Barley",
+      "category": "field_crop",
+      "aliases": [],
+      "sources": [
+        "fao_oases"
+      ],
+      "variety_kind": "cultivar",
+      "require_variety": false,
+      "varieties": []
+    },
+    {
+      "id": "khous",
+      "ar": "مشغولات الخوص",
+      "en": "Palm-leaf handicrafts",
+      "category": "heritage_craft",
+      "aliases": [
+        "خوص",
+        "سعفيات",
+        "khous",
+        "khos",
+        "palm leaf weaving"
+      ],
+      "sources": [
+        "khous"
+      ],
+      "variety_kind": "craft_form",
+      "require_variety": false,
+      "varieties": [
+        {
+          "id": "juffair",
+          "ar": "الجفير",
+          "en": "Juffair basket",
+          "aliases": [],
+          "sources": [
+            "khous"
+          ]
+        },
+        {
+          "id": "mekhrafa",
+          "ar": "المخرافة",
+          "en": "Mekhrafa picking basket",
+          "aliases": [],
+          "sources": [
+            "khous"
+          ]
+        },
+        {
+          "id": "surood",
+          "ar": "السرود",
+          "en": "Surood dining mat",
+          "aliases": [],
+          "sources": [
+            "khous"
+          ]
+        },
+        {
+          "id": "hasir",
+          "ar": "الحصير",
+          "en": "Woven mat",
+          "aliases": [
+            "حصيرة"
+          ],
+          "sources": [
+            "khous"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talli",
+      "ar": "التلي",
+      "en": "Talli braided embroidery",
+      "category": "heritage_craft",
+      "aliases": [
+        "تلي",
+        "talli",
+        "teli"
+      ],
+      "sources": [
+        "talli"
+      ],
+      "variety_kind": "pattern",
+      "require_variety": false,
+      "varieties": [
+        {
+          "id": "sayr_yay",
+          "ar": "ساير ياي",
+          "en": "Sayr Yay",
+          "aliases": [],
+          "sources": [
+            "talli"
+          ]
+        },
+        {
+          "id": "bu_khousa",
+          "ar": "بو خوصة",
+          "en": "Single-thread pattern",
+          "aliases": [
+            "بو فتلة"
+          ],
+          "sources": [
+            "talli"
+          ]
+        },
+        {
+          "id": "bu_khousatayn",
+          "ar": "بو خوصتين",
+          "en": "Double-thread pattern",
+          "aliases": [
+            "بو فتلتين"
+          ],
+          "sources": [
+            "talli"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Local textures and image-based lighting from Poly Haven, released under CC0.
+Sand color and OpenGL normal: https://polyhaven.com/a/aerial_beach_01
+Environment lighting: https://polyhaven.com/a/venice_sunset

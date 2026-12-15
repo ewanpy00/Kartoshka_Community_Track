@@ -1,0 +1,68 @@
+{
+  "h3": {
+    "ar-AE": {
+      "text": "حياكم في مهرجان ليوا! زورونا في الجناح وجربوا الرطب.",
+      "src": "/audio/updates/h3-ar-AE-cc5a47194329f45f.mp3",
+      "seconds": 6.34,
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Algenib",
+      "delivery": "Speak as an elderly Emirati man, around 70 years old, sharing a short harvest voice note with neighbours. Use a low masculine register, a gently weathered gravelly voice, a warm calm conversational tone, unhurried pacing and natural small pauses. Maintain authentic UAE local dialect and pronunciation. Do not use a female or youthful voice, Egyptian or Levantine pronunciation, formal newsreader Arabic, exaggerated theatrical frailty, music, sound effects, introductions or added words. Read the supplied Emirati text exactly.",
+      "signature": "cc5a47194329f45f"
+    }
+  },
+  "h4": {
+    "ar-AE": {
+      "text": "خلصنا التنبيت هالأسبوع، والموسم باين زين.",
+      "src": "/audio/updates/h4-ar-AE-ea5ab293ca3021ce.mp3",
+      "seconds": 5.06,
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Algenib",
+      "delivery": "Speak as an elderly Emirati man, around 70 years old, sharing a short harvest voice note with neighbours. Use a low masculine register, a gently weathered gravelly voice, a warm calm conversational tone, unhurried pacing and natural small pauses. Maintain authentic UAE local dialect and pronunciation. Do not use a female or youthful voice, Egyptian or Levantine pronunciation, formal newsreader Arabic, exaggerated theatrical frailty, music, sound effects, introductions or added words. Read the supplied Emirati text exactly.",
+      "signature": "ea5ab293ca3021ce"
+    }
+  },
+  "h5": {
+    "ar-AE": {
+      "text": "الخنيزي بعده خلال، بعد أسبوع بيرطب.",
+      "src": "/audio/updates/h5-ar-AE-738ed05b70afabe3.mp3",
+      "seconds": 4.68,
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Algenib",
+      "delivery": "Speak as an elderly Emirati man, around 70 years old, sharing a short harvest voice note with neighbours. Use a low masculine register, a gently weathered gravelly voice, a warm calm conversational tone, unhurried pacing and natural small pauses. Maintain authentic UAE local dialect and pronunciation. Do not use a female or youthful voice, Egyptian or Levantine pronunciation, formal newsreader Arabic, exaggerated theatrical frailty, music, sound effects, introductions or added words. Read the supplied Emirati text exactly.",
+      "signature": "738ed05b70afabe3"
+    }
+  },
+  "h6": {
+    "ar-AE": {
+      "text": "البرحي رطب هالأسبوع وايد، حياكم.",
+      "src": "/audio/updates/h6-ar-AE-d72fc2dae6c22ff7.mp3",
+      "seconds": 3.85,
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Algenib",
+      "delivery": "Speak as an elderly Emirati man, around 70 years old, sharing a short harvest voice note with neighbours. Use a low masculine register, a gently weathered gravelly voice, a warm calm conversational tone, unhurried pacing and natural small pauses. Maintain authentic UAE local dialect and pronunciation. Do not use a female or youthful voice, Egyptian or Levantine pronunciation, formal newsreader Arabic, exaggerated theatrical frailty, music, sound effects, introductions or added words. Read the supplied Emirati text exactly.",
+      "signature": "d72fc2dae6c22ff7"
+    }
+  },
+  "h8": {
+    "ar-AE": {
+      "text": "الخلاص بعده خلال، بعد أسبوعين إن شاء الله.",
+      "src": "/audio/updates/h8-ar-AE-8f8e7dbe3dbae5c3.mp3",
+      "seconds": 4.6,
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Algenib",
+      "delivery": "Speak as an elderly Emirati man, around 70 years old, sharing a short harvest voice note with neighbours. Use a low masculine register, a gently weathered gravelly voice, a warm calm conversational tone, unhurried pacing and natural small pauses. Maintain authentic UAE local dialect and pronunciation. Do not use a female or youthful voice, Egyptian or Levantine pronunciation, formal newsreader Arabic, exaggerated theatrical frailty, music, sound effects, introductions or added words. Read the supplied Emirati text exactly.",
+      "signature": "8f8e7dbe3dbae5c3"
+    }
+  },
+  "p1": {
+    "ar-AE": {
+      "text": "حياكم يوم السبت: المزرعة مفتوحة للزوار من الساعة سبع لين عشر الصبح.",
+      "src": "/audio/updates/p1-ar-AE-17b9923421629388.mp3",
+      "seconds": 7.4,
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Algenib",
+      "delivery": "Speak as an elderly Emirati man, around 70 years old, sharing a short harvest voice note with neighbours. Use a low masculine register, a gently weathered gravelly voice, a warm calm conversational tone, unhurried pacing and natural small pauses. Maintain authentic UAE local dialect and pronunciation. Do not use a female or youthful voice, Egyptian or Levantine pronunciation, formal newsreader Arabic, exaggerated theatrical frailty, music, sound effects, introductions or added words. Read the supplied Emirati text exactly.",
+      "signature": "17b9923421629388"
+    }
+  }
+}

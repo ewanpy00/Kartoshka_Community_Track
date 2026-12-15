@@ -1,6 +1,6 @@
 # Farmer voice-note ingestion through WhatsApp
 
-The development service accepts audio updates from configured farmer numbers, saves the recording, transcribes it through OpenRouter, and stores structured harvest insights. Each update ends at the harvest engine's `review` status.
+The development service accepts audio updates from configured farmer numbers, saves the recording, transcribes it through OpenRouter, and stores structured harvest insights. Each update ends at the harvest engine's `review` status. Missing glossary terms trigger an Arabic clarification reply. Quoted text and voice answers are attached to the original update for re-extraction.
 
 ## Start
 
@@ -98,3 +98,19 @@ make whatsapp-test    # Mocked tests, including a local HTTP server and fake ngr
 - The URL changes on a later run. Update the callback URL in Meta to the one printed by that run.
 
 The final real-phone test requires the account credentials and subscriptions above. Automated checks use mocked external services and make no WhatsApp sends.
+
+## Terminology clarification
+
+The [sourced bilingual glossary](../../config/README.md) defines recognized products and varieties. Missing names trigger one Arabic text question sent with Meta’s reply context. Use WhatsApp **Reply** on the question or original update to answer by text or voice. Replies must come from the same configured farmer and business number. Unquoted text is ignored. Answers create a new revision while preserving the original audio and transcript. Voice clarification audio and transcription are retained in `.whatsapp-data/clarifications/<message-hash>.json`.
+
+New names remain under review until added to `platform/config/terminology.json` and reprocessed. The glossary reloads each extraction. Restart `make ngrok` once for these code changes. Existing completed jobs do not suddenly send messages. A send beyond 24 hours is skipped and marked `expired`. Uncertain delivery is not retried automatically. Explicit HTTP rejections can be retried with `make whatsapp-retry` after fixing credentials or configuration. No buyer messages are sent.
+
+## Outgoing delivery diagnostics
+
+A successful send response now sets `clarification.status` to `accepted`: Meta returned a message ID, but delivery is not yet confirmed. Older jobs may say `sent` for this same API response. Actual Meta delivery statuses arrive later on the signed **messages** webhook in `statuses[]`.
+
+The service saves mapped recipients' `sent`, `delivered`, `read`, and `failed` receipts under `.whatsapp-data/receipts/<receipt-hash>.json`, including bounded error codes, titles and details. Match each receipt's `message_id` against the job's `clarification.message_id`. The terminal prints the status and Meta error code without exposing credentials or phone numbers. A `sent` receipt means sent by WhatsApp; only `delivered` or `read` confirms delivery to the recipient device. Duplicate receipts are stored once. Receipts never create harvests or trigger model calls.
+
+If Meta accepted a reply but it never appeared, restart the worker and send another short test update while keeping ngrok running. Historical status callbacks were previously ignored and cannot be recovered from the inbox. The next signed status event will reveal any provider failure. No additional webhook field subscription is needed beyond the existing **messages** subscription.
+
+Reference: [Meta status messages webhook](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status/).

@@ -1,0 +1,196 @@
+/* The illustrated 3D grove (Farm3D). Loaded with the grove, only when a buyer opens it. */
+.farm3d {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -14px;
+}
+.farm3d-canvas {
+  position: relative;
+  height: 330px;
+  background: #f2dfba;
+}
+.farm3d-views {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.farm3d-views button {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid var(--line);
+  color: var(--brand);
+}
+.farm3d-views button.on {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.farm3d-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--ink-2);
+  background: rgba(255, 253, 248, 0.8);
+  padding: 3px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.farm3d-panel {
+  margin: 0 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.hotspot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.95);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.hotspot.on {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.hotspot-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9ad97;
+}
+.hotspot-ready .hotspot-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(217, 138, 28, 0.6);
+  animation: ping 1.6s infinite;
+}
+.hotspot-ripening .hotspot-dot {
+  background: var(--indigo);
+}
+.update-text > span[dir='rtl'],
+.bubble > span[dir='rtl'],
+.notif > span[dir='rtl'],
+.review > span[dir='rtl'],
+.farm3d-panel p > span[dir='rtl'],
+.original > span[dir='rtl'] {
+  display: block;
+  text-align: right;
+}
+.chip-adopt {
+  background: #fff4d6;
+  color: #8a5a00;
+  border-color: #f5b82e;
+}
+.adopt-tag {
+  background: #f5b82e;
+  color: #3a2600;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.hotspot .adopt-tag {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+  box-shadow: none;
+}
+.farm3d-adopt {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  pointer-events: none;
+}
+.site .farm3d {
+  margin: 0;
+  gap: 14px;
+}
+.site .farm3d-canvas {
+  height: min(68vh, 640px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.site .farm3d-panel {
+  margin: 0;
+}
+.site .farm3d-views button {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+@media (max-width: 900px) {
+  .site .farm3d-canvas {
+    height: 60vh;
+  }
+}
+.site .farm3d-views { z-index: 15; top: 12px; left: 12px; right: auto; max-width: calc(100% - 24px); padding: 4px; border-radius: 18px; background: #fff9edeb; box-shadow: 0 2px 16px #38291226; }
+.site .farm3d-views button { border: 0; background: transparent; }
+.site .farm3d-views button.on { background: var(--ink); color: white; }
+.grove-loading, .grove-steps { position: absolute; bottom: 35px; left: 12px; z-index: 16; }
+.grove-loading, .grove-steps button { border: 0; border-radius: 10px; background: #fff8e9; color: var(--ink); padding: 8px 14px; }
+.grove-steps { display:flex; gap:6px; }
+.grove-steps button { font-size:20px; touch-action:none; user-select:none; }
+.site .farm3d-canvas canvas {touch-action:none;}
+.tour-dialog { padding:0; border:0; inset:auto; position:relative; width:100%; max-width:none; max-height:none; margin:0; color:inherit; background:transparent; }
+.tour-dialog::backdrop {background:#241b17;}
+.tour-dialog.expanded {position:fixed; inset:0; width:100%; height:100%; height:100dvh; overflow:hidden; background:#c4b697;}
+.site .tour-dialog .farm3d {position:relative; isolation:isolate;}
+.site .tour-dialog.expanded .farm3d, .tour-dialog .farm3d:fullscreen {height:100%; width:100%; background:#c4b697;}
+.site .tour-dialog.expanded .farm3d-canvas {position:absolute; inset:0; height:100%; width:100%; border:0; border-radius:0;}
+.tour-header {position:absolute; z-index:22; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding: max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 48px max(20px,env(safe-area-inset-left)); color:white; border-radius:16px 16px 0 0; background:linear-gradient(#1e110cb3,transparent); pointer-events:none;}
+.expanded .tour-header {border-radius:0;}
+.tour-header strong, .tour-header small {display:block;text-shadow:0 1px 5px #1e110c80;}
+.tour-header strong {font:600 clamp(20px,3vw,34px)/1.15 'Fraunces',Georgia,serif;}
+.tour-header small {font-size:12px; margin-top:3px;}
+.tour-header nav {display:flex;gap:5px;align-items:center;pointer-events:auto;}
+.tour-header button,.tour-dismiss {border:1px solid #ffffff50;background:#2a1d17eb;color:#fff;border-radius:24px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;}
+.tour-header button[aria-pressed=true] {background:#f4ead8;color:var(--ink);}
+.site .tour-dialog .farm3d-views {top:auto;bottom:max(18px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:max-content;justify-content:center;background:#f8f1e8ee;box-shadow:0 4px 24px #1e110c38;}
+.tour-dialog .farm3d-hint {bottom:70px;}
+.tour-dialog .grove-steps {bottom:108px;}
+.tour-dialog .farm3d-adopt {top:78px; bottom:auto;pointer-events:none;}
+.site .expanded .farm3d-panel {position:absolute; z-index:19; bottom:108px; right:16px; width:min(345px,calc(100% - 32px)); max-height:45dvh; overflow:auto; padding:20px; border-radius:16px;box-shadow:0 8px 35px #1e110c40;}
+.site .expanded .farm3d-panel.muted {display:none;}
+.tour-dialog .farm3d-panel .row.between {padding-right:36px;}
+.tour-dismiss {float:right;position:relative;z-index:1;padding:2px 9px;font-size:18px;}
+@media(max-width:620px) {
+  .tour-header {padding:12px 10px 35px;gap:5px;}
+  .tour-header nav {gap:2px;}
+  .tour-header button {font-size:11px;padding:7px;}
+  .site .tour-dialog .farm3d-views button {padding:6px 8px;font-size:12px;}
+  .tour-dialog .farm3d-hint {font-size:10px;}
+  .site .expanded .farm3d-panel {bottom:146px;}
+}
+.tour-dialog .grove-loading {
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 32px);
+  text-align: center;
+  pointer-events: none;
+}
