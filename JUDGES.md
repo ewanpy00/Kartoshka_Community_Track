@@ -5,12 +5,29 @@ Nakhlati keeps the date-farming families of Liwa connected with the people who m
 | | |
 | --- | --- |
 | **Live MVP** | https://web-production-f5ce6963.up.railway.app |
-| **Two-minute film** (sound on) | opens on the site's front door: **Play the demo** |
+| **Demo film** (2:46, sound on) | opens on the site's front door: **Play the demo**, or watch [`assets/nakhlati-demo.mp4`](assets/nakhlati-demo.mp4) |
 | **Project overview** | [`README.md`](README.md) · details of the site: [`platform/README.md`](platform/README.md) |
+| **What works, what doesn't yet, what is demo** | one table: [What is real and what is sample or simulated](#what-is-real-and-what-is-sample-or-simulated) |
+
+## What is new
+
+1. **The farmer never leaves WhatsApp.** A voice note in Emirati Arabic is classified as one of these, then acted on:
+   - a harvest update;
+   - "coming up";
+   - sold out;
+   - a note to every follower;
+   - an approval;
+   - a reply to a buyer.
+
+   The family page then updates itself. See `detectCommand` and `extractSummary` in [`src/data/extract.ts`](platform/src/data/extract.ts).
+2. **Extraction that refuses to guess.** The model may only choose product and variety IDs from a sourced local glossary. An unknown name becomes `null` plus an issue, never a similar-sounding cultivar. The farmer gets a clarification question in Arabic on WhatsApp. His quoted or voice answer is attached to the same record and re-extracted, and nothing reaches buyers before review and approval. See [`terminology.ts`](platform/server/harvest/terminology.ts), [`engine.ts`](platform/server/harvest/engine.ts) and [`whatsapp/replies.ts`](platform/server/whatsapp/replies.ts).
+3. **A palm that follows the farmer's own words.** An adopted palm moves through kimri → khalal → rutab → tamr from the farmer's normal updates, with no extra work for him. When it is ripe, 5 kg are set aside for the buyer. See `palmPhase` in [`src/data/palm.ts`](platform/src/data/palm.ts).
+4. **Each reader in their own language, the farmer's voice kept.** Every post keeps the original Arabic and audio next to the reader's translation (English, Arabic, Hindi in the demo).
+5. **A demo drawn from the product itself.** The two-minute film is rendered live from the site's own seed data, extractor and components, with a narrator. See [`src/film`](platform/src/film).
 
 ## Try it in five minutes
 
-1. Open the live link and press **Play the demo**. In two minutes the film shows both sides at once: Salem's WhatsApp, Anna's phone, and what Nakhlati does with each message between them.
+1. Open the live link and press **Play the demo**. In under three minutes the film shows both sides at once: Salem's WhatsApp, Anna's phone, and what Nakhlati does with each message between them.
 2. Press **Explore the site myself**. Open **Explore → Oasis Farm** and press **Follow farm**. Then try **Adopt a palm**: pick Barhi and press **Ask Salem for a palm**.
 3. Press **Demo** in the header. The console shows **Farmer's WhatsApp**, the farmer's side.
    - Approve Anna's palm request with ✅.
@@ -35,6 +52,39 @@ There is no hardware in this project. The token at the festival booth is a QR/NF
 | ![Not another marketplace](assets/judges/05-film-not-a-marketplace.jpg) What Nakhlati is, and what it is not | ![Voice note to post](assets/judges/06-film-voice-note-to-post.jpg) A voice note becomes a post for every follower |
 | ![Palm approved](assets/judges/07-film-adopt-approved.jpg) One ✅ from the farmer, and palm #46 is Anna's | ![Harvest voice note](assets/judges/08-film-harvest-voice-note.jpg) What the assistant hears: which dates, how ripe, when |
 | ![Pickup](assets/judges/09-film-pickup.jpg) The buyer chooses how to get her dates | |
+
+## The AI behind it
+
+The AI is real: real speech-to-text, language and voice models, not the browser's built-in speech recognition. All calls go through [OpenRouter](https://openrouter.ai) on the server, with our own API key. The key is not in the repository; **we will share it with the judges on request.**
+
+| Job | Model (on OpenRouter) | Where |
+| --- | --- | --- |
+| Transcribing the farmer's voice notes (Emirati Arabic) | `microsoft/mai-transcribe-2`, a speech-to-text model | [`server/harvest`](platform/server/harvest/README.md) |
+| Understanding the note and translating it per language and dialect | `openai/gpt-5.4`, an LLM with **structured output** | [`server/harvest/engine.ts`](platform/server/harvest/engine.ts) |
+| Generating voices: Salem's sample voice notes and the film narrator | `google/gemini-3.8-flash-tts` | [`scripts/generate-update-audio.ts`](platform/scripts/generate-update-audio.ts), [`scripts/generate-film-narration.ts`](platform/scripts/generate-film-narration.ts) |
+
+**Structured output.** The LLM does not return free text. It must answer with JSON that matches a strict schema ([`schema.ts`](platform/server/harvest/schema.ts)), which we validate again on the server:
+
+```ts
+Extraction {
+  language, dialect,                 // detected, e.g. "ar", "ar-AE"
+  items: HarvestItem[],              // one per product or variety in the note
+  issues: string[]                   // anything unclear, sent back as a question
+}
+HarvestItem {
+  product, variety,                  // IDs from the Al Dhafra glossary, or null
+  original_product_name, original_variety_name,
+  stage,                             // kimri · khalal · rutab · tamr
+  availability: 'available' | 'upcoming' | 'sold_out' | 'unknown',
+  quantity: { description, value, unit },
+  timing:   { original, meaning },
+  price:    { amount, currency, per },
+  fulfillment,
+  source_quote                       // must appear word for word in the transcript
+}
+```
+
+For example, «البرحي رطب هالأسبوع وايد» (Barhi is ripe this week, plenty) comes out as one item along these lines: product `dates`, variety `barhi`, stage `rutab`, availability `available`, quantity "plenty", timing "this week", with the farmer's own words as `source_quote`.
 
 ## How it works
 
@@ -100,7 +150,7 @@ On the buyer site ([`src/data/types.ts`](platform/src/data/types.ts)), a `Harves
 | Harvest engine | OpenRouter transcription and strict-schema extraction, review, approval, translation · [`server/harvest`](platform/server/harvest/README.md) |
 | Terminology | 44 sourced Al Dhafra products and date varieties · [`config/terminology.json`](platform/config/terminology.json), [`config/README.md`](platform/config/README.md) |
 | Live translation | Claude through a dev-server endpoint; the key stays on the server · [`server/interpreter.ts`](platform/server/interpreter.ts) |
-| Demo film | live from one clock, ElevenLabs narrator, Web Audio · [`src/film`](platform/src/film) |
+| Demo film | live from one clock, narrator generated with `google/gemini-3.8-flash-tts`, Web Audio · [`src/film`](platform/src/film); exported to MP4 with `npm run video:export` |
 
 ### Run it
 
@@ -120,22 +170,6 @@ The tests run with mocked Meta and OpenRouter services. **39 of 39 pass.**
 
 The real WhatsApp webhook needs a Meta app and an OpenRouter key. Put them in `platform/.env.local` (fields in `platform/.env.example`), then run `make whatsapp-setup`, `make whatsapp-check` and `make ngrok` from the repository root. The [WhatsApp guide](platform/server/whatsapp/README.md) covers it.
 
-## What is new
-
-1. **The farmer never leaves WhatsApp.** A voice note in Emirati Arabic is classified as one of these, then acted on:
-   - a harvest update;
-   - "coming up";
-   - sold out;
-   - a note to every follower;
-   - an approval;
-   - a reply to a buyer.
-
-   The family page then updates itself. See `detectCommand` and `extractSummary` in [`src/data/extract.ts`](platform/src/data/extract.ts).
-2. **Extraction that refuses to guess.** The model may only choose product and variety IDs from a sourced local glossary. An unknown name becomes `null` plus an issue, never a similar-sounding cultivar. The farmer gets a clarification question in Arabic on WhatsApp. His quoted or voice answer is attached to the same record and re-extracted, and nothing reaches buyers before review and approval. See [`terminology.ts`](platform/server/harvest/terminology.ts), [`engine.ts`](platform/server/harvest/engine.ts) and [`whatsapp/replies.ts`](platform/server/whatsapp/replies.ts).
-3. **A palm that follows the farmer's own words.** An adopted palm moves through kimri → khalal → rutab → tamr from the farmer's normal updates, with no extra work for him. When it is ripe, 5 kg are set aside for the buyer. See `palmPhase` in [`src/data/palm.ts`](platform/src/data/palm.ts).
-4. **Each reader in their own language, the farmer's voice kept.** Every post keeps the original Arabic and audio next to the reader's translation (English, Arabic, Hindi in the demo).
-5. **A demo drawn from the product itself.** The two-minute film is rendered live from the site's own seed data, extractor and components, with a narrator. See [`src/film`](platform/src/film).
-
 ## What is real and what is sample or simulated
 
 | Part | Status |
@@ -144,11 +178,13 @@ The real WhatsApp webhook needs a Meta app and an OpenRouter key. Put them in `p
 | Families, farms, palms and buyers (Salem, Anna, Oasis Farm…) | **Sample data** ([`src/data/seed.ts`](platform/src/data/seed.ts)), not real farms or people |
 | State on the live site | **Per browser** (`localStorage`); there is no shared database behind the live demo |
 | Farmer's WhatsApp on the live site | **Simulated** chat in the Demo console. Typed Arabic is parsed live by the real extractor in the browser |
-| "Speak now" in the farmer's chat | **Real** speech recognition (Web Speech API, Chrome) |
-| Salem's voice notes | **AI narration** of the sample updates in Emirati Arabic, labelled as such; not recordings of a real farmer. One real voice recording is in [`assets/elderly.wav`](assets/elderly.wav) |
-| Film narrator | ElevenLabs voice, recorded for the film |
+| "Speak now" in the farmer's chat on the live site | Browser speech recognition (Web Speech API, Chrome), a shortcut for the demo only. The real pipeline transcribes WhatsApp voice notes with `microsoft/mai-transcribe-2` |
+| Salem's voice notes | **AI narration** (`google/gemini-3.8-flash-tts`) of the sample updates in Emirati Arabic, labelled as such; not recordings of a real farmer. One real voice recording is in [`assets/elderly.wav`](assets/elderly.wav) |
+| Film narrator | **AI voice**, `google/gemini-3.8-flash-tts`, generated for the film |
 | Translation on the live site | **Offline phrasebook** for the demo phrases; live Claude translation only in the dev server with credentials |
 | WhatsApp webhook and harvest engine | **Real code**, run locally with your own Meta and OpenRouter credentials, covered by 39 automated tests with mocked services. **Not connected** to the public demo: records stay private until reviewed |
+| WhatsApp, farmer → server | **Working:** a real voice note reaches the webhook, is transcribed and comes out as structured harvest facts |
+| WhatsApp, server → farmer | **Not working yet:** the bot cannot yet send messages back to the farmer (clarification questions, buyers' orders) |
 | Command detection on the site | **Rule-based** for the short demo phrases; in production an LLM would classify intent |
 
 ## Partnership
