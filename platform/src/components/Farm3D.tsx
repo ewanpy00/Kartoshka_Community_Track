@@ -57,7 +57,13 @@ export function Farm3D({
   onClose,
   initialVariety,
   renderUpdate,
+  embedded = false,
+  presentationView,
+  presentationVariety,
 }: {
+  embedded?: boolean
+  presentationView?: View
+  presentationVariety?: VarietyId
   farmId: string
   buyerId: string
   onClose?: () => void
@@ -67,17 +73,18 @@ export function Farm3D({
   const st = useStore()
   const farm = st.farms.find((f) => f.id === farmId)!
   const buyer = st.buyers.find((b) => b.id === buyerId)!
-  const [view, setView] = useState<View>('entrance')
+  const [localView, setView] = useState<View>('entrance')
+  const view = embedded && presentationView ? presentationView : localView
   const [walking, setWalking] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const tour = useRef<HTMLDivElement>(null)
-  const [expanded, setExpanded] = useState(true)
+  const [expanded, setExpanded] = useState(!embedded)
   const [nativeFull, setNativeFull] = useState(false)
   const [labels, setLabels] = useState(!!renderUpdate)
   useLayoutEffect(() => {
     const el = dialog.current!
     if (el.open) el.close()
-    if (expanded) el.showModal()
+    if (expanded && !embedded) el.showModal()
     else el.show()
     if (!expanded) return
     const previous = document.body.style.overflow
@@ -85,7 +92,7 @@ export function Farm3D({
     return () => {
       document.body.style.overflow = previous
     }
-  }, [expanded])
+  }, [expanded, embedded])
   useEffect(() => {
     const sync = () => setNativeFull(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', sync)
@@ -143,7 +150,8 @@ export function Farm3D({
     }
   }, [expanded, move])
   const loading = useProgress((s) => s.active)
-  const [selected, setSelected] = useState<VarietyId | null>(initialVariety ?? null)
+  const [localSelected, setSelected] = useState<VarietyId | null>(initialVariety ?? null)
+  const selected = embedded ? presentationVariety ?? null : localSelected
   const rows = farm.varieties.map((v, i) => ({
     v,
     z: ROW_Z[i],
@@ -161,7 +169,7 @@ export function Farm3D({
     <dialog
       ref={dialog}
       aria-label={farm.name + ' farm tour'}
-      className={cls('tour-dialog', expanded && 'expanded')}
+      className={cls('tour-dialog', expanded && 'expanded', embedded && 'film-embedded-grove')}
       onCancel={(e) => {
         e.preventDefault()
         if (onClose) onClose()

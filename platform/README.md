@@ -40,7 +40,7 @@ left, Anna's phone on the right, and between them what Nakhlati does with each m
 | July · Harvest | Salem's harvest voice note, and what the assistant hears in it · the update in three languages, the palm turns ripe · pickup or delivery |
 | By voice | what Salem can say and what each does on the farm page |
 
-It has sound. A narrator (an ElevenLabs voice, Nora) speaks every caption and introduces the film, the
+It has sound. A narrator (generated through OpenRouter, using Kore) speaks every caption and introduces the film, the
 "not another marketplace" card and the ending; the recordings are in `public/audio/narration`, listed with
 their text and length in `src/film/narration.json`. Salem's two voice notes are his recorded Emirati narrations
 of the same seeded updates the site plays (`h4`, `h6`), heard while he holds the mic; the narrator never talks

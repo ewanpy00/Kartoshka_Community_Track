@@ -7,7 +7,7 @@
   z-index: 200;
   overflow: hidden;
   background: #120e0c;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   color: var(--ink);
 }
 .film.idle {
@@ -26,8 +26,8 @@
 }
 .film .ar,
 .film .f-ar,
-.film [dir='rtl'] {
-  font-family: 'Noto Naskh Arabic', serif;
+.film [dir="rtl"] {
+  font-family: "Noto Naskh Arabic", serif;
 }
 
 /* ---------- frame ---------- */
@@ -42,7 +42,7 @@
   background: var(--paper);
 }
 .f-top::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: auto 0 -6px;
   height: 6px;
@@ -61,7 +61,7 @@
 }
 .f-logo em {
   font-style: normal;
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-weight: 600;
   font-size: 18px;
   color: var(--clay);
@@ -154,7 +154,10 @@
 .f-side {
   position: absolute;
   top: 140px;
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), filter 0.7s;
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease),
+    filter 0.7s;
 }
 .f-farmer {
   left: 120px;
@@ -298,7 +301,7 @@
   border-radius: 50%;
   background: var(--brand);
   color: var(--accent-pale);
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-weight: 600;
   font-size: 17px;
 }
@@ -397,7 +400,7 @@
   border-radius: 3px 3px 9px 9px;
   background: #fff;
   color: #027eb5;
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-size: 14px;
   font-weight: 600;
   text-align: center;
@@ -447,7 +450,7 @@
 .f-wa-input {
   justify-content: flex-end;
   color: #8696a0;
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
 }
 .f-wa-rec {
   gap: 9px;
@@ -512,7 +515,7 @@
   z-index: 2;
 }
 .f-app-bar::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: auto 0 -5px;
   height: 5px;
@@ -525,7 +528,7 @@
 }
 .f-app-bar em {
   font-style: normal;
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-size: 14px;
   color: var(--clay);
 }
@@ -535,7 +538,9 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-2);
-  font: 600 10.5px 'Inter', sans-serif;
+  font:
+    600 10.5px "Inter",
+    sans-serif;
 }
 .f-app-body {
   position: relative;
@@ -600,7 +605,10 @@
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  transition: background 0.3s, color 0.3s, opacity 0.3s;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    opacity 0.3s;
 }
 .f-btn.primary {
   background: var(--brand);
@@ -657,7 +665,10 @@
   background: #fff;
   font-size: 12.5px;
   font-weight: 500;
-  transition: background 0.3s, border-color 0.3s, color 0.3s;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
 }
 .f-chip.on {
   border-color: var(--brand);
@@ -678,7 +689,7 @@
   object-fit: cover;
 }
 .f-token::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(rgba(30, 17, 12, 0.35), rgba(30, 17, 12, 0.85));
@@ -715,7 +726,9 @@
   border-radius: 50%;
   color: #5a3c10;
   background: radial-gradient(circle at 35% 30%, #ffe9a8, #d6a645 55%, #9c6d1d);
-  box-shadow: 0 0 0 8px rgba(244, 210, 142, 0.2), 0 14px 30px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0 0 8px rgba(244, 210, 142, 0.2),
+    0 14px 30px rgba(0, 0, 0, 0.45);
   animation: f-coin 1.8s ease-in-out infinite;
 }
 .f-coin.tapped {
@@ -738,7 +751,7 @@
   object-fit: cover;
 }
 .f-farm-banner::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(transparent 20%, rgba(30, 17, 12, 0.85));
@@ -764,7 +777,7 @@
   opacity: 0.85;
 }
 .f-ar-name {
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
 }
 
 /* adopt */
@@ -809,10 +822,18 @@
   gap: 8px;
   padding: 18px 18px 16px;
   text-align: center;
-  background: radial-gradient(260px 240px at 50% 52%, rgba(190, 200, 150, 0.35), transparent 70%);
+  background: radial-gradient(
+    260px 240px at 50% 52%,
+    rgba(190, 200, 150, 0.35),
+    transparent 70%
+  );
 }
 .f-palm.ripe {
-  background: radial-gradient(260px 240px at 50% 55%, rgba(255, 190, 92, 0.45), transparent 70%);
+  background: radial-gradient(
+    260px 240px at 50% 55%,
+    rgba(255, 190, 92, 0.45),
+    transparent 70%
+  );
 }
 .f-palm.ripe .f-title {
   color: var(--brand);
@@ -846,7 +867,7 @@
   text-transform: capitalize;
 }
 .f-track li::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 5px;
   right: 50%;
@@ -894,7 +915,9 @@
   display: block;
   margin-top: 4px;
   color: var(--ink-3);
-  font: 400 10.5px 'Inter', sans-serif;
+  font:
+    400 10.5px "Inter",
+    sans-serif;
 }
 .f-kept {
   display: inline-flex;
@@ -1057,7 +1080,9 @@
   border-radius: 12px;
   border: 1.5px solid var(--line);
   background: var(--paper);
-  transition: border-color 0.3s, box-shadow 0.3s;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
 }
 .f-option.on {
   border-color: var(--brand);
@@ -1080,7 +1105,9 @@
   border-radius: 10px;
   background: var(--brand-soft);
   color: var(--brand);
-  transition: background 0.3s, color 0.3s;
+  transition:
+    background 0.3s,
+    color 0.3s;
 }
 .f-option.on .f-option-icon {
   background: var(--brand);
@@ -1222,7 +1249,7 @@
   line-height: 1.45;
 }
 .f-trans.ar span:last-child {
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-size: 17px;
 }
 .f-lang {
@@ -1310,7 +1337,7 @@
   animation: f-zoom 14s ease-out both;
 }
 .f-intro::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(rgba(30, 17, 12, 0.5), rgba(30, 17, 12, 0.88));
@@ -1348,7 +1375,7 @@
 .f-intro h1 em {
   margin-left: 16px;
   font-style: normal;
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-weight: 600;
   font-size: 58px;
   color: var(--accent-pale);
@@ -1386,7 +1413,9 @@
   font-size: 18px;
   font-weight: 600;
   box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.6);
-  transition: background 0.2s, transform 0.2s;
+  transition:
+    background 0.2s,
+    transform 0.2s;
   animation: f-rise 0.8s var(--ease) 0.8s both;
 }
 .f-play:hover {
@@ -1398,7 +1427,12 @@
   inset: auto 0 0;
   z-index: 2;
   height: 10px;
-  background: conic-gradient(from 135deg at 50% 0, var(--brand) 90deg, #241b17 0) 0 0 / 20px 10px;
+  background: conic-gradient(
+      from 135deg at 50% 0,
+      var(--brand) 90deg,
+      #241b17 0
+    )
+    0 0 / 20px 10px;
 }
 .f-sadu.top {
   inset: 0 0 auto;
@@ -1437,7 +1471,7 @@
   grid-template-columns: repeat(4, 1fr);
 }
 .f-year::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 7px;
   left: 12.5%;
@@ -1652,13 +1686,17 @@
 }
 @keyframes f-coin {
   50% {
-    box-shadow: 0 0 0 18px rgba(244, 210, 142, 0.08), 0 14px 30px rgba(0, 0, 0, 0.45);
+    box-shadow:
+      0 0 0 18px rgba(244, 210, 142, 0.08),
+      0 14px 30px rgba(0, 0, 0, 0.45);
   }
 }
 @keyframes f-coin-tap {
   40% {
     transform: scale(0.9);
-    box-shadow: 0 0 0 40px rgba(244, 210, 142, 0), 0 0 60px rgba(255, 220, 140, 0.9);
+    box-shadow:
+      0 0 0 40px rgba(244, 210, 142, 0),
+      0 0 60px rgba(255, 220, 140, 0.9);
   }
 }
 
@@ -1774,6 +1812,12 @@
   font-size: 30px;
   line-height: 1.15;
 }
+.f-wide-sub {
+  margin: -10px 0 2px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
 .f-commands {
   list-style: none;
   margin: 0;
@@ -1792,14 +1836,16 @@
   background: var(--bg);
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease);
 }
 .f-commands li.on {
   opacity: 1;
   transform: none;
 }
 .f-cmd-ar {
-  font-family: 'Noto Naskh Arabic', serif;
+  font-family: "Noto Naskh Arabic", serif;
   font-size: 18px;
   line-height: 1.4;
   text-align: right;
@@ -1928,10 +1974,13 @@
   object-fit: cover;
 }
 .f-family::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(30, 17, 12, 0.25), rgba(30, 17, 12, 0.88) 55%);
+  background: linear-gradient(
+    rgba(30, 17, 12, 0.25),
+    rgba(30, 17, 12, 0.88) 55%
+  );
 }
 .f-family-inner {
   position: absolute;
@@ -2004,4 +2053,429 @@
   margin-top: 4px;
   color: rgba(255, 255, 255, 0.85);
   font-size: 15px;
+}
+/* Anna's story: retain the film palette, phones and transitions. */
+.f-character {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/img/film/salem-anna.webp") no-repeat;
+  background-size: 200% 100%;
+}
+.f-character.salem {
+  background-position: left center;
+}
+.f-character.anna {
+  background-position: right center;
+}
+.f-avatar {
+  overflow: hidden;
+  width: 48px;
+  height: 48px;
+}
+.f-avatar .f-character {
+  background-size: 360% auto;
+  background-position: 18% 9%;
+}
+.f-avatar .f-character.anna {
+  background-position: 86% 9%;
+}
+.f-intro-inner {
+  gap: 12px;
+  padding: 32px 0;
+}
+.f-intro-logo {
+  width: 58px;
+  height: 58px;
+}
+.f-intro h1 {
+  font-size: 64px;
+}
+.f-intro p {
+  font-size: 23px;
+}
+.f-intro-characters {
+  display: flex;
+  gap: 40px;
+}
+.f-intro-characters figure {
+  margin: 0;
+  width: 205px;
+  height: 300px;
+  background: #faf5ed;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px #0002;
+}
+.f-intro-characters .f-character {
+  height: 264px;
+}
+.f-intro-characters figcaption {
+  color: #55372d;
+  font-size: 13px;
+  padding-top: 8px;
+}
+.f-intro-sides {
+  display: none;
+}
+.f-example-label {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--ink-3);
+  letter-spacing: 0.05em;
+}
+.f-platform-scene {
+  position: absolute;
+  z-index: 8;
+  left: 56px;
+  right: 56px;
+  top: 130px;
+  height: 580px;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  background: var(--bg);
+  animation: f-rise 0.45s ease both;
+}
+.f-platform-copy {
+  flex: 0 0 300px;
+}
+.f-platform-copy h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 39px;
+  line-height: 1.14;
+  margin: 22px 0;
+}
+.f-platform-copy p {
+  font-size: 17px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.f-platform-route {
+  display: block;
+  margin-top: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.f-browser {
+  flex: 1;
+  min-width: 0;
+  height: 580px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px #512c1812;
+}
+.f-browser-bar {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.f-browser-bar i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-line);
+}
+.f-browser-bar span {
+  margin-left: 14px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.f-live-preview {
+  height: 542px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.f-live-page {
+  width: 1440px;
+  transform: scale(0.796);
+  transform-origin: top left;
+}
+.f-live-page .journey-page,
+.f-live-page .farm-page {
+  padding-top: 12px;
+}
+.f-live-page .journey-intro {
+  padding-top: 22px;
+  padding-bottom: 28px;
+}
+.f-live-page .journey-intro h1 {
+  font-size: 44px;
+}
+.f-live-page .journey-layout {
+  padding-top: 0;
+}
+.f-live-preview:not(.grove) .f-live-page {
+  animation: f-preview-pan 12s ease-in-out both;
+}
+@keyframes f-preview-pan {
+  0%,
+  25% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 -100px;
+  }
+}
+.f-preview-loading {
+  height: 540px;
+  padding: 160px 60px;
+  font-family: var(--serif);
+  font-size: 28px;
+  text-align: center;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.film .film-embedded-grove {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: 1440px;
+  max-width: none;
+  height: 680px;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.film .film-embedded-grove .farm3d {
+  margin: 0;
+  height: 100%;
+}
+.film .film-embedded-grove .farm3d-canvas {
+  height: 600px;
+}
+.film .film-embedded-grove::backdrop {
+  display: none;
+}
+.film .f-controls > .f-explore-site {
+  width: auto;
+  white-space: nowrap;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.film-end-actions {
+  position: absolute;
+  z-index: 300;
+  bottom: max(40px, 12vh);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  background: #fcf7ed;
+  border-radius: 18px;
+  box-shadow: 0 10px 40px #0003;
+}
+.film-end-actions .btn {
+  min-height: 48px;
+  padding: 12px 22px;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .f-live-preview:not(.grove) .f-live-page {
+    animation: none;
+  }
+}
+.film .film-embedded-grove,
+.film .film-embedded-grove .farm3d {
+  inline-size: 1440px;
+  max-inline-size: none;
+}
+.film .film-embedded-grove .farm3d-canvas {
+  width: 1440px;
+  height: 600px;
+}
+.film .film-embedded-grove .farm3d-canvas > div:first-child {
+  width: 100% !important;
+  height: 100% !important;
+}
+.f-platform-scene {
+  isolation: isolate;
+}
+.film-stage:has(.f-platform-scene) .f-side,
+.film-stage:has(.f-platform-scene) .f-label {
+  visibility: hidden;
+}
+
+.film .film-embedded-grove .farm3d-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+/* The same characters now stand in the festival scene, without portrait cards. */
+.f-character {
+  background-image: url("/img/film/salem-anna-cutout.webp");
+}
+.f-intro-inner {
+  justify-content: flex-start;
+  padding-top: 92px;
+}
+.f-intro-characters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.f-intro-characters figure {
+  position: absolute;
+  width: 395px;
+  height: 560px;
+  bottom: 42px;
+  left: 105px;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+.f-intro-characters figure + figure {
+  left: auto;
+  right: 100px;
+}
+.f-intro-characters .f-character {
+  height: 532px;
+  filter: drop-shadow(0 14px 12px #1b110d35);
+}
+.f-intro-characters figcaption {
+  display: inline-block;
+  color: #fff6e8;
+  padding: 5px 12px;
+  font-size: 15px;
+  background: #24170f78;
+  border-radius: 20px;
+}
+.f-intro .f-play {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  translate: -50% 0;
+}
+.f-intro .f-sound-hint {
+  position: absolute;
+  top: 65%;
+}
+.f-connected-update {
+  position: absolute;
+  z-index: 9;
+  left: 538px;
+  right: 56px;
+  top: 148px;
+  height: 564px;
+  background: var(--bg);
+}
+.f-connected-update .f-browser {
+  height: 564px;
+}
+.f-arrival-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--brand-soft);
+}
+.f-arrival-label > span {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+}
+.f-connected-feed {
+  height: 448px;
+}
+.f-connected-feed .f-live-page {
+  transform: scale(0.7);
+  animation: none !important;
+  width: 1440px;
+}
+.f-connected-feed .journey-intro,
+.f-connected-feed aside {
+  display: none;
+}
+.f-connected-feed .journey-layout {
+  display: block;
+  padding: 20px 32px;
+}
+.f-connected-feed .harvest-stream {
+  max-width: 100%;
+}
+.f-connected-feed .harvest-card {
+  animation: f-rise 0.6s ease both;
+}
+.f-connected-feed.listening .harvest-audio {
+  outline: 2px solid var(--brand-line);
+  background: var(--brand-soft);
+  border-radius: 12px;
+}
+.f-arrival-source {
+  display: block;
+  padding: 9px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.film-stage:has(.f-connected-update) .f-buyer,
+.film-stage:has(.f-connected-update) .f-label-buyer {
+  visibility: hidden;
+}
+.film-stage:has(.f-connected-update) .f-farmer,
+.film-stage:has(.f-connected-update) .f-label-farmer {
+  opacity: 1;
+}
+.film .film-embedded-grove .journey-tour-panel {
+  position: absolute;
+  z-index: 10;
+  right: 18px;
+  bottom: 20px;
+  width: 490px;
+  max-height: 405px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 35px #20170d25;
+  animation: f-rise 0.5s ease both;
+}
+.film .film-embedded-grove .journey-tour-panel:has(> p) {
+  display: none;
+}
+.f-live-preview:not(.grove) .f-live-page {
+  animation-duration: 18s;
+}
+/* Foreground scale places the people on the scene's lower edge, in front of the counter. */
+.f-intro-characters figure {
+  width: 480px;
+  height: 700px;
+  bottom: -40px;
+  left: 30px;
+}
+.f-intro-characters figure + figure {
+  right: 26px;
+}
+.f-intro-characters .f-character {
+  height: 674px;
+}
+.f-intro-characters figcaption {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
 }

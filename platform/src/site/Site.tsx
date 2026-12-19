@@ -8,6 +8,7 @@ import { CoopDashboard, ServerLog } from '../components/ServerPanel'
 import { cls, Icon, Phone } from '../components/ui'
 import { FarmPage, FarmsPage, HomePage, NotificationsMenu, PrototypeNote, TokenPage } from './Buyer'
 import { PalmPage } from './PalmPage'
+import { startFilm } from '../film/playback'
 import { Film } from '../film/Film'
 import { DemoGate } from './DemoGate'
 import { go, navigate, parse, useRouteSync, useSite } from './router'
@@ -70,7 +71,7 @@ export function Site() {
             ))}
           </nav>
           <div className="site-actions">
-            <button className="nav-link hide-sm film-link" onClick={() => navigate('/film')} title="The demo: one year, from the farmer’s and the buyer’s side">
+            <button className="nav-link hide-sm film-link" onClick={startFilm} title="The demo: one year, from the farmer’s and the buyer’s side">
               <Icon name="play" size={14} /> Demo film
             </button>
             <div className="menu-anchor">

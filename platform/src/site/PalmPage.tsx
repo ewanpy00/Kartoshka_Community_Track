@@ -23,11 +23,11 @@ import { go, useSite } from './router'
 const SEASON: PalmPhase[] = ['kimri', 'khalal', 'rutab', 'tamr', 'harvested']
 const STEP_MS = 3200
 
-export function PalmPage({ buyerId, farmId }: { buyerId: string; farmId: string }) {
+export function PalmPage({ buyerId, farmId, previewAdoption }: { buyerId: string; farmId: string; previewAdoption?: Adoption }) {
   const st = useStore()
   const farm = st.farms.find((f) => f.id === farmId)
   const buyer = st.buyers.find((b) => b.id === buyerId)!
-  const adoption = st.adoptions.find((a) => a.buyerId === buyerId && a.farmId === farmId)
+  const adoption = previewAdoption ?? st.adoptions.find((a) => a.buyerId === buyerId && a.farmId === farmId)
   const [step, setStep] = useState<number | null>(null)
 
   // Walk through the season, one stage every few seconds, then back to today.

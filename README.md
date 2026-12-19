@@ -60,9 +60,9 @@ The 3D grove is an optional feature. It is an illustrated grove you can walk thr
 
 ## The demo film
 
-The site opens with a two-minute film of one year on one farm. Salem's WhatsApp is on the left, Anna's phone on the right, and in the middle is what Nakhlati does with each message:
+The site opens with a short film following Anna from meeting Salem at Liwa Festival to staying connected with his family. First the story, on two phones: the problem after the festival, then Anna following the family, hearing Salem's updates in English, ordering his ripe Barhi and adopting a palm for her share every season, while Salem only ever speaks on WhatsApp. Then a quick tour of the real app pages where she finds those features: updates, the family page, her palm and the 3D grove. One click starts the film; a clear ending action opens the platform. See [the story and editing guide](docs/DEMO-STORY.md).
 
-- **Narrator:** an ElevenLabs voice reads each caption.
+- **Narrator:** a consistent OpenRouter-generated voice reads the story and captions.
 - **Salem's voice notes:** recorded Emirati Arabic narrations.
 - **Effects:** taps and notifications have short sound effects.
 
