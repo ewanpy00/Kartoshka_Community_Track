@@ -4,7 +4,7 @@
 
 At Liwa Festival in December, a visitor meets a date-farming family at their booth. After the festival they usually lose touch, and in July, when the dates ripen, nobody tells them. Nakhlati keeps the two connected. The farmer keeps using only WhatsApp voice notes in the Emirati dialect, and each buyer reads and hears every update in their own language and dialect.
 
-[![Salem, a farmer in Liwa, and Anna, a visitor from Dubai, at the festival booth. Click to play the demo film.](assets/demo-poster.jpg)](assets/nakhlati-demo.mp4)
+[![Salem, a farmer in Liwa, and Anna, a visitor from Dubai, at the festival booth. Click to open the live platform demo.](assets/demo-poster.jpg)](https://web-production-f5ce6963.up.railway.app)
 
 **Try the platform:** https://web-production-f5ce6963.up.railway.app
 
@@ -111,7 +111,7 @@ The 3D grove is another way to see the farm, as if you were visiting: walk in fr
 
 ## The demo film
 
-The site opens with a short film, also saved as [assets/nakhlati-demo.mp4](assets/nakhlati-demo.mp4), following Anna from meeting Salem at Liwa Festival to staying connected with his family. First the story, on two phones: the problem after the festival, then Anna following the family, hearing Salem's updates in English, ordering his ripe Barhi and adopting a palm for her share every season, while Salem only ever speaks on WhatsApp. Then a quick tour of the real app pages where she finds those features: updates, the farm page, her palm and the 3D grove. One click starts the film; a clear ending action opens the platform. See [the story and editing guide](docs/DEMO-STORY.md).
+The [live platform](https://web-production-f5ce6963.up.railway.app) opens with a short film following Anna from meeting Salem at Liwa Festival to staying connected with his family. First the story, on two phones: the problem after the festival, then Anna following the family, hearing Salem's updates in English, ordering his ripe Barhi and adopting a palm for her share every season, while Salem only ever speaks on WhatsApp. Then a quick tour of the real app pages where she finds those features: updates, the farm page, her palm and the 3D grove. One click starts the film; a clear ending action opens the platform. See [the story and editing guide](docs/DEMO-STORY.md).
 
 - **Narrator:** a consistent OpenRouter-generated voice reads the story and captions.
 - **Salem's voice notes:** recorded Emirati Arabic narrations.
