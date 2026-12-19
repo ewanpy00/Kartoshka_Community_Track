@@ -9,11 +9,11 @@
     "model": "google/gemini-3.8-flash-tts"
   },
   "promise": {
-    "text": "But when the festival ends, they lose touch. Salem speaks Emirati Arabic on WhatsApp, and Anna reads English. Nakhlati connects them, all year.",
-    "src": "/audio/narration/story-v3/promise-627a17742a09.mp3",
-    "spokenText": "But when the festival ends, they lose touch. سَالِم speaks Emirati Arabic on WhatsApp, and Anna reads English. نَخْلَتِي connects them, all year.",
-    "signature": "627a17742a09",
-    "ms": 10290,
+    "text": "This is a real problem in Al Dhafra: when the festival ends, farmers and visitors lose touch. Salem speaks the Emirati dialect on WhatsApp, and Anna reads English. Nakhlati connects them, all year.",
+    "src": "/audio/narration/story-v3/promise-e2c9e4c04a83.mp3",
+    "spokenText": "This is a real problem in الظَّفْرَة: when the festival ends, farmers and visitors lose touch. سَالِم speaks the Emirati dialect on WhatsApp, and Anna reads English. نَخْلَتِي connects them, all year.",
+    "signature": "e2c9e4c04a83",
+    "ms": 12810,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
@@ -27,11 +27,11 @@
     "model": "google/gemini-3.8-flash-tts"
   },
   "token2": {
-    "text": "The family's page opens. One tap, and she follows them.",
-    "src": "/audio/narration/story-v3/token2-0bf8bb4df38f.mp3",
-    "spokenText": "The family's page opens. One tap, and she follows them.",
-    "signature": "0bf8bb4df38f",
-    "ms": 4240,
+    "text": "The farm’s page opens. One tap, and she follows the family.",
+    "src": "/audio/narration/story-v3/token2-5f027ec9ec77.mp3",
+    "spokenText": "The farm’s page opens. One tap, and she follows the family.",
+    "signature": "5f027ec9ec77",
+    "ms": 4320,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
@@ -45,11 +45,11 @@
     "model": "google/gemini-3.8-flash-tts"
   },
   "news2": {
-    "text": "His update appears directly in Farms I follow, where Anna can keep up with the family.",
-    "src": "/audio/narration/story-v3/news2-9aef82fd5073.mp3",
-    "spokenText": "His update appears directly in Farms I follow, where Anna can keep up with the family.",
-    "signature": "9aef82fd5073",
-    "ms": 6460,
+    "text": "His update appears directly in Anna’s app.",
+    "src": "/audio/narration/story-v3/news2-1cc29e29b828.mp3",
+    "spokenText": "His update appears directly in Anna’s app.",
+    "signature": "1cc29e29b828",
+    "ms": 2880,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
@@ -99,20 +99,20 @@
     "model": "google/gemini-3.8-flash-tts"
   },
   "broadcast1": {
-    "text": "Every follower listens and reads in their own language. For Anna, that is English.",
-    "src": "/audio/narration/story-v3/broadcast1-4c431f0d2607.mp3",
-    "spokenText": "Every follower listens and reads in their own language. For Anna, that is English.",
-    "signature": "4c431f0d2607",
-    "ms": 5560,
+    "text": "Every follower hears it in their own language, and even their own dialect. For Anna, that is English.",
+    "src": "/audio/narration/story-v3/broadcast1-f6674d55dd83.mp3",
+    "spokenText": "Every follower hears it in their own language, and even their own dialect. For Anna, that is English.",
+    "signature": "f6674d55dd83",
+    "ms": 6500,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
   "pickup1": {
-    "text": "The Barhi is ripe, so Anna orders five kilos straight from the family.",
-    "src": "/audio/narration/story-v3/pickup1-c9271e11b4a3.mp3",
-    "spokenText": "The بَرْحِي is ripe, so Anna orders five kilos straight from the family.",
-    "signature": "c9271e11b4a3",
-    "ms": 5240,
+    "text": "So Anna orders five kilos straight from the family.",
+    "src": "/audio/narration/story-v3/pickup1-d2cc94ba97fc.mp3",
+    "spokenText": "So Anna orders five kilos straight from the family.",
+    "signature": "d2cc94ba97fc",
+    "ms": 4000,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
@@ -126,29 +126,29 @@
     "model": "google/gemini-3.8-flash-tts"
   },
   "commands": {
-    "text": "What is new? Salem never opens an app or a dashboard. His voice notes alone run his updates, orders and palms.",
-    "src": "/audio/narration/story-v3/commands-9584b6cfe52b.mp3",
-    "spokenText": "What is new? سَالِم never opens an app or a dashboard. His voice notes alone run his updates, orders and palms.",
-    "signature": "9584b6cfe52b",
-    "ms": 9380,
+    "text": "This is a new approach: Salem never opens an app or a dashboard. His voice notes, in the Emirati dialect, run his updates, orders and palms.",
+    "src": "/audio/narration/story-v3/commands-68892a6ca3a7.mp3",
+    "spokenText": "This is a new approach: سَالِم never opens an app or a dashboard. His voice notes, in the Emirati dialect, run his updates, orders and palms.",
+    "signature": "68892a6ca3a7",
+    "ms": 10550,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
   "outro": {
-    "text": "From one visit to Liwa, to a connection that lasts all year. That is Nakhlati.",
-    "src": "/audio/narration/story-v3/outro-c72c4784b1cc.mp3",
-    "spokenText": "From one visit to ليوا, to a connection that lasts all year. That is نخلتي.",
-    "signature": "c72c4784b1cc",
-    "ms": 6320,
+    "text": "Anna met Salem at one festival. Now she hears his voice all year, and every season, a share of his harvest is hers. All Salem ever did was speak on WhatsApp. That is Nakhlati.",
+    "src": "/audio/narration/story-v3/outro-e60523a9a024.mp3",
+    "spokenText": "Anna met سالم at one festival. Now she hears his voice all year, and every season, a share of his harvest is hers. All سالم ever did was speak on WhatsApp. That is نخلتي.",
+    "signature": "e60523a9a024",
+    "ms": 13910,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },
   "platform1": {
-    "text": "On the family’s page, she sees what is ready this week, and the button to adopt a palm.",
-    "src": "/audio/narration/story-v3/platform1-6a7e496e9c3a.mp3",
-    "spokenText": "On the family’s page, she sees what is ready this week, and the button to adopt a palm.",
-    "signature": "6a7e496e9c3a",
-    "ms": 5660,
+    "text": "On the farm page, she sees what is ready this week, and the button to adopt a palm.",
+    "src": "/audio/narration/story-v3/platform1-7e7e42530049.mp3",
+    "spokenText": "On the farm page, she sees what is ready this week, and the button to adopt a palm.",
+    "signature": "7e7e42530049",
+    "ms": 5180,
     "voice": "Kore",
     "model": "google/gemini-3.8-flash-tts"
   },

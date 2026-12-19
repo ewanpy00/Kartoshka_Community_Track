@@ -5,7 +5,7 @@
  *    English, orders his ripe Barhi and adopts a palm for her share every season. Salem
  *    only ever speaks on WhatsApp, which is what is new, and the film says so.
  * 2. A quick tour of the real app pages where Anna finds those features: updates,
- *    the family page, her palm and the 3D grove.
+ *    the farm page, her palm and the 3D grove.
  *
  * Edit the words here; timings are in milliseconds from the start of each scene.
  */

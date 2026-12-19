@@ -365,7 +365,7 @@ function SideLabel({
         <strong>{farmer ? 'Salem, the farmer' : 'Anna, the buyer'}</strong>
         <span>
           {farmer
-            ? 'Only WhatsApp · speaks Emirati Arabic'
+            ? 'Only WhatsApp · speaks the Emirati dialect'
             : 'Reads and listens in English'}
         </span>
       </div>
@@ -1015,7 +1015,7 @@ function midCard(scene: Scene, ms: number): ReactNode {
       return (
         ms > 3200 && (
           <MidCard label="Festival token" key="token">
-            <p className="f-mid-big">One scan opens the family’s page.</p>
+            <p className="f-mid-big">One scan opens the farm’s page.</p>
             <p className="f-mid-small">No app to install, no account.</p>
           </MidCard>
         )
@@ -1028,7 +1028,7 @@ function midCard(scene: Scene, ms: number): ReactNode {
             {ms > 11800 && (
               <p className="f-mid-done f-in">
                 <Icon name="check" size={15} /> Posted for the farm’s followers,
-                in their languages
+                in their language and dialect
               </p>
             )}
           </MidCard>
@@ -1087,11 +1087,11 @@ function midCard(scene: Scene, ms: number): ReactNode {
       )
     case 'broadcast':
       return (
-        <MidCard label="Shared with the farm’s followers" key="broadcast">
+        <MidCard label="Translated by language and dialect" key="broadcast">
           {(
             [
               ['English', NOTE.en, false],
-              ['Arabic · Egypt', NOTE.egy, true],
+              ['Egyptian Arabic', NOTE.egy, true],
               ['Hindi', NOTE.hi, false],
             ] as const
           ).map(([l, text, rtl], i) => (
@@ -1133,13 +1133,14 @@ function Commands({ ms }: { ms: number }) {
   return (
     <div className="f-wide f-in">
       <span className="f-mid-label">
-        <Icon name="mic" size={13} /> What’s new
+        <Icon name="mic" size={13} /> A new approach
       </span>
       <h2 className="f-wide-title">The farmer never leaves WhatsApp.</h2>
       <p className="f-wide-sub">
         Farm shops and adopt-a-tree schemes expect the farmer to type and run a
-        website, in one language. Here Salem only speaks Emirati Arabic, and
-        each buyer reads in their own.
+        website, in one language. Here Salem only speaks, in the Emirati
+        dialect, and each buyer reads and listens in their own language and
+        dialect.
       </p>
       <ol className="f-commands">
         {COMMANDS.map((c, i) => (
@@ -1231,19 +1232,21 @@ function NotAMarketplace({ t }: { t: number }) {
         t > SCENES.find((s) => s.id === 'promise')!.ms - 400 && 'out',
       )}
     >
-      <span className="f-promise-eyebrow">The problem in Al Dhafra</span>
+      <span className="f-promise-eyebrow">A real problem in Al Dhafra</span>
       <h2>After the festival, they lose touch.</h2>
       <p>
         Liwa’s family farms meet their buyers face to face at the festival.
-        Then the farmer talks in Emirati Arabic voice notes, the visitor reads
-        English, and in July nobody tells her the dates are ripe.
+        Then the farmer talks in voice notes in the Emirati dialect, the visitor
+        reads English, and in July nobody tells her the dates are ripe.
       </p>
       <div className="f-promise-roles">
         <span>
-          <Icon name="mic" size={18} /> Salem keeps his WhatsApp voice notes
+          <Icon name="mic" size={18} /> Farmers like Salem: WhatsApp, Emirati
+          dialect
         </span>
         <span>
-          <Icon name="feed" size={18} /> Anna follows, buys and adopts in English
+          <Icon name="feed" size={18} /> Visitors like Anna: any language or
+          dialect
         </span>
         <span>
           <Icon name="palm" size={18} /> Nakhlati connects them, all year
@@ -1274,12 +1277,15 @@ function Outro({ t }: { t: number }) {
           </li>
         ))}
       </ol>
-      <div className="f-stats">
+      <div className="f-stats impact">
         {(
           [
-            ['1', 'WhatsApp chat for the farmer'],
-            ['Every', 'follower in their own language'],
-            ['0', 'new apps to learn'],
+            ['Who runs it', 'Salem, from the WhatsApp he already uses'],
+            ['What it costs him', 'No app, no website, no staff to hire'],
+            [
+              'Who benefits',
+              'Al Dhafra’s family farms sell all year; visitors know who grew their dates',
+            ],
           ] as const
         ).map(([n, l], i) => (
           <div key={l} style={{ animationDelay: `${2.2 + i * 0.3}s` }}>
@@ -1402,7 +1408,7 @@ class PreviewBoundary extends Component<
   render() {
     return this.state.failed ? (
       <div className="f-preview-loading">
-        Anna can open the illustrated grove from the family page.
+        Anna can open the illustrated grove from the farm page.
       </div>
     ) : (
       this.props.children
@@ -1421,9 +1427,9 @@ const TOUR_COPY: Record<string, { eyebrow: string; title: string; text: string; 
   },
   platform: {
     eyebrow: 'Inside the app · 2 of 4',
-    title: 'One page per family.',
-    text: 'The family’s story, what is ready this week, and the way to adopt a palm.',
-    route: 'Family page → Adopt a palm',
+    title: 'One page per farm.',
+    text: 'The farm’s story, what is ready this week, and the way to adopt a palm.',
+    route: 'Farm page → Adopt a palm',
     tab: FARM.name,
   },
   palm: {
@@ -1437,7 +1443,7 @@ const TOUR_COPY: Record<string, { eyebrow: string; title: string; text: string; 
     eyebrow: 'Inside the app · 4 of 4',
     title: 'The place behind Salem’s voice.',
     text: 'She walks the path, finds the Barhi palms, and opens the harvest Salem told her about.',
-    route: 'Family page → Walk the farm in 3D',
+    route: 'Farm page → Walk the farm in 3D',
     tab: 'Illustrated grove',
   },
 }
@@ -1549,7 +1555,7 @@ function ConnectedUpdate({ scene, t }: { scene: SceneId; t: number }) {
           <i />
           <i />
           <i />
-          <span>Nakhlati app · Farms I follow · Anna</span>
+          <span>Nakhlati app · Anna</span>
         </div>
         <div className="f-arrival-label">
           <Icon name={english ? 'sound' : 'feed'} size={18} />
@@ -1558,7 +1564,7 @@ function ConnectedUpdate({ scene, t }: { scene: SceneId; t: number }) {
             : harvest
               ? 'Salem’s harvest update has arrived'
               : 'A new note from Salem'}
-          <span>Read and listen · English</span>
+          <span>Emirati dialect → English</span>
         </div>
         <div
           className={cls(

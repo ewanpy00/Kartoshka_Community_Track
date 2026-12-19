@@ -15,28 +15,32 @@ const only = process.argv.find(arg => arg.startsWith('--only='))?.slice(7).split
 const force = process.argv.includes('--force')
 const focusedTakes: Record<string, {spokenText: string; direction: string}> = {
   intro: { spokenText: 'At ليوا festival, Anna buys dates from سالم, a farmer in الظفرة.', direction: 'Keep festival in natural English: FEH-stuh-vuhl, three light syllables, stress only FEH. ليوا is native Emirati Arabic, exactly two syllables LEE-waa; no extra oo syllable. سالم stays native Saa-lim. الظفرة uses Arabic ظ. Keep Anna unchanged.' },
-  outro: { spokenText: 'From one visit to ليوا, to a connection that lasts all year. That is نخلتي.', direction: 'Say ليوا naturally as a UAE place name: exactly two syllables LEE-waa, a smooth long ee followed by waa. No LYE, no lee-OO-wah, no extra syllable. نخلتي keeps its native Arabic kh sound and natural nakh-la-tee pronunciation.' },
+  outro: { spokenText: 'Anna met سالم at one festival. Now she hears his voice all year, and every season, a share of his harvest is hers. All سالم ever did was speak on WhatsApp. That is نخلتي.', direction: 'Say ليوا naturally as a UAE place name: exactly two syllables LEE-waa, a smooth long ee followed by waa. No LYE, no lee-OO-wah, no extra syllable. نخلتي keeps its native Arabic kh sound and natural nakh-la-tee pronunciation.' },
 }
 const changes: Record<string, string> = {
   intro: 'At Liwa Festival, Anna buys dates from Salem, a farmer in Al Dhafra.',
   promise:
-    'But when the festival ends, they lose touch. Salem speaks Emirati Arabic on WhatsApp, and Anna reads English. Nakhlati connects them, all year.',
-  pickup1: 'The Barhi is ripe, so Anna orders five kilos straight from the family.',
+    'This is a real problem in Al Dhafra: when the festival ends, farmers and visitors lose touch. Salem speaks the Emirati dialect on WhatsApp, and Anna reads English. Nakhlati connects them, all year.',
+  broadcast1:
+    'Every follower hears it in their own language, and even their own dialect. For Anna, that is English.',
+  pickup1: 'So Anna orders five kilos straight from the family.',
   pickup2: 'Her order reaches Salem on WhatsApp, in Arabic. He has no shop to run.',
   adopt1:
     'Next, she wants her own share. Anna asks to adopt one Barhi palm, so its dates are set aside for her every harvest.',
   approve:
     'One tap, and palm 46 is Anna’s. Every season, she follows it and collects her share.',
   commands:
-    'What is new? Salem never opens an app or a dashboard. His voice notes alone run his updates, orders and palms.',
+    'This is a new approach: Salem never opens an app or a dashboard. His voice notes, in the Emirati dialect, run his updates, orders and palms.',
   feed1:
     'Now, a quick look at the Nakhlati app. In Farms I follow, Anna reads and replays every update from Salem.',
   platform1:
-    'On the family’s page, she sees what is ready this week, and the button to adopt a palm.',
+    'On the farm page, she sees what is ready this week, and the button to adopt a palm.',
   palm1:
     'Her palm has its own page: its stage in the season, Salem’s notes, and her share.',
   grove: 'And in the 3D grove, Anna walks the path between Salem’s palms.',
-  outro: 'From one visit to Liwa, to a connection that lasts all year. That is Nakhlati.',
+  outro: 'Anna met Salem at one festival. Now she hears his voice all year, and every season, a share of his harvest is hers. All Salem ever did was speak on WhatsApp. That is Nakhlati.',
+  token2: 'The farm’s page opens. One tap, and she follows the family.',
+  news2: 'His update appears directly in Anna’s app.',
 }
 const texts: Record<string, string> = {
   ...Object.fromEntries(

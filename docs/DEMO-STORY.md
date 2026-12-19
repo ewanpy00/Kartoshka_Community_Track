@@ -11,12 +11,16 @@ The film has two parts that never mix: first the story, told on two phones, then
 5. **Her own palm.** She adopts a Barhi palm. Salem approves with one tap, and her share of its dates is set aside every harvest season.
 6. **What's new.** Salem never leaves WhatsApp. Farm shops and adopt-a-tree schemes expect the farmer to type and run a website in one language; here his voice notes run updates, orders and palms, and each buyer reads in their own language.
 
+Translation is by language **and dialect**: Salem speaks the Emirati dialect, and each follower reads and listens in their own (English for Anna, Egyptian Arabic or Hindi for others).
+
+The judging criteria are named where they fit the story: **a real problem in Al Dhafra** with **clear users** (the problem card), **a new approach** (the WhatsApp card), and **who runs it, what it costs and who benefits** (the outro). Evidence from real users is not claimed in the film; add it only with real feedback.
+
 ## Part 2 · Inside the app
 
 "Now, a quick look at the Nakhlati app": four real pages, one feature each, numbered 1 of 4 to 4 of 4.
 
 1. Farms I follow: Salem's updates to read and replay.
-2. The family page: what is ready, and Adopt a palm.
+2. The farm page: what is ready, and Adopt a palm.
 3. Her palm's page: its stage, Salem's notes and her share.
 4. The illustrated 3D grove: the path to the Barhi palms, with the harvest update beside the tree.
 

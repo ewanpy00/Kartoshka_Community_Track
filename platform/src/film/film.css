@@ -1526,6 +1526,21 @@
   color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
 }
+.f-stats.impact {
+  gap: 48px;
+}
+.f-stats.impact > div {
+  max-width: 280px;
+  text-align: center;
+}
+.f-stats.impact strong {
+  font-size: 26px;
+  color: #f3c969;
+}
+.f-stats.impact span {
+  font-size: 15px;
+  line-height: 1.45;
+}
 .f-outro-foot {
   display: inline-flex;
   align-items: center;
