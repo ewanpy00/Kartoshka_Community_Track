@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Icon } from '../components/ui'
 import { TOTAL } from '../film/script'
-import { navigate } from './router'
+import { startFilm } from '../film/playback'
 
 const length = `${Math.floor(TOTAL / 60000)}:${String(Math.round((TOTAL / 1000) % 60)).padStart(2, '0')}`
 
@@ -12,7 +12,7 @@ const length = `${Math.floor(TOTAL / 60000)}:${String(Math.round((TOTAL / 1000) 
 export function DemoGate({ onClose }: { onClose: () => void }) {
   const play = () => {
     onClose()
-    navigate('/film')
+    startFilm()
   }
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -23,7 +23,12 @@ export function DemoGate({ onClose }: { onClose: () => void }) {
   }, [onClose])
 
   return (
-    <div className="demo-gate" role="dialog" aria-modal="true" aria-labelledby="demo-gate-title">
+    <div
+      className="demo-gate"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="demo-gate-title"
+    >
       <img src="/img/liwa-festival.jpg" alt="" />
       <div className="demo-gate-inner">
         <span className="demo-gate-logo">
@@ -39,11 +44,14 @@ export function DemoGate({ onClose }: { onClose: () => void }) {
           </span>
           <span>
             <strong>Play the demo</strong>
-            <small>{length} · the farmer on WhatsApp and the buyer on the site, side by side</small>
+            <small>
+              {length} · the farmer on WhatsApp and the buyer in the app, side
+              by side
+            </small>
           </span>
         </button>
         <button className="demo-gate-skip" onClick={onClose}>
-          Explore the site myself →
+          Explore the app myself →
         </button>
       </div>
       <div className="demo-gate-sadu" />

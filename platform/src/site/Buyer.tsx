@@ -5,6 +5,7 @@ import type { Farm, HarvestUpdate, VarietyId } from '../data/types'
 import { latestUpdate, useStore, type Store } from '../store'
 import { cls, Icon } from '../components/ui'
 import { AdoptInvite, MyPalm } from '../components/AdoptPalm'
+import type { Clip } from '../components/UpdateAudio'
 import { HarvestCard, HarvestDialog } from './HarvestCard'
 import { go, useSite } from './router'
 
@@ -36,7 +37,7 @@ class TourBoundary extends Component<{ children: ReactNode; onClose: () => void 
 }
 
 /** All entry points open the same update and the same optional tour. */
-function useHarvestActions(buyerId: string) {
+function useHarvestActions(buyerId: string, preview?: { updateId: string; audio: Clip }) {
   const store = useStore()
   const buyer = useBuyer(buyerId)
   const [detail, setDetail] = useState<HarvestUpdate | null>(null)
@@ -66,6 +67,7 @@ function useHarvestActions(buyerId: string) {
       lang={buyer.lang}
       expanded={expanded}
       historical={historical(update)}
+      previewAudio={preview?.updateId === update.id ? preview.audio : undefined}
       onOpen={() => {
         setTour(null)
         setDetail(update)
@@ -128,15 +130,15 @@ function useHarvestActions(buyerId: string) {
   }
 }
 
-export function HomePage({ buyerId }: { buyerId: string }) {
+export function HomePage({ buyerId, previewFarmId, previewUpdateId, previewAudio }: { buyerId: string; previewFarmId?: string; previewUpdateId?: string; previewAudio?: Clip }) {
   const store = useStore()
   const buyer = useBuyer(buyerId)
   const [selected, setSelected] = useState('all')
-  const actions = useHarvestActions(buyerId)
-  const farms = store.farms.filter((farm) => store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farm.id))
+  const actions = useHarvestActions(buyerId, previewAudio && previewUpdateId ? { updateId: previewUpdateId, audio: previewAudio } : undefined)
+  const farms = store.farms.filter((farm) => farm.id === previewFarmId || store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farm.id))
   const selectedFarm = farms.some((farm) => farm.id === selected) ? selected : 'all'
   const updates = store.updates
-    .filter((update) => farms.some((farm) => farm.id === update.farmId) && (selectedFarm === 'all' || update.farmId === selectedFarm))
+    .filter((update) => (!previewUpdateId || update.id === previewUpdateId) && farms.some((farm) => farm.id === update.farmId) && (selectedFarm === 'all' || update.farmId === selectedFarm))
     .sort((a, b) => b.ts - a.ts)
   const myPalms = store.adoptions.filter((item) => item.buyerId === buyerId && item.status !== 'declined')
   const suggestions = store.farms.filter((farm) => !farms.some((followed) => followed.id === farm.id))
@@ -421,7 +423,7 @@ export function FarmsPage({ buyerId }: { buyerId: string }) {
   )
 }
 
-export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string }) {
+export function FarmPage({ buyerId, farmId, previewFollowed = false }: { buyerId: string; farmId: string; previewFollowed?: boolean }) {
   const store = useStore()
   const farm = store.farms.find((item) => item.id === farmId)
   const actions = useHarvestActions(buyerId)
@@ -440,7 +442,7 @@ export function FarmPage({ buyerId, farmId }: { buyerId: string; farmId: string 
         </button>
       </div>
     )
-  const following = store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farmId)
+  const following = previewFollowed || store.follows.some((follow) => follow.buyerId === buyerId && follow.farmId === farmId)
   const mine = store.adoptions.find((item) => item.buyerId === buyerId && item.farmId === farmId)
   const updates = store.updates.filter((update) => update.farmId === farmId).sort((a, b) => b.ts - a.ts)
   const harvests = farm.varieties

@@ -1,7 +1,7 @@
 /**
  * The film's sound. Effects are synthesised with Web Audio (no files to license or
  * load); Salem's voice is the recorded Emirati narration of the same seeded updates
- * the site plays, and the narrator's lines are ElevenLabs recordings of the captions.
+ * the site plays, and the narrator's lines are generated recordings of the captions.
  * Everything follows the film's clock: an effect fires when the clock passes its moment
  * while playing, and a voice clip plays from wherever the clock is.
  *
@@ -47,44 +47,63 @@ export function setMuted(m: boolean) {
   voiceBus.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.02)
 }
 
-function tone(freq: number, start: number, dur: number, vol: number, type: OscillatorType = 'sine', to?: number) {
-  if (!ctx || !master) return
-  const o = ctx.createOscillator()
-  const g = ctx.createGain()
-  o.type = type
-  o.frequency.setValueAtTime(freq, start)
-  if (to) o.frequency.exponentialRampToValueAtTime(to, start + dur)
-  g.gain.setValueAtTime(0.0001, start)
-  g.gain.exponentialRampToValueAtTime(vol, start + 0.01)
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur)
-  o.connect(g).connect(master)
-  o.start(start)
-  o.stop(start + dur + 0.02)
-}
+/** Shared effects for live playback and the offline MP4 soundtrack. */
+export function scheduleEffect(
+  ctx: BaseAudioContext,
+  master: AudioNode,
+  s: Sfx,
+  t: number,
+) {
+  function tone(
+    freq: number,
+    start: number,
+    dur: number,
+    vol: number,
+    type: OscillatorType = 'sine',
+    to?: number,
+  ) {
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    o.type = type
+    o.frequency.setValueAtTime(freq, start)
+    if (to) o.frequency.exponentialRampToValueAtTime(to, start + dur)
+    g.gain.setValueAtTime(0.0001, start)
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur)
+    o.connect(g).connect(master)
+    o.start(start)
+    o.stop(start + dur + 0.02)
+  }
 
-function noise(start: number, dur: number, vol: number, from: number, to: number) {
-  if (!ctx || !master) return
-  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate)
-  const data = buf.getChannelData(0)
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-  const src = ctx.createBufferSource()
-  src.buffer = buf
-  const f = ctx.createBiquadFilter()
-  f.type = 'bandpass'
-  f.Q.value = 1.2
-  f.frequency.setValueAtTime(from, start)
-  f.frequency.exponentialRampToValueAtTime(to, start + dur)
-  const g = ctx.createGain()
-  g.gain.setValueAtTime(0.0001, start)
-  g.gain.exponentialRampToValueAtTime(vol, start + dur * 0.4)
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur)
-  src.connect(f).connect(g).connect(master)
-  src.start(start)
-}
+  function noise(
+    start: number,
+    dur: number,
+    vol: number,
+    from: number,
+    to: number,
+  ) {
+    const buf = ctx.createBuffer(
+      1,
+      Math.ceil(ctx.sampleRate * dur),
+      ctx.sampleRate,
+    )
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const f = ctx.createBiquadFilter()
+    f.type = 'bandpass'
+    f.Q.value = 1.2
+    f.frequency.setValueAtTime(from, start)
+    f.frequency.exponentialRampToValueAtTime(to, start + dur)
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, start)
+    g.gain.exponentialRampToValueAtTime(vol, start + dur * 0.4)
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur)
+    src.connect(f).connect(g).connect(master)
+    src.start(start)
+  }
 
-export function play(s: Sfx) {
-  if (!ctx || muted) return
-  const t = ctx.currentTime + 0.01
   switch (s) {
     case 'tap': // a soft finger tap on glass
       noise(t, 0.05, 0.35, 2400, 1800)
@@ -113,14 +132,24 @@ export function play(s: Sfx) {
   }
 }
 
+export function play(s: Sfx) {
+  if (!ctx || muted || !master) return
+  scheduleEffect(ctx, master, s, ctx.currentTime + 0.01)
+}
+
 // ---------- Salem's voice ----------
 
-type Recordings = Record<string, Record<string, { src: string; seconds: number }>>
+type Recordings = Record<
+  string,
+  Record<string, { src: string; seconds: number }>
+>
 
 /** Salem's recording of a seeded update, in Emirati Arabic. */
 export function voiceClip(updateId: string) {
   const clip = (audio as Recordings)[updateId]?.['ar-AE']
-  return clip ? { src: clip.src, ms: Math.round(clip.seconds * 1000) } : undefined
+  return clip
+    ? { src: clip.src, ms: Math.round(clip.seconds * 1000) }
+    : undefined
 }
 
 /** Decoded recordings, ready to play at once and from any point. */
@@ -139,7 +168,15 @@ export function preloadVoice(src: string) {
 }
 
 /** What is sounding now: the source, and the clock time its clip starts at. */
-const playingNow = new Map<string, { node: AudioBufferSourceNode; startedAt: number; offset: number; clipAt: number }>()
+const playingNow = new Map<
+  string,
+  {
+    node: AudioBufferSourceNode
+    startedAt: number
+    offset: number
+    clipAt: number
+  }
+>()
 
 function stop(src: string) {
   const p = playingNow.get(src)
@@ -156,7 +193,11 @@ function stop(src: string) {
  * Keeps the voices in step with the clock: inside a clip's window and playing, the clip
  * plays from the matching point; anywhere else, or paused, it is silent.
  */
-export function syncVoices(t: number, playing: boolean, clips: { src: string; at: number; ms: number }[]) {
+export function syncVoices(
+  t: number,
+  playing: boolean,
+  clips: { src: string; at: number; ms: number }[],
+) {
   for (const c of clips) {
     const inside = t >= c.at && t < c.at + c.ms
     const key = `${c.src}@${c.at}`
@@ -181,6 +222,11 @@ export function syncVoices(t: number, playing: boolean, clips: { src: string; at
     node.onended = () => {
       if (playingNow.get(key)?.node === node) playingNow.delete(key)
     }
-    playingNow.set(key, { node, startedAt: ctx.currentTime, offset: want, clipAt: c.at })
+    playingNow.set(key, {
+      node,
+      startedAt: ctx.currentTime,
+      offset: want,
+      clipAt: c.at,
+    })
   }
 }

@@ -3,7 +3,7 @@ import generatedAudio from '../data/update-audio.json'
 import { LANG_NAME } from '../data/i18n'
 import type { Lang } from '../data/types'
 
-interface Clip {
+export interface Clip {
   text: string
   src: string
   seconds: number

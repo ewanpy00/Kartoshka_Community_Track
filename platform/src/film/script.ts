@@ -1,18 +1,35 @@
 /**
- * The demo film: one farm, one buyer, one year, shown from both sides at once.
- * It follows the brief's year in Al Dhafra (December festival → between visits →
- * July harvest → the rest of the year) and its final demo flow: tap the token,
- * the farm opens, the farmer's update goes through the assistant, the buyer asks
- * what is available. The 3D grove of the brief is replaced by the adopted palm.
- * Around that story it shows that the farmer runs the family page by voice alone.
+ * The demo film, in two parts.
+ * 1. The story, on two phones: the problem (after Liwa Festival, visitor and farmer lose
+ *    touch), then one year in which Anna follows Salem's family, hears his updates in
+ *    English, orders his ripe Barhi and adopts a palm for her share every season. Salem
+ *    only ever speaks on WhatsApp, which is what is new, and the film says so.
+ * 2. A quick tour of the real app pages where Anna finds those features: updates,
+ *    the farm page, her palm and the 3D grove.
  *
  * Edit the words here; timings are in milliseconds from the start of each scene.
  */
+import narration from './narration.json'
 import { extractSummary } from '../data/extract'
 import { FARMER_PRESETS } from '../data/phrases'
 import { FARMS, UPDATES } from '../data/seed'
 
-export type SceneId = 'intro' | 'promise' | 'token' | 'news' | 'adopt' | 'approve' | 'voice' | 'broadcast' | 'pickup' | 'commands' | 'outro'
+export type SceneId =
+  | 'intro'
+  | 'promise'
+  | 'token'
+  | 'news'
+  | 'adopt'
+  | 'approve'
+  | 'voice'
+  | 'broadcast'
+  | 'pickup'
+  | 'commands'
+  | 'outro'
+  | 'feed'
+  | 'platform'
+  | 'palm'
+  | 'grove'
 
 export interface Scene {
   id: SceneId
@@ -30,7 +47,8 @@ export const CHAPTERS = [
   { title: 'Liwa Festival', when: 'December' },
   { title: 'Between visits', when: 'January – June' },
   { title: 'Harvest', when: 'July' },
-  { title: 'All year', when: 'By voice' },
+  { title: 'Her own palm', when: 'Every season' },
+  { title: 'In the app', when: 'Anna’s view' },
 ]
 
 /**
@@ -38,77 +56,123 @@ export const CHAPTERS = [
  * screens show only what that line talks about. The narrator never talks over Salem:
  * she introduces a voice note, then he speaks.
  */
-export const SCENES: Scene[] = [
-  { id: 'intro', ms: 10000, chapter: 0 },
-  { id: 'promise', ms: 7500, chapter: 0 },
+export const NEWS_MIC_AT = narration.news1.ms + 400
+export const NEWS_POST_AT = NEWS_MIC_AT + 5060 + 450
+export const HARVEST_MIC_AT = narration.voice1.ms + 400
+export const HARVEST_POST_AT = HARVEST_MIC_AT + 3850 + 450
+export const ENGLISH_AT = narration.broadcast1.ms + 450
+export const GROVE_UPDATE_AT = narration.grove.ms + 900
+
+const line = (key: keyof typeof narration) => narration[key].text
+// Timings include a short reading beat after the last spoken word.
+const scenes: Scene[] = [
+  { id: 'intro', ms: 7600, chapter: 0 },
+  { id: 'promise', ms: 7400, chapter: 0 },
   {
     id: 'token',
-    ms: 10000,
+    ms: 8700,
     chapter: 1,
     captions: [
-      [0, 'At Liwa Festival, Anna scans the farm’s token.', 'token1'],
-      [4300, 'The family’s page opens. One tap, and she follows them.', 'token2'],
+      [0, line('token1'), 'token1'],
+      [4300, line('token2'), 'token2'],
     ],
   },
   {
     id: 'news',
-    ms: 16500,
+    ms: 0,
     chapter: 2,
     captions: [
-      [0, 'Salem never opens a website. He just sends a voice note.', 'news1'],
-      [9800, 'The assistant posts it for every follower, in their own language.', 'news2'],
+      [0, line('news1'), 'news1'],
+      [NEWS_POST_AT, line('news2'), 'news2'],
     ],
-  },
-  {
-    id: 'adopt',
-    ms: 11000,
-    chapter: 2,
-    captions: [
-      [0, 'Anna wants to be closer, so she adopts a palm on the farm.', 'adopt1'],
-      [6000, 'Her request reaches Salem on WhatsApp, in Arabic.', 'adopt2'],
-    ],
-  },
-  {
-    id: 'approve',
-    ms: 9000,
-    chapter: 2,
-    captions: [[0, 'One tap from Salem, and palm #46 is hers.', 'approve']],
   },
   {
     id: 'voice',
-    ms: 13500,
+    ms: 0,
     chapter: 3,
     captions: [
-      [0, 'July. Another voice note from Salem.', 'voice1'],
-      [7800, 'The assistant hears which dates, how ripe, and when.', 'voice2'],
+      [0, line('voice1'), 'voice1'],
+      [HARVEST_POST_AT, line('voice2'), 'voice2'],
     ],
   },
   {
     id: 'broadcast',
-    ms: 11000,
+    ms: ENGLISH_AT + narration.translatedHarvest.ms + 850,
     chapter: 3,
-    captions: [
-      [0, 'Every follower reads it in their own language.', 'broadcast1'],
-      [3800, 'On Anna’s phone, her palm is ripe, and her dates are set aside.', 'broadcast2'],
-    ],
+    captions: [[0, line('broadcast1'), 'broadcast1']],
   },
   {
     id: 'pickup',
-    ms: 10000,
+    ms: 7800,
     chapter: 3,
     captions: [
-      [0, 'Anna chooses how to get her dates.', 'pickup1'],
-      [4200, 'Salem sees it on WhatsApp. Nothing else to check.', 'pickup2'],
+      [0, line('pickup1'), 'pickup1'],
+      [Math.max(4000, narration.pickup1.ms + 400), line('pickup2'), 'pickup2'],
     ],
   },
   {
-    id: 'commands',
-    ms: 11000,
+    id: 'adopt',
+    ms: 10400,
     chapter: 4,
-    captions: [[0, 'That’s the whole farm page. Salem speaks, and the assistant does the rest.', 'commands']],
+    captions: [
+      [0, line('adopt1'), 'adopt1'],
+      [Math.max(7100, narration.adopt1.ms + 400), line('adopt2'), 'adopt2'],
+    ],
   },
-  { id: 'outro', ms: 9000, chapter: 4 },
+  {
+    id: 'approve',
+    ms: 6000,
+    chapter: 4,
+    captions: [[0, line('approve'), 'approve']],
+  },
+  {
+    id: 'commands',
+    ms: 7000,
+    chapter: 4,
+    captions: [[0, line('commands'), 'commands']],
+  },
+  {
+    id: 'feed',
+    ms: 8000,
+    chapter: 5,
+    captions: [[0, line('feed1'), 'feed1']],
+  },
+  {
+    id: 'platform',
+    ms: 7500,
+    chapter: 5,
+    captions: [[0, line('platform1'), 'platform1']],
+  },
+  {
+    id: 'palm',
+    ms: 7500,
+    chapter: 5,
+    captions: [[0, line('palm1'), 'palm1']],
+  },
+  {
+    id: 'grove',
+    ms: 12000,
+    chapter: 5,
+    captions: [
+      [0, line('grove'), 'grove'],
+      [GROVE_UPDATE_AT, line('grove2'), 'grove2'],
+    ],
+  },
+  { id: 'outro', ms: 8500, chapter: 5 },
 ]
+export const SCENES: Scene[] = scenes.map((scene) => ({
+  ...scene,
+  ms: Math.max(
+    scene.ms,
+    ...(scene.captions ?? []).map(
+      ([from, , key]) =>
+        from + (narration as Record<string, { ms: number }>)[key].ms + 550,
+    ),
+    ...(['intro', 'promise', 'outro'].includes(scene.id)
+      ? [(narration as Record<string, { ms: number }>)[scene.id].ms + 900]
+      : []),
+  ),
+}))
 
 /** Narrator lines over the full-screen cards, which have no caption: [scene, ms into it, line]. */
 export const CARD_LINES: [SceneId, number, string][] = [
@@ -142,7 +206,6 @@ export function sceneAt(t: number): Scene {
 
 export const FARM = FARMS.find((f) => f.id === 'oasis')!
 export const PALM_NO = 46
-export const FOLLOWERS = 214
 
 /** Salem's July voice note: the same update the platform seeds, run through the same extractor. */
 const barhi = UPDATES.find((u) => u.id === 'h6')!
@@ -166,7 +229,7 @@ export const NEWS = {
 }
 
 /** Other things Salem says, from the platform's phrasebook. */
-const said = (id: string) => FARMER_PRESETS.find((p) => p.id === id)!.t['ar-AE']!
+const said = (id: string) =>
+  FARMER_PRESETS.find((p) => p.id === id)!.t['ar-AE']!
 export const COMING = said('u_khalas')
 export const SOLD_OUT = said('u_barhi')
-

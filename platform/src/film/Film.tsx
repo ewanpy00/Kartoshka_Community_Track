@@ -7,94 +7,68 @@
  *
  * Keys: Space play/pause · ← → previous/next scene · M sound · R restart · F full screen · Esc back to the site.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { HarvestCard } from '../site/HarvestCard'
+import { useStore } from '../store'
+import { HomePage, FarmPage } from '../site/Buyer'
+import { PalmPage } from '../site/PalmPage'
+import { clearAutoPlay, shouldAutoPlay } from './playback'
 import { PalmArt } from '../components/AdoptPalm'
 import { cls, Icon } from '../components/ui'
 import { FARM_IMAGES } from '../data/farm-images'
 import { tr, VARIETY, VARIETY_INFO } from '../data/i18n'
-import type { Stage } from '../data/types'
+import type { Adoption, Stage } from '../data/types'
 import { navigate } from '../site/router'
-import { at, CARD_LINES, CHAPTERS, COMING, FARM, FOLLOWERS, NEWS, NOTE, PALM_NO, SCENES, sceneAt, START, TOTAL, type Scene, type SceneId } from './script'
+import {
+  at,
+  NEWS_POST_AT,
+  HARVEST_POST_AT,
+  ENGLISH_AT,
+  GROVE_UPDATE_AT,
+  CHAPTERS,
+  COMING,
+  FARM,
+  NEWS,
+  NOTE,
+  PALM_NO,
+  SCENES,
+  sceneAt,
+  START,
+  TOTAL,
+  type Scene,
+  type SceneId,
+} from './script'
 import narration from './narration.json'
-import { play as sfx, preloadVoice, setMuted, syncVoices, unlockSound, voiceClip, type Sfx } from './sound'
+import {
+  play as sfx,
+  preloadVoice,
+  setMuted,
+  syncVoices,
+  unlockSound,
+} from './sound'
 
 const W = 1600
 const H = 900
 const BARHI = VARIETY_INFO.barhi.color
 const PHOTO = FARM_IMAGES[FARM.id] ?? '/img/date-farm.jpg'
 
-// ---------------- Salem's voice notes ----------------
+import { NEWS_REC, NOTE_REC, RECORDING, VOICES, TAP, SOUNDS } from './timeline'
 
-const NEWS_CLIP = voiceClip(NEWS.id)
-const NOTE_CLIP = voiceClip(NOTE.id)
-/** Salem holds the mic for as long as his recording lasts; the clip plays meanwhile. */
-const NEWS_REC: [number, number] = [at('news', 4200), at('news', 4200) + (NEWS_CLIP?.ms ?? 5000)]
-const NOTE_REC: [number, number] = [at('voice', 3200), at('voice', 3200) + (NOTE_CLIP?.ms ?? 4000)]
-const RECORDING = [NEWS_REC, NOTE_REC]
-/** The narrator: every caption is also spoken, and the full-screen cards have a line of their own. */
-const LINES = narration as Record<string, { src: string; ms: number }>
-const NARRATION = [
-  ...SCENES.flatMap((s) => (s.captions ?? []).map(([ms, , key]) => ({ key, at: START[s.id] + ms }))),
-  ...CARD_LINES.map(([id, ms, key]) => ({ key, at: START[id] + ms })),
-].flatMap(({ key, at: from }) => (LINES[key] ? [{ src: LINES[key].src, at: from, ms: LINES[key].ms }] : []))
-const VOICES = [
-  ...(NEWS_CLIP ? [{ src: NEWS_CLIP.src, at: NEWS_REC[0], ms: NEWS_CLIP.ms }] : []),
-  ...(NOTE_CLIP ? [{ src: NOTE_CLIP.src, at: NOTE_REC[0], ms: NOTE_CLIP.ms }] : []),
-  ...NARRATION,
-]
 const secs = (ms: number) => `0:${String(Math.round(ms / 1000)).padStart(2, '0')}`
-
-// ---------------- the moments: taps, messages, sounds ----------------
-
-/** Every tap on screen, so the finger and its sound land together. */
-const TAP = {
-  token: at('token', 2500),
-  follow: at('token', 5500),
-  adoptBtn: at('adopt', 1500),
-  barhi: at('adopt', 3800),
-  ask: at('adopt', 5400),
-  yes: at('approve', 1500),
-  delivery: at('pickup', 2500),
-  confirm: at('pickup', 3600),
-}
-
-const SOUNDS: [number, Sfx][] = [
-  ...Object.values(TAP).map((x) => [x, 'tap'] as [number, Sfx]),
-  [at('token', 6000), 'whoosh'],
-  [at('token', 7000), 'pop'],
-  [NEWS_REC[0], 'rec'],
-  [NEWS_REC[1] + 100, 'send'],
-  [NEWS_REC[1] + 300, 'whoosh'],
-  [at('news', 12200), 'whoosh'],
-  [at('news', 13000), 'chime'],
-  [at('news', 13600), 'pop'],
-  [at('adopt', 6100), 'whoosh'],
-  [at('adopt', 7200), 'pop'],
-  [at('approve', 1900), 'whoosh'],
-  [at('approve', 2400), 'pop'],
-  [at('approve', 2700), 'chime'],
-  [NOTE_REC[0], 'rec'],
-  [NOTE_REC[1] + 100, 'send'],
-  [NOTE_REC[1] + 300, 'whoosh'],
-  [at('voice', 8400), 'tick'],
-  [at('voice', 9100), 'tick'],
-  [at('voice', 9800), 'tick'],
-  [at('broadcast', 2000), 'whoosh'],
-  [at('broadcast', 2800), 'chime'],
-  [at('broadcast', 5000), 'pop'],
-  [at('pickup', 4100), 'whoosh'],
-  [at('pickup', 5200), 'pop'],
-  [at('commands', 600), 'tick'],
-  [at('commands', 1500), 'tick'],
-  [at('commands', 2400), 'tick'],
-  [at('commands', 3300), 'tick'],
-]
 
 // ---------------- the clock ----------------
 
-function useClock() {
+function useClock(autoPlay: boolean) {
   const [t, setTime] = useState(0)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(autoPlay)
   const now = useRef(0)
   const setT = (x: number) => {
     now.current = x
@@ -127,7 +101,8 @@ function useClock() {
 function useFit() {
   const [s, setS] = useState(1)
   useEffect(() => {
-    const fit = () => setS(Math.min(window.innerWidth / W, window.innerHeight / H))
+    const fit = () =>
+      setS(Math.min(window.innerWidth / W, window.innerHeight / H))
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
@@ -156,7 +131,8 @@ function useIdle(playing: boolean) {
 }
 
 export function Film() {
-  const { t, setT, playing, setPlaying } = useClock()
+  const [autoPlay] = useState(shouldAutoPlay)
+  const { t, setT, playing, setPlaying } = useClock(autoPlay)
   const [muted, setMute] = useState(false)
   const scale = useFit()
   const idle = useIdle(playing)
@@ -164,8 +140,14 @@ export function Film() {
   const idx = SCENES.indexOf(scene)
   const started = t > 0 || playing
   const focus = focusAt(t)
+  const directUpdate =
+    (scene.id === 'news' && t >= at('news', NEWS_POST_AT)) ||
+    scene.id === 'voice' ||
+    scene.id === 'broadcast'
 
   useEffect(() => {
+    clearAutoPlay()
+    void import('../components/Farm3D')
     for (const v of VOICES) preloadVoice(v.src)
   }, [])
 
@@ -184,8 +166,13 @@ export function Film() {
     setMuted(!muted)
     setMute(!muted)
   }
-  const goScene = (i: number) => setT(START[SCENES[Math.max(0, Math.min(SCENES.length - 1, i))].id])
-  const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})
+  const goScene = (i: number) =>
+    setT(START[SCENES[Math.max(0, Math.min(SCENES.length - 1, i))].id])
+  const fullscreen = () =>
+    (document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen()
+    ).catch(() => {})
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -193,7 +180,8 @@ export function Film() {
         e.preventDefault()
         toggle()
       } else if (e.key === 'ArrowRight') goScene(idx + 1)
-      else if (e.key === 'ArrowLeft') goScene(t - START[scene.id] > 1500 ? idx : idx - 1)
+      else if (e.key === 'ArrowLeft')
+        goScene(t - START[scene.id] > 1500 ? idx : idx - 1)
       else if (e.key === 'r' || e.key === 'R') restart()
       else if (e.key === 'm' || e.key === 'M') toggleMute()
       else if (e.key === 'f' || e.key === 'F') fullscreen()
@@ -205,21 +193,46 @@ export function Film() {
 
   return (
     <div className={cls('film', !playing && 'paused', idle && 'idle')}>
-      <div className="film-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+      <div
+        className="film-stage"
+        style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
+      >
         <TopBar scene={scene} />
+        <span className="f-example-label">
+          Illustrative story · sample farm and data
+        </span>
         <SideLabel side="farmer" focus={focus} />
         <SideLabel side="buyer" focus={focus} />
-        <div className={cls('f-side f-farmer', (focus === 'buyer' || focus === 'none') && 'dim', focus === 'none' && 'far')}>
+        <div
+          className={cls(
+            'f-side f-farmer',
+            (focus === 'buyer' || focus === 'none') && 'dim',
+            focus === 'none' && 'far',
+          )}
+        >
           <Phone time={CLOCK[scene.id]} tone="wa">
             <FarmerChat t={t} />
           </Phone>
         </div>
-        {scene.id !== 'commands' && <Middle t={t} scene={scene} />}
-        <div className={cls('f-side f-buyer', (focus === 'farmer' || focus === 'none') && 'dim', focus === 'none' && 'far')}>
+        {!directUpdate &&
+          !['commands', ...TOUR].includes(scene.id) && (
+            <Middle t={t} scene={scene} />
+          )}
+        <div
+          className={cls(
+            'f-side f-buyer',
+            (focus === 'farmer' || focus === 'none') && 'dim',
+            focus === 'none' && 'far',
+          )}
+        >
           <Phone time={CLOCK[scene.id]}>
             <BuyerScreen t={t} />
           </Phone>
         </div>
+        {directUpdate && <ConnectedUpdate scene={scene.id} t={t} />}
+        {TOUR.includes(scene.id) && (
+          <PlatformScene scene={scene.id} ms={t - START[scene.id]} />
+        )}
         {scene.id === 'commands' && <Commands ms={t - START.commands} />}
         <Caption scene={scene} ms={t - START[scene.id]} />
         {scene.id === 'intro' && started && <Intro t={t - START.intro} />}
@@ -227,9 +240,31 @@ export function Film() {
         {scene.id === 'promise' && <NotAMarketplace t={t - START.promise} />}
         {scene.id === 'outro' && <Outro t={t - START.outro} />}
         {started && (
-          <Controls t={t} playing={playing} muted={muted} onToggle={toggle} onSeek={setT} onRestart={restart} onMute={toggleMute} onFull={fullscreen} />
+          <Controls
+            t={t}
+            playing={playing}
+            muted={muted}
+            onToggle={toggle}
+            onSeek={setT}
+            onRestart={restart}
+            onMute={toggleMute}
+            onFull={fullscreen}
+          />
         )}
       </div>
+      {t >= TOTAL && (
+        <div className="film-end-actions">
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate(`/farm/${FARM.id}`)}
+          >
+            Explore the app →
+          </button>
+          <button className="btn btn-ghost" onClick={restart}>
+            Watch again
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -251,8 +286,9 @@ const FOCUS: [number, Focus][] = [
   [at('broadcast', 2400), 'buyer'],
   [at('pickup', 4400), 'farmer'],
   [at('commands'), 'none'],
+  [at('feed'), 'none'],
   [at('outro'), 'both'],
-]
+].sort((a, b) => Number(a[0]) - Number(b[0])) as [number, Focus][]
 function focusAt(t: number): Focus {
   let f: Focus = 'both'
   for (const [x, v] of FOCUS) if (t >= x) f = v
@@ -271,6 +307,10 @@ const CLOCK: Record<SceneId, string> = {
   pickup: '08:32',
   commands: '08:32',
   outro: '08:32',
+  feed: '09:10',
+  platform: '09:11',
+  palm: '09:12',
+  grove: '09:13',
 }
 
 function TopBar({ scene }: { scene: Scene }) {
@@ -288,27 +328,60 @@ function TopBar({ scene }: { scene: Scene }) {
       </div>
       <div className="f-dots">
         {CHAPTERS.slice(1).map((c, i) => (
-          <span key={c.title} className={cls(i + 1 === scene.chapter && 'on', i + 1 < scene.chapter && 'past')} />
+          <span
+            key={c.title}
+            className={cls(
+              i + 1 === scene.chapter && 'on',
+              i + 1 < scene.chapter && 'past',
+            )}
+          />
         ))}
       </div>
     </header>
   )
 }
 
-function SideLabel({ side, focus }: { side: 'farmer' | 'buyer'; focus: Focus }) {
+function SideLabel({
+  side,
+  focus,
+}: {
+  side: 'farmer' | 'buyer'
+  focus: Focus
+}) {
   const farmer = side === 'farmer'
   return (
-    <div className={cls('f-label', `f-label-${side}`, focus !== 'both' && focus !== side && 'dim', focus === 'none' && 'far')}>
-      <span className={cls('f-avatar', farmer && 'farmer')}>{farmer ? 'S' : 'A'}</span>
+    <div
+      className={cls(
+        'f-label',
+        `f-label-${side}`,
+        focus !== 'both' && focus !== side && 'dim',
+        focus === 'none' && 'far',
+      )}
+    >
+      <span className={cls('f-avatar', farmer && 'farmer')}>
+        <Character farmer={farmer} />
+      </span>
       <div>
         <strong>{farmer ? 'Salem, the farmer' : 'Anna, the buyer'}</strong>
-        <span>{farmer ? 'Only WhatsApp · speaks Emirati Arabic' : 'Any phone · reads English'}</span>
+        <span>
+          {farmer
+            ? 'Only WhatsApp · speaks the Emirati dialect'
+            : 'Reads and listens in English'}
+        </span>
       </div>
     </div>
   )
 }
 
-function Phone({ children, time, tone }: { children: ReactNode; time: string; tone?: 'wa' }) {
+function Phone({
+  children,
+  time,
+  tone,
+}: {
+  children: ReactNode
+  time: string
+  tone?: 'wa'
+}) {
   return (
     <div className={cls('f-phone', tone && `f-phone-${tone}`)}>
       <div className="f-screen">
@@ -343,20 +416,53 @@ function Tap({ t, at: a }: { t: number; at: number }) {
 
 type Wa =
   | { at: number; kind: 'day'; text: string }
-  | { at: number; kind: 'in' | 'out'; ar: string; en?: string; from?: string; buttons?: string[]; answeredAt?: number; tapAt?: number }
-  | { at: number; kind: 'voice'; ar: string; en: string; ms: number; time: string }
+  | {
+      at: number
+      kind: 'in' | 'out'
+      ar: string
+      en?: string
+      from?: string
+      buttons?: string[]
+      answeredAt?: number
+      tapAt?: number
+    }
+  | {
+      at: number
+      kind: 'voice'
+      ar: string
+      en: string
+      ms: number
+      time: string
+    }
 
 const BARHI_AR = tr(VARIETY.barhi, 'ar-AE')
 
 const WA: Wa[] = [
   { at: at('token', 6900), kind: 'day', text: 'Dec 18 · Liwa Festival' },
-  { at: at('token', 7000), kind: 'in', ar: '👋 Anna بدت تتابع مزرعتك.', en: 'Anna is now following your farm.' },
+  {
+    at: at('token', 7000),
+    kind: 'in',
+    ar: '👋 Anna بدت تتابع مزرعتك.',
+    en: 'Anna is now following your farm.',
+  },
   // a voice note for the followers
   { at: at('news', 500), kind: 'day', text: 'Mar 10' },
-  { at: NEWS_REC[1] + 100, kind: 'voice', ar: NEWS.ar, en: NEWS.en, ms: NEWS_REC[1] - NEWS_REC[0], time: '08:20' },
-  { at: at('news', 13600), kind: 'in', ar: `📣 نشرت كلامك لـ ${FOLLOWERS} متابع.`, en: `Posted for your ${FOLLOWERS} followers.` },
+  {
+    at: NEWS_REC[1] + 100,
+    kind: 'voice',
+    ar: NEWS.ar,
+    en: NEWS.en,
+    ms: NEWS_REC[1] - NEWS_REC[0],
+    time: '08:20',
+  },
+  {
+    at: at('news', NEWS_POST_AT + 600),
+    kind: 'in',
+    ar: '📣 نشرت تحديثك للمتابعين.',
+    en: 'Posted for the people following your farm.',
+  },
   // the palm
-  { at: at('adopt', 7000), kind: 'day', text: 'May 2' },
+  { at: at('adopt', 7000), kind: 'day', text: 'Jul 20' },
   {
     at: at('adopt', 7200),
     kind: 'in',
@@ -368,18 +474,44 @@ const WA: Wa[] = [
     answeredAt: TAP.yes + 300,
   },
   { at: TAP.yes + 300, kind: 'out', ar: '✅ موافق' },
-  { at: at('approve', 2400), kind: 'in', ar: `تم 🌴 النخلة رقم ${PALM_NO} صارت لـAnna.`, en: `Done. Palm #${PALM_NO} is Anna’s.` },
+  {
+    at: at('approve', 2400),
+    kind: 'in',
+    ar: `تم 🌴 النخلة رقم ${PALM_NO} صارت لـAnna.`,
+    en: `Done. Palm #${PALM_NO} is Anna’s.`,
+  },
   // the harvest
   { at: at('voice', 400), kind: 'day', text: 'Jul 14' },
-  { at: NOTE_REC[1] + 100, kind: 'voice', ar: NOTE.ar, en: NOTE.en, ms: NOTE_REC[1] - NOTE_REC[0], time: '07:50' },
-  { at: at('broadcast', 5000), kind: 'in', ar: `✅ وصل تحديثك لـ ${FOLLOWERS} متابع.`, en: `Your update reached ${FOLLOWERS} followers.` },
-  { at: at('pickup', 5200), kind: 'in', ar: `📦 Anna تبا توصيل لتمر النخلة رقم ${PALM_NO}.`, en: `Anna would like palm #${PALM_NO}’s dates delivered.` },
+  {
+    at: NOTE_REC[1] + 100,
+    kind: 'voice',
+    ar: NOTE.ar,
+    en: NOTE.en,
+    ms: NOTE_REC[1] - NOTE_REC[0],
+    time: '07:50',
+  },
+  {
+    at: at('broadcast', 5000),
+    kind: 'in',
+    ar: '✅ وصل تحديثك للمتابعين.',
+    en: 'Your update reached the farm’s followers.',
+  },
+  {
+    at: at('pickup', 5200),
+    kind: 'in',
+    from: '📦 طلب جديد · new order',
+    ar: `Anna تبا 5 كيلو ${BARHI_AR}، توصيل.`,
+    en: 'Anna would like 5 kg of Barhi, delivered.',
+  },
 ]
 
-const BARS = Array.from({ length: 26 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)) * 0.7)
+const BARS = Array.from(
+  { length: 26 },
+  (_, i) => 0.3 + Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.7)) * 0.7,
+)
 
 function FarmerChat({ t }: { t: number }) {
-  const shown = WA.filter((w) => t >= w.at)
+  const shown = WA.filter((w) => t >= w.at).sort((a, b) => a.at - b.at)
   const body = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = body.current
@@ -409,7 +541,13 @@ function FarmerChat({ t }: { t: number }) {
             <span>{secs(t - rec[0])}</span>
             <span className="f-rec-bars">
               {BARS.slice(0, 16).map((h, i) => (
-                <i key={i} style={{ height: `${h * 100}%`, animationDelay: `${-i * 0.09}s` }} />
+                <i
+                  key={i}
+                  style={{
+                    height: `${h * 100}%`,
+                    animationDelay: `${-i * 0.09}s`,
+                  }}
+                />
               ))}
             </span>
           </div>
@@ -446,7 +584,8 @@ function WaRow({ w, t }: { w: Wa; t: number }) {
         <span className="f-wa-time">{w.time} ✓✓</span>
       </div>
     )
-  const answered = w.kind === 'in' && w.answeredAt !== undefined && t >= w.answeredAt
+  const answered =
+    w.kind === 'in' && w.answeredAt !== undefined && t >= w.answeredAt
   return (
     <>
       <div className={cls('f-wa-bubble', w.kind, 'f-in')}>
@@ -473,7 +612,14 @@ function WaRow({ w, t }: { w: Wa; t: number }) {
 
 // ---------------- the buyer's phone ----------------
 
-type Screen = 'token' | 'family' | 'feed' | 'adopt' | 'pending' | 'palm' | 'ripe' | 'pickup'
+type Screen =
+  | 'token'
+  | 'family'
+  | 'feed'
+  | 'adopt'
+  | 'pending'
+  | 'palm'
+  | 'pickup'
 
 const SCREENS: [number, Screen][] = [
   [0, 'token'],
@@ -483,9 +629,10 @@ const SCREENS: [number, Screen][] = [
   [TAP.adoptBtn + 600, 'adopt'],
   [TAP.ask + 600, 'pending'],
   [at('approve', 3200), 'palm'],
-  [at('broadcast', 3600), 'ripe'],
+  [at('broadcast', 1200), 'feed'],
   [at('pickup'), 'pickup'],
 ]
+SCREENS.sort((a, b) => a[0] - b[0])
 function screenAt(t: number): Screen {
   let s: Screen = 'token'
   for (const [x, v] of SCREENS) if (t >= x) s = v
@@ -493,9 +640,24 @@ function screenAt(t: number): Screen {
 }
 
 const NOTICES: { from: number; to: number; text: string; icon: string }[] = [
-  { from: at('news', 13000), to: at('news', 15800), text: 'A new note from Salem, Oasis Farm', icon: 'bell' },
-  { from: at('approve', 2700), to: at('approve', 5400), text: `Salem gave you palm #${PALM_NO} (Barhi).`, icon: 'palm' },
-  { from: at('broadcast', 2800), to: at('broadcast', 5800), text: `Palm #${PALM_NO} is ripe. Your dates are ready.`, icon: 'palm' },
+  {
+    from: at('news', 13000),
+    to: at('news', 15800),
+    text: 'A new note from Salem, Oasis Farm',
+    icon: 'bell',
+  },
+  {
+    from: at('approve', 2700),
+    to: at('approve', 5400),
+    text: `Salem gave you palm #${PALM_NO} (Barhi).`,
+    icon: 'palm',
+  },
+  {
+    from: at('broadcast', 2800),
+    to: at('broadcast', 5800),
+    text: 'Fresh Barhi is ready at Oasis Farm this week.',
+    icon: 'palm',
+  },
 ]
 
 function BuyerScreen({ t }: { t: number }) {
@@ -514,11 +676,10 @@ function BuyerScreen({ t }: { t: number }) {
       <div className="f-app-body" key={screen}>
         {screen === 'token' && <TokenScreen t={t} />}
         {screen === 'family' && <FamilyScreen t={t} />}
-        {screen === 'feed' && <FeedScreen />}
+        {screen === 'feed' && <FeedScreen harvest={t >= START.broadcast} />}
         {screen === 'adopt' && <AdoptScreen t={t} />}
         {screen === 'pending' && <PendingScreen />}
-        {screen === 'palm' && <PalmScreen phase="kimri" />}
-        {screen === 'ripe' && <PalmScreen phase="rutab" />}
+        {screen === 'palm' && <PalmScreen />}
         {screen === 'pickup' && <PickupScreen t={t} />}
       </div>
       {notice && (
@@ -545,7 +706,9 @@ function TokenScreen({ t }: { t: number }) {
           <Icon name="palm" size={44} />
           <Tap t={t} at={TAP.token} />
         </span>
-        <strong>{tapped ? 'Opening Oasis Farm…' : 'Scan the farm’s token'}</strong>
+        <strong>
+          {tapped ? 'Opening Oasis Farm…' : 'Scan the farm’s token'}
+        </strong>
         <span>No app. No account.</span>
       </div>
     </div>
@@ -583,7 +746,7 @@ function FamilyScreen({ t }: { t: number }) {
 }
 
 /** Farms I follow: the note from the family, as a card in the feed. */
-function FeedScreen() {
+function FeedScreen({ harvest }: { harvest: boolean }) {
   return (
     <div className="f-feed">
       <div className="f-feed-head">
@@ -598,7 +761,7 @@ function FeedScreen() {
             <small>Salem · just now</small>
           </div>
         </div>
-        <p className="f-post-text">{NEWS.en}</p>
+        <p className="f-post-text">{harvest ? NOTE.en : NEWS.en}</p>
         <small className="f-tr">
           <Icon name="mic" size={12} /> From Salem’s voice note in Arabic
         </small>
@@ -612,15 +775,25 @@ function AdoptScreen({ t }: { t: number }) {
   return (
     <div className="f-card">
       <div className="f-art">
-        <PalmArt fill phase="rutab" color={picked ? BARHI : VARIETY_INFO.khenaizi.color} />
+        <PalmArt
+          fill
+          phase="rutab"
+          color={picked ? BARHI : VARIETY_INFO.khenaizi.color}
+        />
       </div>
       <div className="f-pad">
         <span className="f-eyebrow red">Adopt a palm</span>
-        <h3 className="f-title">Follow one palm through the season</h3>
+        <h3 className="f-title">A seasonal connection to one palm</h3>
         <div className="f-chips">
           {(['khenaizi', 'khalas', 'barhi'] as const).map((v) => (
-            <span key={v} className={cls('f-chip', picked && v === 'barhi' && 'on')}>
-              <span className="f-dot" style={{ background: VARIETY_INFO[v].color }} />
+            <span
+              key={v}
+              className={cls('f-chip', picked && v === 'barhi' && 'on')}
+            >
+              <span
+                className="f-dot"
+                style={{ background: VARIETY_INFO[v].color }}
+              />
               {tr(VARIETY[v], 'en')}
               {v === 'barhi' && <Tap t={t} at={TAP.barhi} />}
             </span>
@@ -642,7 +815,7 @@ function PendingScreen() {
         <PalmArt fill phase="sapling" color={BARHI} />
       </div>
       <div className="f-pad">
-        <span className="f-eyebrow red">Your palm · Barhi</span>
+        <span className="f-eyebrow red">Optional palm share · Barhi</span>
         <h3 className="f-title">Waiting for Salem</h3>
         <span className="f-pending">
           <i /> Sent to Salem on WhatsApp
@@ -654,31 +827,26 @@ function PendingScreen() {
 
 const STEPS: Stage[] = ['kimri', 'khalal', 'rutab', 'tamr']
 
-function PalmScreen({ phase }: { phase: 'kimri' | 'rutab' }) {
-  const ripe = phase === 'rutab'
-  const now = STEPS.indexOf(phase)
+/** Anna's palm, just given: her share is set aside every harvest from now on. */
+function PalmScreen() {
   return (
-    <div className={cls('f-palm', ripe && 'ripe')}>
-      <span className="f-eyebrow red">
-        Your palm · #{PALM_NO} · Barhi
-      </span>
-      <h3 className="f-title big">{ripe ? 'Your dates are ready' : 'Green dates are forming'}</h3>
+    <div className="f-palm">
+      <span className="f-eyebrow red">Your palm · #{PALM_NO} · Barhi</span>
+      <h3 className="f-title big">Your share of every harvest</h3>
       <div className="f-palm-art">
-        <PalmArt phase={phase} color={BARHI} box={ripe ? PALM_NO : undefined} />
+        <PalmArt phase="kimri" color={BARHI} />
       </div>
       <ol className="f-track">
         {STEPS.map((s, i) => (
-          <li key={s} className={cls(i < now && 'done', i === now && 'now')}>
+          <li key={s} className={cls(i === 0 && 'now')}>
             <i />
             {s}
           </li>
         ))}
       </ol>
-      {ripe && (
-        <p className="f-kept f-in">
-          <Icon name="check" size={13} /> 5 kg set aside for you
-        </p>
-      )}
+      <p className="f-kept f-in">
+        <Icon name="check" size={13} /> 5 kg set aside for you each season
+      </p>
     </div>
   )
 }
@@ -689,16 +857,16 @@ function PickupScreen({ t }: { t: number }) {
   if (done)
     return (
       <div className="f-palm ripe">
-        <span className="f-eyebrow red">Your palm · #{PALM_NO} · Barhi</span>
+        <span className="f-eyebrow red">Your order · 5 kg Barhi</span>
         <div className="f-palm-art small">
-          <PalmArt phase="rutab" color={BARHI} box={PALM_NO} />
+          <PalmArt phase="rutab" color={BARHI} />
         </div>
         <div className="f-done f-in">
           <span>
             <Icon name="check" size={18} />
           </span>
           <div>
-            <strong>Delivery</strong>
+            <strong>Order sent · delivery</strong>
             <small>Salem will message you about the day.</small>
           </div>
         </div>
@@ -706,7 +874,7 @@ function PickupScreen({ t }: { t: number }) {
     )
   return (
     <div className="f-pad f-pickup">
-      <span className="f-eyebrow red">Your dates · 5 kg Barhi</span>
+      <span className="f-eyebrow red">Order from {FARM.name} · 5 kg Barhi</span>
       <h3 className="f-title">How would you like them?</h3>
       {(
         [
@@ -739,16 +907,41 @@ function PickupScreen({ t }: { t: number }) {
  * A message crossing the lane: 0 is the farmer's phone, 0.5 Nakhlati, 1 the buyer's phone.
  * A voice note stops at Nakhlati; what goes on to the buyer is what the assistant made of it.
  */
-type Flight = { from: number; path: [number, number]; label: string; icon: string }
+type Flight = {
+  from: number
+  path: [number, number]
+  label: string
+  icon: string
+}
 const FLIGHTS: Flight[] = [
-  { from: at('token', 6000), path: [1, 0], label: 'New follower', icon: 'bell' },
+  {
+    from: at('token', 6000),
+    path: [1, 0],
+    label: 'New follower',
+    icon: 'bell',
+  },
   { from: NEWS_REC[1] + 300, path: [0, 0.5], label: 'Voice note', icon: 'mic' },
   { from: at('news', 12200), path: [0.5, 1], label: 'New post', icon: 'feed' },
-  { from: at('adopt', 6100), path: [1, 0], label: 'Palm request', icon: 'palm' },
-  { from: at('approve', 1900), path: [0, 1], label: `Palm #${PALM_NO}`, icon: 'check' },
+  {
+    from: at('adopt', 6100),
+    path: [1, 0],
+    label: 'Palm request',
+    icon: 'palm',
+  },
+  {
+    from: at('approve', 1900),
+    path: [0, 1],
+    label: `Palm #${PALM_NO}`,
+    icon: 'check',
+  },
   { from: NOTE_REC[1] + 300, path: [0, 0.5], label: 'Voice note', icon: 'mic' },
-  { from: at('broadcast', 2000), path: [0.5, 1], label: 'Barhi is ripe', icon: 'bell' },
-  { from: at('pickup', 4100), path: [1, 0], label: 'Delivery', icon: 'truck' },
+  {
+    from: at('broadcast', 2000),
+    path: [0.5, 1],
+    label: 'Barhi is ripe',
+    icon: 'bell',
+  },
+  { from: at('pickup', 4100), path: [1, 0], label: 'Order', icon: 'truck' },
 ]
 const FLY_MS = 1200
 
@@ -757,7 +950,9 @@ function Middle({ t, scene }: { t: number; scene: Scene }) {
   const flight = FLIGHTS.find((f) => t >= f.from && t < f.from + FLY_MS)
   const p = flight ? (t - flight.from) / FLY_MS : 0
   const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
-  const x = flight ? flight.path[0] + (flight.path[1] - flight.path[0]) * eased : 0
+  const x = flight
+    ? flight.path[0] + (flight.path[1] - flight.path[0]) * eased
+    : 0
   return (
     <div className="f-middle">
       <div className="f-lane">
@@ -779,7 +974,15 @@ function Middle({ t, scene }: { t: number; scene: Scene }) {
   )
 }
 
-function MidCard({ label, children, tone }: { label: string; children: ReactNode; tone?: 'voice' }) {
+function MidCard({
+  label,
+  children,
+  tone,
+}: {
+  label: string
+  children: ReactNode
+  tone?: 'voice'
+}) {
   return (
     <div className={cls('f-mid-card', tone && `f-mid-${tone}`)}>
       <span className="f-mid-label">
@@ -812,7 +1015,7 @@ function midCard(scene: Scene, ms: number): ReactNode {
       return (
         ms > 3200 && (
           <MidCard label="Festival token" key="token">
-            <p className="f-mid-big">One scan opens the family’s page.</p>
+            <p className="f-mid-big">One scan opens the farm’s page.</p>
             <p className="f-mid-small">No app to install, no account.</p>
           </MidCard>
         )
@@ -824,7 +1027,8 @@ function midCard(scene: Scene, ms: number): ReactNode {
             <Heard ar={NEWS.ar} en={NEWS.en} />
             {ms > 11800 && (
               <p className="f-mid-done f-in">
-                <Icon name="check" size={15} /> Posted for {FOLLOWERS} followers, in their languages
+                <Icon name="check" size={15} /> Posted for the farm’s followers,
+                in their language and dialect
               </p>
             )}
           </MidCard>
@@ -850,7 +1054,9 @@ function midCard(scene: Scene, ms: number): ReactNode {
         ms > 2000 && (
           <MidCard label="Palm assigned" key="approve">
             <p className="f-mid-big">Palm #{PALM_NO} is Anna’s.</p>
-            <p className="f-mid-small">It changes with every update Salem sends.</p>
+            <p className="f-mid-small">
+              Every harvest, her share of its Barhi is set aside.
+            </p>
           </MidCard>
         )
       )
@@ -873,7 +1079,7 @@ function midCard(scene: Scene, ms: number): ReactNode {
                       <small>{k}</small>
                       <strong>{v}</strong>
                     </span>
-                  )
+                  ),
               )}
             </div>
           </MidCard>
@@ -881,15 +1087,19 @@ function midCard(scene: Scene, ms: number): ReactNode {
       )
     case 'broadcast':
       return (
-        <MidCard label={`Sent to ${FOLLOWERS} followers`} key="broadcast">
+        <MidCard label="Translated by language and dialect" key="broadcast">
           {(
             [
               ['English', NOTE.en, false],
-              ['Arabic · Egypt', NOTE.egy, true],
+              ['Egyptian Arabic', NOTE.egy, true],
               ['Hindi', NOTE.hi, false],
             ] as const
           ).map(([l, text, rtl], i) => (
-            <div key={l} className={cls('f-trans f-in', rtl && 'ar')} style={{ animationDelay: `${0.3 + i * 0.6}s` }}>
+            <div
+              key={l}
+              className={cls('f-trans f-in', rtl && 'ar')}
+              style={{ animationDelay: `${0.3 + i * 0.6}s` }}
+            >
               <span className="f-lang">{l}</span>
               <span dir={rtl ? 'rtl' : 'ltr'}>{text}</span>
             </div>
@@ -900,8 +1110,8 @@ function midCard(scene: Scene, ms: number): ReactNode {
       return (
         ms > 4200 && (
           <MidCard label="Sent to Salem" key="pickup">
-            <p className="f-mid-big">Palm #{PALM_NO}: delivery</p>
-            <p className="f-mid-small">In Arabic, on the same chat.</p>
+            <p className="f-mid-big">Order: 5 kg Barhi · delivery</p>
+            <p className="f-mid-small">In Arabic, on the same chat. No shop to run.</p>
           </MidCard>
         )
       )
@@ -913,19 +1123,25 @@ function midCard(scene: Scene, ms: number): ReactNode {
 // ---------------- the list of voice commands ----------------
 
 const COMMANDS: { ar: string; does: string; who: string }[] = [
-  { ar: NOTE.ar, does: 'Harvest update', who: 'followers told, palms ripen' },
+  { ar: NOTE.ar, does: 'Harvest update', who: 'followers see what is ready' },
   { ar: COMING, does: 'Coming up', who: 'the page shows what’s next' },
   { ar: NEWS.ar, does: 'News from the farm', who: 'a post in every feed' },
-  { ar: '✅ موافق', does: 'One tap', who: 'a buyer gets their palm' },
+  { ar: '✅ موافق', does: 'One tap', who: 'an order or a palm is confirmed' },
 ]
 
 function Commands({ ms }: { ms: number }) {
   return (
     <div className="f-wide f-in">
       <span className="f-mid-label">
-        <Icon name="mic" size={13} /> The farm page, by voice
+        <Icon name="mic" size={13} /> A new approach
       </span>
-      <h2 className="f-wide-title">Salem only speaks. The assistant does the rest.</h2>
+      <h2 className="f-wide-title">The farmer never leaves WhatsApp.</h2>
+      <p className="f-wide-sub">
+        Farm shops and adopt-a-tree schemes expect the farmer to type and run a
+        website, in one language. Here Salem only speaks, in the Emirati
+        dialect, and each buyer reads and listens in their own language and
+        dialect.
+      </p>
       <ol className="f-commands">
         {COMMANDS.map((c, i) => (
           <li key={c.does} className={cls(ms > 600 + i * 900 && 'on')}>
@@ -946,9 +1162,22 @@ function Commands({ ms }: { ms: number }) {
 
 // ---------------- opening and closing ----------------
 
-function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?: () => void }) {
+function Intro({
+  t = 0,
+  cover,
+  onPlay,
+}: {
+  t?: number
+  cover?: boolean
+  onPlay?: () => void
+}) {
   return (
-    <div className={cls('f-intro', !cover && t > 9300 && 'out')}>
+    <div
+      className={cls(
+        'f-intro',
+        !cover && t > SCENES.find((s) => s.id === 'intro')!.ms - 450 && 'out',
+      )}
+    >
       <img src="/img/liwa-festival.jpg" alt="" />
       <div className="f-intro-inner">
         <span className="f-intro-logo">
@@ -958,6 +1187,16 @@ function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?:
           Nakhlati <em>نخلتي</em>
         </h1>
         <p>The farm you meet at Liwa Festival, all year round.</p>
+        <div className="f-intro-characters">
+          <figure>
+            <Character farmer />
+            <figcaption>Salem · a farmer in Liwa</figcaption>
+          </figure>
+          <figure>
+            <Character />
+            <figcaption>Anna · a visitor from Dubai</figcaption>
+          </figure>
+        </div>
         <div className="f-intro-sides">
           <span>
             <b>Left</b> Salem, the farmer
@@ -973,7 +1212,8 @@ function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?:
               <span>Play the demo · {fmt(TOTAL)}</span>
             </button>
             <span className="f-sound-hint">
-              <Icon name="sound" size={16} /> Best with sound on: you’ll hear Salem’s voice notes
+              <Icon name="sound" size={16} /> Best with sound on: you’ll hear
+              Salem’s voice notes
             </span>
           </>
         )}
@@ -983,22 +1223,33 @@ function Intro({ t = 0, cover, onPlay }: { t?: number; cover?: boolean; onPlay?:
   )
 }
 
-/** Not another marketplace: a way to stay close to the people who grow your dates. */
+/** The problem in Al Dhafra, and Nakhlati's answer to it. */
 function NotAMarketplace({ t }: { t: number }) {
   return (
-    <div className={cls('f-promise', t > 6900 && 'out')}>
-      <span className="f-promise-eyebrow">What Nakhlati is</span>
-      <h2>Not another marketplace.</h2>
-      <p>A simple way to stay close to the family who grows your dates — long after the festival.</p>
+    <div
+      className={cls(
+        'f-promise',
+        t > SCENES.find((s) => s.id === 'promise')!.ms - 400 && 'out',
+      )}
+    >
+      <span className="f-promise-eyebrow">A real problem in Al Dhafra</span>
+      <h2>After the festival, they lose touch.</h2>
+      <p>
+        Liwa’s family farms meet their buyers face to face at the festival.
+        Then the farmer talks in voice notes in the Emirati dialect, the visitor
+        reads English, and in July nobody tells her the dates are ripe.
+      </p>
       <div className="f-promise-roles">
         <span>
-          <Icon name="mic" size={18} /> The farmer only speaks
+          <Icon name="mic" size={18} /> Farmers like Salem: WhatsApp, Emirati
+          dialect
         </span>
         <span>
-          <Icon name="feed" size={18} /> The buyer only reads
+          <Icon name="feed" size={18} /> Visitors like Anna: any language or
+          dialect
         </span>
         <span>
-          <Icon name="palm" size={18} /> Nakhlati does the rest
+          <Icon name="palm" size={18} /> Nakhlati connects them, all year
         </span>
       </div>
       <div className="f-sadu" />
@@ -1008,10 +1259,10 @@ function NotAMarketplace({ t }: { t: number }) {
 
 function Outro({ t }: { t: number }) {
   const year = [
-    ['December', 'Scans the farm’s token'],
-    ['Between visits', 'Follows the family, adopts a palm'],
-    ['July', 'Hears what’s ripe'],
-    ['All year', 'Stays close to the same family'],
+    ['December', 'Follows Salem’s family'],
+    ['Between visits', 'Hears every update in English'],
+    ['July', 'Orders the ripe Barhi'],
+    ['Every season', 'Collects her palm’s share'],
   ]
   return (
     <div className="f-outro">
@@ -1026,12 +1277,15 @@ function Outro({ t }: { t: number }) {
           </li>
         ))}
       </ol>
-      <div className="f-stats">
+      <div className="f-stats impact">
         {(
           [
-            ['1', 'WhatsApp chat for the farmer'],
-            [String(FOLLOWERS), 'followers told at once'],
-            ['0', 'new apps to learn'],
+            ['Who runs it', 'Salem, from the WhatsApp he already uses'],
+            ['What it costs him', 'No app, no website, no staff to hire'],
+            [
+              'Who benefits',
+              'Al Dhafra’s family farms sell all year; visitors know who grew their dates',
+            ],
           ] as const
         ).map(([n, l], i) => (
           <div key={l} style={{ animationDelay: `${2.2 + i * 0.3}s` }}>
@@ -1051,7 +1305,8 @@ function Outro({ t }: { t: number }) {
 
 // ---------------- controls ----------------
 
-const fmt = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms / 1000) % 60)).padStart(2, '0')}`
+const fmt = (ms: number) =>
+  `${Math.floor(ms / 60000)}:${String(Math.floor((ms / 1000) % 60)).padStart(2, '0')}`
 
 function Controls({
   t,
@@ -1084,6 +1339,8 @@ function Controls({
             <button
               key={s.id}
               className="f-seg"
+              data-scene={s.id}
+              aria-label={`Jump to ${CHAPTERS[s.chapter].title}: ${s.id}`}
               style={{ flexGrow: s.ms }}
               title={CHAPTERS[s.chapter].title}
               onClick={(e) => {
@@ -1099,7 +1356,11 @@ function Controls({
       <span className="f-time">
         {fmt(t)} / {fmt(TOTAL)}
       </span>
-      <button onClick={onMute} aria-label={muted ? 'Sound on' : 'Mute'} title="Sound (M)">
+      <button
+        onClick={onMute}
+        aria-label={muted ? 'Sound on' : 'Mute'}
+        title="Sound (M)"
+      >
         <Icon name={muted ? 'muted' : 'sound'} size={18} />
       </button>
       <button onClick={onRestart} aria-label="Restart" title="Restart (R)">
@@ -1108,9 +1369,225 @@ function Controls({
       <button onClick={onFull} aria-label="Full screen" title="Full screen (F)">
         <Icon name="expand" size={18} />
       </button>
-      <button onClick={() => navigate('/')} aria-label="Back to the site" title="Back to the site (Esc)">
-        <Icon name="close" size={18} />
+      <button
+        className="f-explore-site"
+        onClick={() => navigate(`/farm/${FARM.id}`)}
+        aria-label="Explore the app"
+        title="Explore the app (Esc)"
+      >
+        Explore the app →
       </button>
     </div>
+  )
+}
+
+function Character({ farmer = false }: { farmer?: boolean }) {
+  return (
+    <span
+      role="img"
+      aria-label={
+        farmer
+          ? 'Salem in a white Emirati kandura, ghutra and black agal'
+          : 'Anna, a visitor to Liwa'
+      }
+      className={cls('f-character', farmer ? 'salem' : 'anna')}
+    />
+  )
+}
+const Grove = lazy(() =>
+  import('../components/Farm3D').then((m) => ({ default: m.Farm3D })),
+)
+class PreviewBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? (
+      <div className="f-preview-loading">
+        Anna can open the illustrated grove from the farm page.
+      </div>
+    ) : (
+      this.props.children
+    )
+  }
+}
+/** The app tour after the story: the real pages where Anna finds each feature. */
+const TOUR: SceneId[] = ['feed', 'platform', 'palm', 'grove']
+const TOUR_COPY: Record<string, { eyebrow: string; title: string; text: string; route: string; tab: string }> = {
+  feed: {
+    eyebrow: 'Inside the app · 1 of 4',
+    title: 'Every update from Salem, in English.',
+    text: 'Farms I follow keeps the family’s voice notes as posts to read and replay.',
+    route: 'Farms I follow → Salem’s updates',
+    tab: 'Farms I follow',
+  },
+  platform: {
+    eyebrow: 'Inside the app · 2 of 4',
+    title: 'One page per farm.',
+    text: 'The farm’s story, what is ready this week, and the way to adopt a palm.',
+    route: 'Farm page → Adopt a palm',
+    tab: FARM.name,
+  },
+  palm: {
+    eyebrow: 'Inside the app · 3 of 4',
+    title: 'Her palm, all season.',
+    text: `Palm #${PALM_NO}’s stage, Salem’s latest notes, and her 5 kg share when the harvest is ready.`,
+    route: 'Adopt a palm → Your palm',
+    tab: 'Your palm',
+  },
+  grove: {
+    eyebrow: 'Inside the app · 4 of 4',
+    title: 'The place behind Salem’s voice.',
+    text: 'She walks the path, finds the Barhi palms, and opens the harvest Salem told her about.',
+    route: 'Farm page → Walk the farm in 3D',
+    tab: 'Illustrated grove',
+  },
+}
+/** Anna's palm as the palm page shows it, read-only: the film never writes to the store. */
+const FILM_PALM: Adoption = {
+  id: 'film-palm',
+  buyerId: 'anna',
+  farmId: FARM.id,
+  variety: 'barhi',
+  ts: Date.parse('2026-07-20'),
+  decidedTs: Date.parse('2026-07-20'),
+  status: 'approved',
+  palm: PALM_NO,
+}
+function PlatformScene({ scene, ms }: { scene: SceneId; ms: number }) {
+  const copy = TOUR_COPY[scene]
+  return (
+    <section className="f-platform-scene" aria-label="The Nakhlati app">
+      <div className="f-platform-copy">
+        <span className="f-eyebrow">{copy.eyebrow}</span>
+        <h2>{copy.title}</h2>
+        <p>{copy.text}</p>
+        <span className="f-platform-route">{copy.route}</span>
+      </div>
+      <div className="f-browser">
+        <div className="f-browser-bar">
+          <i />
+          <i />
+          <i />
+          <span>Nakhlati · {copy.tab}</span>
+        </div>
+        <div
+          className={cls('f-live-preview', scene === 'grove' && 'grove')}
+          key={scene}
+        >
+          <div className="f-live-page">
+            {scene === 'grove' ? (
+              <PreviewBoundary>
+                <Suspense
+                  fallback={
+                    <div className="f-preview-loading">
+                      Opening the illustrated grove…
+                    </div>
+                  }
+                >
+                  <Grove
+                    embedded
+                    farmId={FARM.id}
+                    buyerId="anna"
+                    presentationView={ms >= 2600 ? 'grove' : 'entrance'}
+                    presentationVariety={
+                      ms >= GROVE_UPDATE_AT ? 'barhi' : undefined
+                    }
+                    renderUpdate={(update) => (
+                      <HarvestCard
+                        update={update}
+                        farm={FARM}
+                        lang="en"
+                        previewAudio={
+                          update.id === NOTE.id ? englishHarvest() : undefined
+                        }
+                      />
+                    )}
+                  />
+                </Suspense>
+              </PreviewBoundary>
+            ) : scene === 'palm' ? (
+              <PalmPage buyerId="anna" farmId={FARM.id} previewAdoption={FILM_PALM} />
+            ) : scene === 'platform' ? (
+              <FarmPage buyerId="anna" farmId={FARM.id} previewFollowed />
+            ) : (
+              <HomePage buyerId="anna" previewFarmId={FARM.id} />
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function englishHarvest() {
+  const clip = narration.translatedHarvest
+  return { ...clip, seconds: clip.ms / 1000, signature: clip.src }
+}
+function englishNews() {
+  const clip = narration.translatedNews
+  return { ...clip, seconds: clip.ms / 1000, signature: clip.src }
+}
+function ConnectedUpdate({ scene, t }: { scene: SceneId; t: number }) {
+  const harvest =
+    scene === 'broadcast' ||
+    (scene === 'voice' && t >= at('voice', HARVEST_POST_AT))
+  const updateId = harvest ? NOTE.id : NEWS.id
+  const english =
+    scene === 'broadcast' &&
+    t >= at('broadcast', ENGLISH_AT) &&
+    t < at('broadcast', ENGLISH_AT) + narration.translatedHarvest.ms
+  const originalUpdate = useStore((state) =>
+    state.updates.find((update) => update.id === updateId),
+  )
+  return (
+    <section
+      className="f-connected-update"
+      aria-label="Salem’s update in Farms I follow"
+      key={updateId}
+    >
+      <div className="f-browser">
+        <div className="f-browser-bar">
+          <i />
+          <i />
+          <i />
+          <span>Nakhlati app · Anna</span>
+        </div>
+        <div className="f-arrival-label">
+          <Icon name={english ? 'sound' : 'feed'} size={18} />
+          {english
+            ? 'Anna is listening in English'
+            : harvest
+              ? 'Salem’s harvest update has arrived'
+              : 'A new note from Salem'}
+          <span>Emirati dialect → English</span>
+        </div>
+        <div
+          className={cls(
+            'f-live-preview',
+            'f-connected-feed',
+            english && 'listening',
+          )}
+        >
+          <div className="f-live-page">
+            <HomePage
+              buyerId="anna"
+              previewFarmId={FARM.id}
+              previewUpdateId={updateId}
+              previewAudio={harvest ? englishHarvest() : englishNews()}
+            />
+          </div>
+        </div>
+        <span className="f-arrival-source">
+          {originalUpdate?.summary
+            ? 'From Salem’s voice note → Barhi · Ripe · This week'
+            : 'From Salem’s voice note → A note from the family'}
+        </span>
+      </div>
+    </section>
   )
 }

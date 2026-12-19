@@ -9,7 +9,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "model:palm": "node scripts/make-palm.mjs",
-    "audio:updates": "node scripts/generate-update-audio.ts"
+    "audio:updates": "node scripts/generate-update-audio.ts",
+    "video:check": "node scripts/export-film.mjs --check",
+    "video:export": "node scripts/export-film.mjs",
+    "video:test": "node --test scripts/export-film.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -36,6 +39,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "gltfjsx": "^6.0.4",
     "oxlint": "^1.94.0",
+    "playwright": "^1.57.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Farm, HarvestUpdate, Lang } from '../data/types'
 import { dirOf, LANG_NAME, QTY, STAGE, TIMING, tr, VARIETY } from '../data/i18n'
-import { UpdateAudio, updateRecording } from '../components/UpdateAudio'
+import { UpdateAudio, updateRecording, type Clip } from '../components/UpdateAudio'
 import { Icon, StatusPill } from '../components/ui'
 
 /** One representation of an update, reused in the feed, details and illustrated farm. */
@@ -14,6 +14,7 @@ export function HarvestCard({
   onExplore,
   expanded = false,
   historical = false,
+  previewAudio,
 }: {
   update: HarvestUpdate
   farm: Farm
@@ -23,12 +24,13 @@ export function HarvestCard({
   onExplore?: () => void
   expanded?: boolean
   historical?: boolean
+  previewAudio?: Clip
 }) {
   const [original, setOriginal] = useState(false)
   const stamp = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(update.ts)
   const summary = update.summary
   const translated = update.translations[lang] ?? (lang === update.originalLang ? update.original : undefined)
-  const clip = updateRecording(update.id, 'ar-AE', update.original)
+  const clip = previewAudio ?? updateRecording(update.id, 'ar-AE', update.original)
   const text = translated ?? update.original
   const textLang = translated ? lang : update.originalLang
   const variety = summary ? tr(VARIETY[summary.variety], lang) : null
@@ -71,7 +73,7 @@ export function HarvestCard({
       </blockquote>
       {!translated && <p className="small muted">Original message · {LANG_NAME[update.originalLang]}. Translation is not available yet.</p>}
       <div className="harvest-audio">
-        {clip && <UpdateAudio key={clip.src} clip={clip} lang="ar-AE" />}
+        {clip && <UpdateAudio key={clip.src} clip={clip} lang={previewAudio ? lang : "ar-AE"} />}
         <button className="link small" aria-expanded={original} onClick={() => setOriginal(!original)}>
           {original ? 'Hide original' : 'Read original'}
         </button>

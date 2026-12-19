@@ -1,87 +1,209 @@
 {
   "intro": {
-    "src": "/audio/narration/intro.mp3",
-    "ms": 8809,
-    "text": "This is Nakhlati. On the left, Salem, a date farmer in Liwa. On the right, Anna, who met his farm at the festival."
+    "text": "At Liwa Festival, Anna buys dates from Salem, a farmer in Al Dhafra.",
+    "src": "/audio/narration/story-v3/intro-395f91ed11ff.mp3",
+    "spokenText": "At ليوا festival, Anna buys dates from سالم, a farmer in الظفرة.",
+    "signature": "395f91ed11ff",
+    "ms": 5760,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "promise": {
-    "src": "/audio/narration/promise.mp3",
-    "ms": 6240,
-    "text": "It's not another marketplace. It's a simple way to stay close to the family who grows your dates."
+    "text": "This is a real problem in Al Dhafra: when the festival ends, farmers and visitors lose touch. Salem speaks the Emirati dialect on WhatsApp, and Anna reads English. Nakhlati connects them, all year.",
+    "src": "/audio/narration/story-v3/promise-e2c9e4c04a83.mp3",
+    "spokenText": "This is a real problem in الظَّفْرَة: when the festival ends, farmers and visitors lose touch. سَالِم speaks the Emirati dialect on WhatsApp, and Anna reads English. نَخْلَتِي connects them, all year.",
+    "signature": "e2c9e4c04a83",
+    "ms": 12810,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "token1": {
-    "src": "/audio/narration/token1.mp3",
-    "ms": 3540,
-    "text": "At Liwa Festival, Anna scans the farm's token."
+    "text": "At Liwa Festival, Anna scans the farm's token.",
+    "src": "/audio/narration/story-v3/token1-ced571d243e7.mp3",
+    "spokenText": "At لِيوَا Festival, Anna scans the farm's token.",
+    "signature": "ced571d243e7",
+    "ms": 3440,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "token2": {
-    "src": "/audio/narration/token2.mp3",
-    "ms": 3880,
-    "text": "The family's page opens. One tap, and she follows them."
+    "text": "The farm’s page opens. One tap, and she follows the family.",
+    "src": "/audio/narration/story-v3/token2-5f027ec9ec77.mp3",
+    "spokenText": "The farm’s page opens. One tap, and she follows the family.",
+    "signature": "5f027ec9ec77",
+    "ms": 4320,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "news1": {
-    "src": "/audio/narration/news1.mp3",
-    "ms": 3750,
-    "text": "Salem never opens a website. He just sends a voice note."
+    "text": "Back on his farm, Salem records a voice note for the people following his family.",
+    "src": "/audio/narration/story-v3/news1-98eced00943a.mp3",
+    "spokenText": "Back on his farm, سَالِم records a voice note for the people following his family.",
+    "signature": "98eced00943a",
+    "ms": 5300,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "news2": {
-    "src": "/audio/narration/news2.mp3",
-    "ms": 4110,
-    "text": "The assistant posts it for every follower, in their own language."
+    "text": "His update appears directly in Anna’s app.",
+    "src": "/audio/narration/story-v3/news2-1cc29e29b828.mp3",
+    "spokenText": "His update appears directly in Anna’s app.",
+    "signature": "1cc29e29b828",
+    "ms": 2880,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "adopt1": {
-    "src": "/audio/narration/adopt1.mp3",
-    "ms": 3840,
-    "text": "Anna wants to be closer, so she adopts a palm on the farm."
+    "text": "Next, she wants her own share. Anna asks to adopt one Barhi palm, so its dates are set aside for her every harvest.",
+    "src": "/audio/narration/story-v3/adopt1-32c41ef8b393.mp3",
+    "spokenText": "Next, she wants her own share. Anna asks to adopt one بَرْحِي palm, so its dates are set aside for her every harvest.",
+    "signature": "32c41ef8b393",
+    "ms": 9680,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "adopt2": {
-    "src": "/audio/narration/adopt2.mp3",
-    "ms": 3540,
-    "text": "Her request reaches Salem on WhatsApp, in Arabic."
+    "text": "Her request reaches Salem on WhatsApp, in Arabic.",
+    "src": "/audio/narration/story-v3/adopt2-db6c2a97bb1b.mp3",
+    "spokenText": "Her request reaches سَالِم on WhatsApp, in Arabic.",
+    "signature": "db6c2a97bb1b",
+    "ms": 3350,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "approve": {
-    "src": "/audio/narration/approve.mp3",
-    "ms": 3750,
-    "text": "One tap from Salem, and palm number forty-six is hers."
+    "text": "One tap, and palm 46 is Anna’s. Every season, she follows it and collects her share.",
+    "src": "/audio/narration/story-v3/approve-78e4b31a8600.mp3",
+    "spokenText": "One tap, and palm 46 is Anna’s. Every season, she follows it and collects her share.",
+    "signature": "78e4b31a8600",
+    "ms": 6880,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "voice1": {
-    "src": "/audio/narration/voice1.mp3",
-    "ms": 2770,
-    "text": "July. Another voice note from Salem."
+    "text": "In July, Salem has harvest news for Anna.",
+    "src": "/audio/narration/story-v3/voice1-520d7abeb47e.mp3",
+    "spokenText": "In July, سَالِم has harvest news for Anna.",
+    "signature": "520d7abeb47e",
+    "ms": 3720,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "voice2": {
-    "src": "/audio/narration/voice2.mp3",
-    "ms": 3670,
-    "text": "The assistant hears which dates, how ripe, and when."
+    "text": "His voice note becomes a harvest update in the app, with the dates, ripeness, and timing.",
+    "src": "/audio/narration/story-v3/voice2-b2f65cf7b46a.mp3",
+    "spokenText": "His voice note becomes a harvest update in the app, with the dates, ripeness, and timing.",
+    "signature": "b2f65cf7b46a",
+    "ms": 6120,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "broadcast1": {
-    "src": "/audio/narration/broadcast1.mp3",
-    "ms": 2960,
-    "text": "Every follower reads it in their own language."
-  },
-  "broadcast2": {
-    "src": "/audio/narration/broadcast2.mp3",
-    "ms": 4360,
-    "text": "On Anna's phone, her palm is ripe, and her dates are set aside."
+    "text": "Every follower hears it in their own language, and even their own dialect. For Anna, that is English.",
+    "src": "/audio/narration/story-v3/broadcast1-f6674d55dd83.mp3",
+    "spokenText": "Every follower hears it in their own language, and even their own dialect. For Anna, that is English.",
+    "signature": "f6674d55dd83",
+    "ms": 6500,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "pickup1": {
-    "src": "/audio/narration/pickup1.mp3",
-    "ms": 2390,
-    "text": "Anna chooses how to get her dates."
+    "text": "So Anna orders five kilos straight from the family.",
+    "src": "/audio/narration/story-v3/pickup1-d2cc94ba97fc.mp3",
+    "spokenText": "So Anna orders five kilos straight from the family.",
+    "signature": "d2cc94ba97fc",
+    "ms": 4000,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "pickup2": {
-    "src": "/audio/narration/pickup2.mp3",
-    "ms": 3160,
-    "text": "Salem sees it on WhatsApp. Nothing else to check."
+    "text": "Her order reaches Salem on WhatsApp, in Arabic. He has no shop to run.",
+    "src": "/audio/narration/story-v3/pickup2-7d3599a23179.mp3",
+    "spokenText": "Her order reaches سَالِم on WhatsApp, in Arabic. He has no shop to run.",
+    "signature": "7d3599a23179",
+    "ms": 5480,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "commands": {
-    "src": "/audio/narration/commands.mp3",
-    "ms": 4900,
-    "text": "That's the whole farm page. Salem speaks, and the assistant does the rest."
+    "text": "This is a new approach: Salem never opens an app or a dashboard. His voice notes, in the Emirati dialect, run his updates, orders and palms.",
+    "src": "/audio/narration/story-v3/commands-68892a6ca3a7.mp3",
+    "spokenText": "This is a new approach: سَالِم never opens an app or a dashboard. His voice notes, in the Emirati dialect, run his updates, orders and palms.",
+    "signature": "68892a6ca3a7",
+    "ms": 10550,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   },
   "outro": {
-    "src": "/audio/narration/outro.mp3",
-    "ms": 4232,
-    "text": "Nakhlati. The farm you met at the festival, all year round."
+    "text": "Anna met Salem at one festival. Now she hears his voice all year, and every season, a share of his harvest is hers. All Salem ever did was speak on WhatsApp. That is Nakhlati.",
+    "src": "/audio/narration/story-v3/outro-e60523a9a024.mp3",
+    "spokenText": "Anna met سالم at one festival. Now she hears his voice all year, and every season, a share of his harvest is hers. All سالم ever did was speak on WhatsApp. That is نخلتي.",
+    "signature": "e60523a9a024",
+    "ms": 13910,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "platform1": {
+    "text": "On the farm page, she sees what is ready this week, and the button to adopt a palm.",
+    "src": "/audio/narration/story-v3/platform1-7e7e42530049.mp3",
+    "spokenText": "On the farm page, she sees what is ready this week, and the button to adopt a palm.",
+    "signature": "7e7e42530049",
+    "ms": 5180,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "grove": {
+    "text": "And in the 3D grove, Anna walks the path between Salem’s palms.",
+    "src": "/audio/narration/story-v3/grove-84f321d18ae9.mp3",
+    "spokenText": "And in the 3D grove, Anna walks the path between سَالِم’s palms.",
+    "signature": "84f321d18ae9",
+    "ms": 5400,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "grove2": {
+    "text": "She finds the Barhi palms and opens the same harvest update, right beside the tree.",
+    "src": "/audio/narration/story-v3/grove2-bc1b4a21eeaa.mp3",
+    "spokenText": "She finds the بَرْحِي palms and opens the same harvest update, right beside the tree.",
+    "signature": "bc1b4a21eeaa",
+    "ms": 5100,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "translatedHarvest": {
+    "text": "The Barhi is ripe this week and there is plenty. You are welcome.",
+    "src": "/audio/narration/story-v3/translatedHarvest-8e8984a1c18c.mp3",
+    "spokenText": "The بَرْحِي is ripe this week and there is plenty. You are welcome.",
+    "signature": "8e8984a1c18c",
+    "ms": 4360,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "translatedNews": {
+    "text": "We finished pollinating the palms this week. The season looks good.",
+    "src": "/audio/narration/story-v3/translatedNews-a1b305b60371.mp3",
+    "spokenText": "We finished pollinating the palms this week. The season looks good.",
+    "signature": "a1b305b60371",
+    "ms": 4480,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "feed1": {
+    "text": "Now, a quick look at the Nakhlati app. In Farms I follow, Anna reads and replays every update from Salem.",
+    "src": "/audio/narration/story-v3/feed1-79286c56e84a.mp3",
+    "spokenText": "Now, a quick look at the نَخْلَتِي app. In Farms I follow, Anna reads and replays every update from سَالِم.",
+    "signature": "79286c56e84a",
+    "ms": 8680,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
+  },
+  "palm1": {
+    "text": "Her palm has its own page: its stage in the season, Salem’s notes, and her share.",
+    "src": "/audio/narration/story-v3/palm1-7b0379945b90.mp3",
+    "spokenText": "Her palm has its own page: its stage in the season, سَالِم’s notes, and her share.",
+    "signature": "7b0379945b90",
+    "ms": 6330,
+    "voice": "Kore",
+    "model": "google/gemini-3.8-flash-tts"
   }
 }
