@@ -184,7 +184,8 @@ The real WhatsApp webhook needs a Meta app and an OpenRouter key. Put them in `p
 | Translation on the live site | **Offline phrasebook** for the demo phrases; live Claude translation only in the dev server with credentials |
 | WhatsApp webhook and harvest engine | **Real code**, run locally with your own Meta and OpenRouter credentials, covered by 39 automated tests with mocked services. **Not connected** to the public demo: records stay private until reviewed |
 | WhatsApp, farmer → server | **Working:** a real voice note reaches the webhook, is transcribed and comes out as structured harvest facts |
-| WhatsApp, server → farmer | **Not working yet:** the bot cannot yet send messages back to the farmer (clarification questions, buyers' orders) |
+| WhatsApp, server → farmer: clarification questions | **Built, blocked by Meta:** the server sends the Arabic question and Meta accepts it, but our Meta test account is locked (error 131031, "Business Account locked"), so it is not delivered to the phone. It should work once the account is unlocked |
+| WhatsApp, server → farmer: buyers' orders, palm requests, approvals | **Not built on the server yet.** Shown in the simulated Demo console on the live site |
 | Command detection on the site | **Rule-based** for the short demo phrases; in production an LLM would classify intent |
 
 ## Partnership
