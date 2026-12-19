@@ -151,6 +151,10 @@ The real WhatsApp webhook needs a Meta app and an OpenRouter key. Put them in `p
 | WhatsApp webhook and harvest engine | **Real code**, run locally with your own Meta and OpenRouter credentials, covered by 39 automated tests with mocked services. **Not connected** to the public demo: records stay private until reviewed |
 | Command detection on the site | **Rule-based** for the short demo phrases; in production an LLM would classify intent |
 
+## Partnership
+
+No proven partnership documentation (signed letter, recorded agreement, or partner confirmation messages) is included in this repository. We are not claiming partnership bonus points without proof.
+
 ## History of the work
 
 The work is spread over many commits from 7 to 16 December 2026, by two team members. It started with the concept ([`PLATFORM.md`](PLATFORM.md)) and went through the prototype branches `prototype/platform` and `prototype/website`. Then came the adopt-a-palm branch `site-v2`, and finally the merged and simplified version now in `main`. `git log` shows each step.
